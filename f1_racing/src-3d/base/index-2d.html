@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Apex GP — Racing Sim</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #0a0e16; color: #eaf0ff; }
+  #game { position: fixed; inset: 0; }
+  #view { display: block; width: 100%; height: 100%; }
+
+  #bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 6; }
+  #bar button {
+    border: 1px solid rgba(255,255,255,.12); border-radius: 11px; padding: 8px 13px;
+    font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .03em; color: #eaf0ff;
+    background: rgba(16,22,36,.72); backdrop-filter: blur(4px); cursor: pointer;
+  }
+  #bar button:active { transform: scale(.95); }
+
+  /* touch controls */
+  #pad { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  #pad .grp { position: absolute; bottom: 22px; display: flex; gap: 13px; }
+  #pad .left { left: 18px; } #pad .right { right: 18px; }
+  #pad button {
+    pointer-events: auto; width: 74px; height: 74px; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.12); font-size: 24px; color: #eaf0ff; cursor: pointer;
+    background: rgba(16,22,36,.5); display: flex; align-items: center; justify-content: center; touch-action: none;
+  }
+  #pad button:active { transform: scale(.94); background: rgba(40,52,78,.72); }
+  #pad .gas { background: rgba(64,210,150,.32); border-color: rgba(64,210,150,.5); }
+  #pad .brake { background: rgba(255,92,110,.32); border-color: rgba(255,92,110,.5); }
+  #pad .hand { width: 60px; height: 60px; font-size: 12px; background: rgba(255,179,71,.30); border-color: rgba(255,179,71,.5); }
+  #pad .aux { left: 18px; bottom: 110px; flex-direction: column; gap: 10px; }
+  #pad .aux button { width: 62px; height: 44px; font-size: 12px; font-weight: 700; }
+  #pad .ers { background: rgba(90,224,255,.26); border-color: rgba(90,224,255,.55); }
+  #pad .drs { background: rgba(55,210,122,.24); border-color: rgba(55,210,122,.55); }
+  #pad .tyre { background: rgba(205,214,235,.16); }
+
+  #overlay {
+    position: absolute; inset: 0; z-index: 9; background: rgba(8,11,18,.86); backdrop-filter: blur(5px);
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 24px;
+    overflow-y: auto;   /* the menu outgrew short viewports — scroll instead of clipping the bottom links */
+  }
+  #overlay.hidden { display: none; }
+  #overlay h1 { margin: auto 0 0; font-size: 34px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    background: linear-gradient(90deg,#46e0a0,#5db8ff,#c39bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #overlay p { margin: 0; font-size: 14px; line-height: 1.7; color: #9fb0cf; max-width: 460px; }
+  #overlay .keys { font-size: 12px; color: #6f80a0; }
+  #overlay button {
+    border: none; border-radius: 12px; padding: 13px 30px; font-family: inherit; font-size: 16px; font-weight: 700;
+    letter-spacing: .05em; color: #07101f; background: linear-gradient(90deg,#46e0a0,#5db8ff); cursor: pointer;
+  }
+  #overlay button:active { transform: scale(.96); }
+  #trackPick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 480px; }
+  #overlay .tchip { border: 1px solid rgba(120,135,165,.4); border-radius: 10px; background: rgba(20,26,40,.6);
+    color: #cdd6ea; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0;
+    text-transform: none; line-height: 1.25; cursor: pointer; }
+  #overlay .tchip small { display: block; color: #7d8db0; font-weight: 400; font-size: 11px; margin-top: 2px; }
+  #overlay .tchip.on { border-color: #46e0a0; background: rgba(70,224,160,.14); color: #eaf0ff; }
+  #oppPick, #diffPick, #qualiPick, #modePick, #champBar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  #champBar:empty { display: none; }
+  #oppPick .picklabel, #diffPick .picklabel, #qualiPick .picklabel, #modePick .picklabel, #champBar .picklabel { color: #7d8db0; font-size: 12px; margin-right: 4px; letter-spacing: .04em; }
+  #overlay .nchip { border: 1px solid rgba(120,135,165,.4); border-radius: 8px; background: rgba(20,26,40,.6);
+    color: #cdd6ea; width: 30px; height: 30px; font-family: inherit; font-size: 13px; font-weight: 700;
+    letter-spacing: 0; text-transform: none; cursor: pointer; padding: 0; }
+  #overlay .nchip.on { border-color: #46e0a0; background: rgba(70,224,160,.16); color: #eaf0ff; }
+  #overlay .links { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 4px 0 auto; }
+  #overlay .links a { color: #9fb0cf; font-size: 13px; text-decoration: none; border-bottom: 1px dotted rgba(159,176,207,.5); }
+  #overlay .links a:hover { color: #eaf0ff; border-bottom-color: #eaf0ff; }
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="view"></canvas>
+
+  <div id="bar">
+    <button id="bReset">↺ Reset 回起點</button>
+    <button id="bTelem">📊 數據 Export</button>
+    <button id="bPause">⏸ Pause</button>
+  </div>
+
+  <div id="pad">
+    <div class="grp aux">
+      <button class="ers" id="bErs">ERS ⚡</button>
+      <button class="drs" id="bDrs">DRS</button>
+      <button class="tyre" id="bTyre">胎 TYRE</button>
+    </div>
+    <div class="grp left">
+      <button id="bLeft">◀</button>
+      <button id="bRight">▶</button>
+    </div>
+    <div class="grp right">
+      <button class="hand" id="bHand"><span>手煞</span></button>
+      <button class="brake" id="bBrake">▼</button>
+      <button class="gas" id="bGas">▲</button>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1>Apex GP</h1>
+    <p>A first-person racing <b>simulator</b> — real grip, weight transfer and slides, with tyres that wear and heat up, ERS boost, DRS and a draining fuel load. Brake early, hit the apex, feed the throttle out of the corner. 第一人稱賽車模擬：真實抓地與配重，輪胎會磨耗升溫、ERS 加速、DRS、油量遞減。抓煞車點、切 Apex、出彎補油。</p>
+    <p class="keys">⌨️ W/↑ throttle · S/↓ brake · A/D ←/→ steer · Space handbrake · <b>Shift ERS</b> · <b>F DRS</b> · <b>T 選進站胎 pit tyre</b> · R reset · P pause<br>📱 on-screen buttons (incl. ERS / DRS / 胎) · 🔧 進 PIT 停妥即換胎 stop in the pit box to change tyres</p>
+    <div id="modePick"></div>
+    <div id="trackPick"></div>
+    <div id="champBar"></div>
+    <div id="oppPick"></div>
+    <div id="diffPick"></div>
+    <div id="qualiPick"></div>
+    <button id="ovBtn">▶ Drive 開始</button>
+    <div class="links">
+      <a href="the-science.html">📖 賽車的科學 The Science</a>
+      <a href="the-making-of.html">🛠️ 開發歷程 The Making Of</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  Apex GP — top-down racing simulator (Phase 0)
+//  Real-ish car physics (slip angles, weight transfer, grip
+//  limit, lock-ups, catchable slides) on a hand-built circuit,
+//  with a rotating follow camera and a polished look.
+//  Sections: 1 CONFIG · 2 STATE · 3 TRACK · 4 SURFACE ·
+//  5 PHYSICS · 6 CAMERA · 7 RENDER · 8 HUD · 9 AUDIO ·
+//  10 LOOP · 11 CONTROLS
+// ============================================================
+const $ = s => document.querySelector(s);
+const view = $('#view'), ctx = view.getContext('2d');
+
+// sponsor logo, drawn as a decal on the cockpit dash (left of the instrument binnacle)
+const logoImg = new Image(); let logoReady = false;
+logoImg.onload = () => { logoReady = true; };
+logoImg.src = 'Nankang.png';
+let lastDash = null;                 // binnacle rect stashed by drawDash so drawLogo can sit beside it
+
+// ===== 1. CONFIG (physics in SI-ish units; track in metres) =====
+const MASS = 780, INERTIA = 1500;                // higher inertia = steadier, less snap-spin
+const A = 1.25, B = 1.55, WHEELBASE = A + B;     // CG-to-front, CG-to-rear
+const CA_F = -5.0, CA_R = -7.2;                  // much stiffer rear = strong understeer bias (stable)
+const MAX_GRIP = 3.3;                            // base friction (×weight) — more grip = makeable mid-speed corners
+const ENGINE = 11500, BRAKE_F = 9000;            // N — ENGINE is the low-speed traction-limited force cap
+const POWER = 235000;                            // W — engine power: above ~20 m/s drive force = POWER/v, so accel tapers with speed (not linear)
+const ROLL = 560, RESIST = 42, DRAG = 0.45;      // ROLL: ~constant rolling drag (longitudinal); RESIST: lateral scrub; DRAG: air drag (sets top speed)
+const MAX_STEER = 0.52;                          // rad at low speed (more lock = tighter corners)
+const HALF_W = 9.5, KERB_W = 1.4;                // track half-width, kerb width (wider = more room for error)
+const G = 9.8;
+// ----- pit lane (Phase 2) -----
+// A service road alongside the start/finish straight, behind the pit wall: enter before the
+// line, crawl through at the limiter, stop in the box for fresh tyres, rejoin after the wall.
+const PIT_SIDE = 1;                              // which side of the centreline the lane lives on
+const PIT_OFF = 14.4;                            // lane centre offset from track centre (m), outside the pit wall
+const PIT_ENTRY = -10, PIT_EXIT = 24;            // segment range (relative to index 0) the lane spans
+const PIT_BOX = 8;                               // segment of the stop box
+const PIT_SPEED = 25;                            // lane speed cap, m/s (~90 km/h) — arcade-fast so a stop costs ~10 s, not 25
+const PIT_TIME = 2.6;                            // seconds stationary for a tyre change
+const PIT_WEAR = 0.6;                            // AI tyre-wear trigger: a stop needs the set worn past this
+const LONG_RACE = 6;                             // laps at/above which AI run ROUTINE strategy stops (above every shipped track: short races never auto-pit)
+
+// ----- Phase 1 systems -----
+const FUEL_MASS = 110;                           // kg of fuel in a full tank, added to MASS (light car = faster)
+const COMPOUNDS = {                              // grip vs durability + ideal working temperature
+  soft:   { key: 'S', grip: 1.10, wear: 1.9, opt: 98, col: '#ff5a5f' },
+  medium: { key: 'M', grip: 1.00, wear: 1.0, opt: 88, col: '#ffd24a' },
+  hard:   { key: 'H', grip: 0.92, wear: 0.55, opt: 78, col: '#dfe6f2' },
+};
+const COMPOUND_ORDER = ['soft', 'medium', 'hard'];
+const ERS_BOOST = 4600;                          // extra drive force (N) while deploying
+const DRS_DRAG = 0.55;                           // drag multiplier when DRS is open (low-drag mode)
+
+// ===== 2. STATE =====
+// One factory builds every car (player and AI alike) — the physics in step() treats them identically.
+function makeCar(opts = {}) {
+  const sk = opts.skill || { gCorner: 3.6, brakeDiv: 19, look: 0.45, commit: 1.0 };
+  return {
+    x: 0, y: 0, a: 0, vx: 0, vy: 0, av: 0, steer: 0, throttle: 0, brake: 0, hand: 0,
+    tyre: { compound: opts.compound || 'medium', wear: 0, temp: 80 },  // wear 0..1, temp °C
+    fuel: 1,                                          // 1 = full tank
+    ers: 0.7,                                         // 0..1 battery charge
+    ersOn: false, drs: 0,                             // live state for the HUD
+    sgrip: 1, sres: 1, sdrv: 1,                        // smoothed surface grip / resistance / drive multipliers
+    nearIdx: 0,                                        // this car's cached nearest-centreline index
+    _offT: 0, _recovering: false,                      // anti-pin: off-track time (with hysteresis) + latched marshal-recovery flag
+    _stallT: 0, _progS: 0,                              // anti-pin: time with near-zero net arc-progress while off-line + progress checkpoint
+    // AI pit state (per car; the PLAYER pits via the globals nextCompound/pitStop/pitDone instead):
+    // _pitState 0 = racing, 'in' = committed to the lane / heading for the box, 'out' = serviced, rejoining.
+    _pitState: 0, _pitStop: 0, _pitNext: null, _pitTargetS: 0, _inPit: false, _wearRef: 0,
+    lap: 1, lastS: 0, s: 0,                            // race progress, per car (for lap count + standings)
+    ai: !!opts.ai, name: opts.name || 'You', col: opts.col || '#ffd24a',
+    // livery for the first-person car sprite: { base bodywork, accent stripe/details, wing }
+    livery: opts.livery || { base: opts.col || '#ffd24a', accent: '#15171c', wing: opts.col || '#ffd24a' },
+    // AI driving style: gCorner = how near the grip limit it takes corners; brakeDiv = how late it brakes
+    // (bigger = later); look = steering lookahead factor; commit = throttle confidence near the corner speed.
+    // `skill` is the live profile (set from baseSkill by difficulty); baseSkill is the Easy baseline.
+    skill: { ...sk }, baseSkill: { ...sk },
+  };
+}
+const car = makeCar({ name: 'You', col: '#ffd24a' });   // the player (referenced by render/HUD/audio/camera)
+// Pool of up to 7 rivals styled after real 2026 F1 teams (liveries from their actual cars; see research
+// spec). Ordered fastest-first so a small grid is the front-runners. The player picks how many race.
+const ALL_RIVALS = [
+  makeCar({ ai: true, name: 'McLaren', col: '#ff7a00',                  // papaya orange + anthracite, teal hint
+    livery: { base: '#ff7a00', accent: '#16181d', wing: '#ff7a00', hint: '#13b6a6' },
+    skill: { gCorner: 4.15, brakeDiv: 24, look: 0.42, commit: 1.08 } }),
+  makeCar({ ai: true, name: 'Red Bull', col: '#1f4fd6',                 // electric blue, yellow nose, red hint
+    livery: { base: '#0b1f5e', accent: '#ffd400', wing: '#0b1f5e', hint: '#e2362c' },
+    skill: { gCorner: 4.05, brakeDiv: 23, look: 0.43, commit: 1.06 } }),
+  makeCar({ ai: true, name: 'Ferrari', col: '#d40000',                  // rosso corsa red + white (312T tribute)
+    livery: { base: '#d40000', accent: '#f2f2f2', wing: '#d40000', hint: '#f2f2f2' },
+    skill: { gCorner: 4.00, brakeDiv: 22, look: 0.44, commit: 1.04 } }),
+  makeCar({ ai: true, name: 'Mercedes', col: '#cfd6df',                 // silver with black rear, teal hint
+    livery: { base: '#cfd6df', accent: '#15171c', wing: '#15171c', hint: '#00d2be' },
+    skill: { gCorner: 3.82, brakeDiv: 21, look: 0.45, commit: 1.02 } }),
+  makeCar({ ai: true, name: 'Aston Martin', col: '#00a37a',            // British racing green + lime
+    livery: { base: '#00594f', accent: '#c8e000', wing: '#00594f', hint: '#c8e000' },
+    skill: { gCorner: 3.65, brakeDiv: 20, look: 0.46, commit: 1.00 } }),
+  makeCar({ ai: true, name: 'Alpine', col: '#ff4fa3',                   // blue + BWT pink
+    livery: { base: '#1f6fd6', accent: '#ff4fa3', wing: '#1f6fd6', hint: '#ff4fa3' },
+    skill: { gCorner: 3.50, brakeDiv: 18, look: 0.48, commit: 0.97 } }),
+  makeCar({ ai: true, name: 'Audi', col: '#e8112d',                     // carbon black + Audi red + titanium
+    livery: { base: '#1b1d22', accent: '#e8112d', wing: '#1b1d22', hint: '#c8ccd2' },
+    skill: { gCorner: 3.35, brakeDiv: 17, look: 0.50, commit: 0.95 } }),
+];
+let numRivals = Math.max(0, Math.min(ALL_RIVALS.length, +(localStorage.getItem('apexgp-rivals') ?? 5)));
+let aiCars = ALL_RIVALS.slice(0, numRivals);   // the active rivals this race
+let allCars = [car, ...aiCars];
+function setRivals(n) {
+  numRivals = Math.max(0, Math.min(ALL_RIVALS.length, n));
+  aiCars = ALL_RIVALS.slice(0, numRivals);
+  allCars = [car, ...aiCars];
+  try { localStorage.setItem('apexgp-rivals', numRivals); } catch (e) {}
+}
+// difficulty tweaks every rival's live skill from its Easy baseline. Hard = aggressive: brakes much
+// later, carries more speed and runs nearer (sometimes past) the grip limit — fastest-lap focused,
+// NOT guaranteed to stay on track.
+let difficulty = localStorage.getItem('apexgp-diff') || 'easy';
+// AI cornering aggression: the speed² (downforce/track-width) grip term in the AI's corner-speed
+// model. Higher = the AI carries more speed through fast corners and slides more — which is FASTER
+// overall in this forgiving physics (off-track costs little), so we tune for lap time, not tidiness.
+let AI_DF = 0.0026;
+function applyDifficulty() {
+  for (const c of ALL_RIVALS) {
+    const b = c.baseSkill;
+    c.skill = (difficulty === 'hard')
+      ? { gCorner: b.gCorner + 0.45, brakeDiv: b.brakeDiv + 5, look: b.look, commit: b.commit + 0.08 }
+      : { ...b };
+  }
+}
+function setDifficulty(d) { difficulty = (d === 'hard') ? 'hard' : 'easy'; applyDifficulty(); try { localStorage.setItem('apexgp-diff', difficulty); } catch (e) {} }
+// qualifying toggle (menu setting, persisted). ON = a timed quali session earns the grid; OFF = today's
+// behaviour (player spliced mid-pack, straight to the race).
+let qualiOn = (localStorage.getItem('apexgp-quali') ?? 'on') !== 'off';
+function setQuali(on) { qualiOn = !!on; try { localStorage.setItem('apexgp-quali', qualiOn ? 'on' : 'off'); } catch (e) {} }
+// championship (錦標賽): the 7 TRACKS strung into a season, one round each. Single-race stays the
+// default; championship only kicks in when the menu MODE picker selects it. See §11 for the flow.
+// Points by finishing position (P1..P8); with fewer cars the tail entries simply aren't awarded.
+const CHAMP_POINTS = [25, 18, 15, 12, 10, 8, 6, 4];
+let champMode = false;      // menu MODE toggle: false = 單場 Single Race (default), true = 錦標賽 Championship
+// active season state (persisted as ONE key so it resumes after a reload):
+//   round  = rounds COMPLETED so far = index of the round to play next (0..7)
+//   pts    = cumulative championship points keyed by car name ('You' + each rival)
+//   diff/rivals = the difficulty + rival count the season started with (re-applied on resume so it stays consistent)
+let champ = null;
+let champScreen = false;    // showing the end-of-season champion celebration
+let champAwarded = false;   // this round's points already banked? (guards R-restart double-award)
+let champGain = {};         // per-car points gained in the round just finished (for the results panel)
+function loadChamp() {
+  try { const j = JSON.parse(localStorage.getItem('apexgp-champ') || 'null');
+    if (j && typeof j.round === 'number' && j.pts) return j; } catch (e) {}
+  return null;
+}
+function saveChamp() { try { if (champ) localStorage.setItem('apexgp-champ', JSON.stringify(champ)); else localStorage.removeItem('apexgp-champ'); } catch (e) {} }
+let track = null;
+let lap = 0, lapStart = 0, lapNow = 0, best = 0, lastS = 0, started = 0;
+let running = false, paused = false, perf = 0, lastT = 0;
+let countdown = 0, finished = false, standings = null, goFlash = 0;   // race start lights + finish standings
+// qualifying: a pre-race timed session that sets the grid. `qualifying` = a quali session is live now;
+// `qualiClass` = the finished classification (sorted cars) shown on the results panel awaiting Enter;
+// `qualiOrder` = the grid order carried into the race (and reused by R-restart). See §11.
+let qualifying = false, qualiClass = null, qualiOrder = null;
+// pit-stop state (player): the selected next compound, the running stop timer, and flags
+let nextCompound = 'medium', pitStop = 0, pitDone = false, pitLaneNow = false;
+// sector timing (player): current sector index, its start time, this lap's times, session bests,
+// and a short-lived delta popup after each split
+let curSec = 0, secStart = 0, secTimes = [0, 0, 0], bestSec = [0, 0, 0], secFlash = null;
+function resetSectors() { curSec = 0; secStart = perf; secTimes = [0, 0, 0]; secFlash = null; }
+// telemetry: per-frame trace of the player's drive (position, speed, inputs) so a real
+// human lap can be recorded, exported and analysed — then used to teach the AI.
+let telemetry = [], recording = true;
+let W = 0, H = 0, dpr = 1, zoom = 8.0, camX = 0, camY = 0, camA = 0, shake = 0;
+const marks = [];            // skid marks (world coords), capped
+const smoke = [];            // tyre-smoke particles, capped
+const input = { gas: 0, brake: 0, left: 0, right: 0, hand: 0, boost: 0, drs: 0 };
+// zero every held control. Called on each race (re)start and on focus loss so a key/button whose
+// keyup/pointerup never arrived (window blurred, or the finish panel swallowed it between rounds)
+// can't leave the car stuck steering into the next round. See beginRace and the blur handler.
+function resetInput() { for (const k in input) input[k] = 0; }
+let grassPat = null, asphaltPat = null;
+// best lap is per-track; it's loaded by loadTrack() once a circuit is chosen.
+
+// ===== 3. TRACK (Catmull-Rom through control points -> centreline) =====
+// Tracks are pure data: add a new circuit by pushing another { name, laps, control } entry.
+// `control` is the list of [x, y] control points (metres) the centreline is splined through.
+const TRACKS = [
+  { name: 'Apex GP', laps: 3, blurb: '混合彎道 · 入門', control: [
+    [220,820],[900,820],[1180,720],[1330,560],[1240,415],[1370,300],[1180,200],
+    [935,250],[820,420],[660,440],[560,355],[420,445],[280,360],[168,490],[180,690],
+  ] },
+  { name: 'Velocity', laps: 3, blurb: '高速流暢 · 大直線', control: [
+    [650,820],[1080,815],[1300,660],[1320,430],[1150,250],[820,225],[560,250],[330,330],[210,540],[360,740],
+  ] },
+  { name: 'Hairpin Park', laps: 2, blurb: '狹窄技術 · 連續髮夾', control: [
+    [780,820],[300,800],[300,300],[480,270],[470,640],[650,660],[660,280],[840,270],[830,640],[1010,660],[1070,280],[1290,330],[1290,820],
+  ] },
+  // Monza — classic circuit, map traced 90deg CW so the long axis fits the wide field (not
+  // mirrored: winding stays CW so PIT_SIDE lands the lane on the inside). Main straight = top,
+  // running east through the S/F. Feature order: straight, Rettifilo chicane, Curva Grande,
+  // della Roggia, Lesmo 1+2, Ascari S, Parabolica back onto the straight. ~2.79 km / 19 pts.
+  { name: 'Monza', laps: 4, blurb: '極速殿堂 · 大直線', control: [
+    [520,275],[700,275],[880,275],            // main straight (dead straight through S/F)
+    [978,318],[1086,279],                     // Rettifilo — crisp right-left chicane
+    [1205,322],[1288,468],[1276,610],         // Curva Grande — broad fast sweep
+    [1215,695],                               // della Roggia — distinct kink
+    [1150,772],[1005,790],                    // Lesmo 1 & 2 — sharp turn-in (earns boards + barriers)
+    [852,786],                                // back straight
+    [712,742],[600,786],                      // Ascari — crisp chicane
+    [452,780],                                // back straight
+    [320,744],[244,556],[300,312],[400,275],  // Parabolica + straight lead-in
+  ] },
+  // Silverstone — classic GP layout traced CW to fit the landscape field. Top S/F straight
+  // running east, Abbey/Village/Loop down the right, Wellington straight, Brooklands/Luffield
+  // across the bottom, Copse turning up, Maggotts-Becketts as a crisp 3-flick S (the
+  // signature), Hangar straight, Stowe/Vale/Club back onto the straight. ~2.56 km / 20 pts.
+  { name: 'Silverstone', laps: 3, blurb: '銀石 · 高速S彎', control: [
+    [715,250],[840,250],[965,250],            // main straight (dead straight through S/F)
+    [1080,275],                               // Abbey — fast right
+    [1200,330],[1290,455],                    // Village + Loop into Wellington
+    [1300,590],[1250,700],                    // Wellington straight (down the right)
+    [1140,760],[1000,778],[855,758],          // Brooklands (left) + Luffield (long right)
+    [710,768],[585,745],                      // National straight (across the bottom)
+    [478,698],                                // Copse — fast right, turning up
+    [400,630],[478,528],[398,458],            // Maggotts-Becketts — crisp 3-flick S (signature)
+    [393,358],                                // Hangar straight
+    [475,280],[600,250],                      // Stowe/Vale/Club onto the S/F straight
+  ] },
+  // Spa-Francorchamps — CW, fit to the landscape field. Top S/F straight, La Source hairpin,
+  // Eau Rouge/Raidillon L-R flick, Kemmel straight down the right, Les Combes R-L, Pouhon
+  // long left across the bottom, Stavelot, Blanchimont fast left up the left, Bus Stop 2-pt
+  // chicane back to the line. ~2.86 km / 21 pts.
+  { name: 'Spa', laps: 3, blurb: '紅水彎 · 高速經典', control: [
+    [665,250],[800,250],[930,250],            // main straight (dead straight through S/F)
+    [1055,282],[1120,375],                    // La Source — tight right hairpin
+    [1050,458],[1145,540],                    // Eau Rouge / Raidillon — L-R flick
+    [1235,655],[1285,775],                    // Kemmel straight (down the right)
+    [1180,822],[1025,802],                    // Les Combes — R-L
+    [870,815],[715,800],                      // Pouhon — long left (across the bottom)
+    [565,814],[410,792],                      // Fagnes/Campus + Stavelot
+    [265,700],[225,558],                      // Stavelot exit + Blanchimont (fast left, up the left)
+    [268,415],                                // up the left side
+    [335,325],[430,285],[535,250],            // Bus Stop chicane back onto the straight
+  ] },
+  // Monaco — stylized street circuit traced CW (~0.75 scale => ~2.74 km). Main port straight,
+  // Ste Devote, Massenet/Casino sweep, Mirabeau, Loews hairpin (the tightest corner, the
+  // signature) upper-right, Portier, tunnel sweep, Nouvelle chicane, Tabac, swimming-pool S,
+  // Rascasse, Noghes back up the left to the line. 21 pts.
+  { name: 'Monaco', laps: 3, blurb: '摩納哥街道 · 港灣髮夾', control: [
+    [575,250],[708,250],[840,250],            // main port straight (dead straight through S/F)
+    [958,286],                                // Ste Devote — right
+    [1040,365],[1150,442],                    // Massenet (L) / Casino (R) sweep
+    [1215,548],                               // Mirabeau — descending right
+    [1170,640],[1262,708],[1178,770],         // Loews hairpin — tightest corner (signature)
+    [1070,802],                               // Portier — right
+    [922,816],[772,808],                      // tunnel sweep (long right)
+    [640,820],[518,800],                      // Nouvelle — 2-pt chicane
+    [388,772],                                // Tabac — left
+    [282,672],[322,558],                      // swimming-pool section as one S
+    [252,452],                                // Rascasse — tight right
+    [348,275],[450,250],                      // Noghes back onto the straight
+  ] },
+];
+let trackIndex = +(localStorage.getItem('apexgp-track') ?? 1);   // default circuit: Velocity (index 1)
+const bestKey = i => 'apexgp-best:' + TRACKS[i].name;
+function loadBest(i) { try { return +(localStorage.getItem(bestKey(i)) || 0); } catch (e) { return 0; } }
+function catmull(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return {
+    x: 0.5 * (2*p1[0] + (-p0[0]+p2[0])*t + (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2 + (-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+    y: 0.5 * (2*p1[1] + (-p0[1]+p2[1])*t + (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2 + (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3),
+  };
+}
+function buildTrack(def) {
+  def = def || TRACKS[trackIndex];
+  const cp = def.control, n = cp.length, raw = [], SUB = 26;
+  for (let i = 0; i < n; i++) {
+    const p0 = cp[(i-1+n)%n], p1 = cp[i], p2 = cp[(i+1)%n], p3 = cp[(i+2)%n];
+    for (let j = 0; j < SUB; j++) raw.push(catmull(p0, p1, p2, p3, j / SUB));
+  }
+  const N = raw.length, pts = [];
+  let s = 0;
+  for (let i = 0; i < N; i++) {
+    const a = raw[i], b = raw[(i+1)%N], p = raw[(i-1+N)%N];
+    const tx = b.x - p.x, ty = b.y - p.y, tl = Math.hypot(tx, ty) || 1;
+    const ux = tx / tl, uy = ty / tl;          // tangent
+    if (i > 0) s += Math.hypot(a.x - raw[i-1].x, a.y - raw[i-1].y);
+    // curvature: heading change to next
+    const b2 = raw[(i+2)%N], n2x = b2.x - a.x, n2y = b2.y - a.y;
+    const ang1 = Math.atan2(uy, ux), ang2 = Math.atan2(n2y, n2x);
+    let dA = ang2 - ang1; while (dA > Math.PI) dA -= 2*Math.PI; while (dA < -Math.PI) dA += 2*Math.PI;
+    pts.push({ x: a.x, y: a.y, nx: -uy, ny: ux, ux, uy, s, curv: dA });
+  }
+  let total = s + Math.hypot(raw[N-1].x - raw[0].x, raw[N-1].y - raw[0].y);
+  // minimap bounds
+  let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+  for (const p of pts) { minx = Math.min(minx, p.x); miny = Math.min(miny, p.y); maxx = Math.max(maxx, p.x); maxy = Math.max(maxy, p.y); }
+  track = { def, name: def.name, laps: def.laps, pts, total, minx, miny, maxx, maxy };
+  track.pit = buildPitLane(pts, N);
+  track.scenery = buildScenery(pts, N);
+  // bucket collidable props by segment so each car only tests the few props beside it
+  const bk = Array.from({ length: N }, () => []);
+  for (const o of track.scenery) if (o.cc) bk[o.seg].push(o);
+  track.sceneryBuckets = bk;
+}
+
+// pit-lane geometry: an eased offset per centreline index (entry ramp -> full lane -> exit
+// ramp), plus an ordered point list for rendering and the box's arc-position for the stop.
+function buildPitLane(pts, N) {
+  const off = new Array(N).fill(-1);
+  const lanePts = [];
+  const ease = t => t * t * (3 - 2 * t);                     // smoothstep ramps
+  for (let k = PIT_ENTRY; k <= PIT_EXIT; k++) {
+    const i = ((k % N) + N) % N;
+    let o = PIT_OFF;
+    if (k < PIT_ENTRY + 10) o = PIT_OFF * ease((k - PIT_ENTRY) / 10);          // entry ramp
+    else if (k > PIT_EXIT - 10) o = PIT_OFF * ease((PIT_EXIT - k) / 10);       // exit ramp
+    off[i] = o;
+    const p = pts[i];
+    lanePts.push({ x: p.x + p.nx * PIT_SIDE * o, y: p.y + p.ny * PIT_SIDE * o, i, o });
+  }
+  const bp = pts[PIT_BOX];
+  return { off, lanePts, boxS: bp.s, boxX: bp.x + bp.nx * PIT_SIDE * PIT_OFF, boxY: bp.y + bp.ny * PIT_SIDE * PIT_OFF };
+}
+
+// Roadside scenery, generated once per track and stored as world-space billboards:
+// loose treelines down both verges, the odd advertising hoarding by the kerb, and
+// grandstands packed with a speckled crowd around the start/finish. Turns the bare
+// grassland into something with depth and a sense of place.
+const TREE_COL  = ['#2f6b34', '#377a3c', '#295c2f', '#41864a', '#33713a'];
+const BOARD_COL = ['#d83b3b', '#2e72d8', '#1faf6a', '#e8a92b', '#7a4fd0', '#e8612b'];
+// each prop carries its own collision: `cc` = world-space collision circles, plus a flag —
+// solid props (trees, stands) are hard walls that scrub speed; `breakable` props (hoardings)
+// get knocked down on contact. `seg` buckets the prop by segment for cheap broad-phase.
+function buildScenery(pts, N) {
+  const props = [];
+  for (let i = 0; i < N; i += 2) {
+    const p = pts[i];
+    // trees: scattered on the grass either side, set back a random distance so the
+    // verge reads as a receding treeline rather than a hard wall. Kept >=5m off the edge
+    // so the trunk's collision circle never clips a car using the kerb on a clean line.
+    for (const side of [-1, 1]) {
+      if (Math.random() < 0.40) {
+        const off = HALF_W + 5 + Math.random() * 45;
+        const x = p.x + p.nx * side * off, y = p.y + p.ny * side * off;
+        props.push({ t: 'tree', x, y, seg: i, solid: true, cc: [{ x, y, r: 1.15 }],
+          kind: Math.random() < 0.3 ? 'pine' : 'round',   // two silhouettes so the treeline isn't a row of identical lollipops
+          h: 4.5 + Math.random() * 7, r: 1.6 + Math.random() * 1.9,
+          col: TREE_COL[(Math.random() * TREE_COL.length) | 0] });
+      }
+    }
+    // advertising hoardings right by the verge, alternating sides — breakable
+    if (i % 22 === 0) {
+      const side = (i % 44 === 0) ? -1 : 1;
+      const x = p.x + p.nx * side * (HALF_W + 2.6), y = p.y + p.ny * side * (HALF_W + 2.6);
+      props.push({ t: 'board', x, y, seg: i, breakable: true, down: false, cc: [{ x, y, r: 2.4 }],
+        col: BOARD_COL[((i / 22) | 0) % BOARD_COL.length] });
+    }
+  }
+  // braking-distance boards (100m / 50m) on the run-in to every proper corner, placed on
+  // the OUTSIDE of the turn (where the braking zone is). "Proper corner" is judged RELATIVE
+  // to this track's own curvature distribution — a fixed threshold marks half of Hairpin
+  // Park and nothing at all on flowing Velocity.
+  const spacing = pts[2].s - pts[1].s || 6;                 // ~metres between centreline points
+  const med = pts.map(p => Math.abs(p.curv)).sort((a, b) => a - b)[N >> 1];
+  const thr = Math.max(0.04, med * 1.5);                    // corner = clearly tighter than the typical point
+  let lastEntry = -1e9;
+  for (let i = 0; i < N; i++) {
+    const c0 = Math.abs(pts[i].curv), cPrev = Math.abs(pts[(i - 4 + N) % N].curv);
+    let ahead = 0; for (let k = 0; k < 6; k++) ahead += Math.abs(pts[(i + k) % N].curv);
+    if (c0 > thr && cPrev < thr * 0.7 && ahead > thr * 4.5 && i - lastEntry > 30) {
+      lastEntry = i;
+      const side = pts[i].curv > 0 ? -1 : 1;                // outside of the corner
+      for (const d of [50, 100]) {
+        const ib = ((i - Math.round(d / spacing)) % N + N) % N, p = pts[ib];
+        if (Math.abs(p.curv) > thr * 0.9) continue;         // don't plant a board mid-corner
+        const x = p.x + p.nx * side * (HALF_W + 2.0), y = p.y + p.ny * side * (HALF_W + 2.0);
+        props.push({ t: 'marker', x, y, seg: ib, breakable: true, down: false, num: d,
+          cc: [{ x, y, r: 1.1 }] });
+      }
+    }
+  }
+  // tyre barriers hugging the outside of the sharpest corners — stacked black rings
+  // where a car is most likely to sail off
+  for (let i = 0; i < N; i++) {
+    if (Math.abs(pts[i].curv) < thr * 1.25 || i % 3) continue;      // only real corners, spaced stacks
+    const p = pts[i], side = p.curv > 0 ? -1 : 1;                   // outside of the turn
+    const x = p.x + p.nx * side * (HALF_W + 3.4), y = p.y + p.ny * side * (HALF_W + 3.4);
+    props.push({ t: 'tyres', x, y, seg: i, solid: true, cc: [{ x, y, r: 1.5 }] });
+  }
+  // low pit wall framing the start/finish straight, in front of the grandstands.
+  // Ends at k=12 so it never blocks the pit-exit merge ramp (idx 14..24).
+  for (const side of [-1, 1]) {
+    for (let k = 2; k <= 12; k += 2) {
+      const p = pts[k % N], q = pts[(k + 2) % N], off = HALF_W + 1.8;
+      const x1 = p.x + p.nx * side * off, y1 = p.y + p.ny * side * off;
+      const x2 = q.x + q.nx * side * off, y2 = q.y + q.ny * side * off;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      props.push({ t: 'wall', x: mx, y: my, seg: k % N, solid: true, x1, y1, x2, y2,
+        cc: [{ x: (x1 + mx) / 2, y: (y1 + my) / 2, r: 1.2 }, { x: (x2 + mx) / 2, y: (y2 + my) / 2, r: 1.2 }] });
+    }
+  }
+  // pit-entry sign just before the lane peels off
+  {
+    const i = ((PIT_ENTRY - 3) % N + N) % N, p = pts[i];
+    const x = p.x + p.nx * PIT_SIDE * (HALF_W + 2.2), y = p.y + p.ny * PIT_SIDE * (HALF_W + 2.2);
+    props.push({ t: 'pitsign', x, y, seg: i, breakable: true, down: false, cc: [{ x, y, r: 1.0 }] });
+  }
+  // grandstands flanking the pit straight (start/finish, around index 0) — solid wall,
+  // approximated by three collision circles laid along the track tangent.
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 4; k++) {
+      const idx = (3 + k * 5) % N, p = pts[idx], w = 16;
+      const x = p.x + p.nx * side * (HALF_W + 12), y = p.y + p.ny * side * (HALF_W + 12);   // set back clear of the pit lane
+      const cc = [-0.33, 0, 0.33].map(f => ({ x: x + p.ux * w * f, y: y + p.uy * w * f, r: w * 0.22 }));
+      props.push({ t: 'stand', x, y, seg: idx, solid: true, cc,
+        w, h: 7, tx: p.ux, ty: p.uy, seed: (idx * 2654435761 + (side > 0 ? 17 : 91)) >>> 0 });
+    }
+  }
+  // start/finish gantry spanning the road just past the line
+  {
+    const p = pts[1], off = HALF_W + 1.2;
+    const lx = p.x + p.nx * off, ly = p.y + p.ny * off, rx = p.x - p.nx * off, ry = p.y - p.ny * off;
+    props.push({ t: 'gantry', x: p.x, y: p.y, seg: 1, lx, ly, rx, ry, solid: true,
+      cc: [{ x: lx, y: ly, r: 0.7 }, { x: rx, y: ry, r: 0.7 }] });
+  }
+  return props;
+}
+
+// ===== 4. SURFACE (nearest centreline point -> lateral offset + arc-pos) =====
+// `who` is the car asking (any car); its .nearIdx caches the last result so the
+// windowed search stays local. Each car keeps its own index -> many cars, one track.
+function querySurface(px, py, who) {
+  const pts = track.pts, N = pts.length;
+  const start = who.nearIdx | 0;
+  let best = 1e18, bi = 0;
+  for (let k = -40; k <= 40; k++) {            // windowed search around last index
+    const i = ((start + k) % N + N) % N, p = pts[i];
+    const d = (px - p.x) ** 2 + (py - p.y) ** 2;
+    if (d < best) { best = d; bi = i; }
+  }
+  if (best > 90 * 90) { best = 1e18;           // lost — full search
+    for (let i = 0; i < N; i++) { const p = pts[i], d = (px - p.x) ** 2 + (py - p.y) ** 2; if (d < best) { best = d; bi = i; } }
+  }
+  who.nearIdx = bi;
+  const p = pts[bi];
+  const lat = (px - p.x) * p.nx + (py - p.y) * p.ny;   // signed distance from centre
+  const al = Math.abs(lat);
+  let surf = 'grass';
+  if (al <= HALF_W) surf = 'road';
+  else if (al <= HALF_W + KERB_W) surf = 'kerb';
+  else if (track.pit) {                                // pit lane: asphalt corridor outside the wall
+    const o = track.pit.off[bi];
+    if (o > 0.5 && Math.abs(lat * PIT_SIDE - o) < 2.6) surf = 'pit';
+  }
+  return { surf, lat, s: p.s, p };
+}
+
+// ===== 5. PHYSICS (Marco-Monster style slip model) =====
+function resetCar(car) {
+  const p = track.pts[0];
+  car.x = p.x; car.y = p.y; car.a = Math.atan2(p.uy, p.ux);
+  car.vx = car.vy = car.av = car.steer = 0;
+  car.throttle = car.brake = 0; car.sgrip = car.sres = car.sdrv = 1;
+  car.tyre.wear = 0; car.tyre.temp = 80;        // fresh set of the current compound
+  car.fuel = 1; car.ers = 0.7; car.ersOn = false; car.drs = 0;
+  car.nearIdx = 0; car._offT = 0; car._recovering = false; car._stallT = 0; car._progS = 0;
+  car._pitState = 0; car._pitStop = 0; car._pitNext = null; car._pitTargetS = 0; car._inPit = false; car._wearRef = 0;
+}
+// ease a car's throttle/brake toward its input source (human keys or, later, an AI driver)
+function applyInput(car, input, dt) {
+  car.throttle += (input.gas - car.throttle) * Math.min(1, dt * 9);
+  if (Math.abs(input.gas - car.throttle) < 0.02) car.throttle = input.gas;
+  car.brake += (input.brake - car.brake) * Math.min(1, dt * 14);
+  if (Math.abs(input.brake - car.brake) < 0.02) car.brake = input.brake;
+  car.hand = input.hand;
+}
+function step(car, input, dt) {
+  // steering: ease toward input, reduce authority with speed
+  const speed = Math.hypot(car.vx, car.vy);
+  const steerTarget = (input.right - input.left) * MAX_STEER * (1 - Math.min(0.55, speed / 105));   // +steer = turn right (canvas y down); keep more lock at speed
+  car.steer += (steerTarget - car.steer) * Math.min(1, dt * 6);                                    // smoother steering input
+
+  const cs = Math.cos(car.a), sn = Math.sin(car.a);
+  // velocity in car frame: vlong (forward), vlat (right)
+  let vlong = cs * car.vx + sn * car.vy;
+  let vlat = -sn * car.vx + cs * car.vy;
+
+  // surface affects available grip + resistance; smoothed so crossing a boundary doesn't snap the handling
+  const surf = querySurface(car.x, car.y, car);
+  let gripT = 1, resT = 1, drvT = 1;
+  if (surf.surf === 'grass') { gripT = 0.62; resT = 4.5; drvT = 0.6; }   // slippery + draggy, and ease power so the rear doesn't instantly break loose -> still drivable back on
+  else if (surf.surf === 'kerb') { gripT = 0.85; resT = 1.6; }
+  else if (surf.surf === 'pit') {                                        // pit-lane asphalt with an automatic speed limiter
+    gripT = 1; resT = vlong > PIT_SPEED ? 9 : 1.2; drvT = vlong > PIT_SPEED ? 0 : 0.8;
+  }
+  car.sgrip += (gripT - car.sgrip) * Math.min(1, dt * 6);
+  car.sres  += (resT  - car.sres ) * Math.min(1, dt * 6);
+  car.sdrv  += (drvT  - car.sdrv ) * Math.min(1, dt * 6);
+  const gripMul = car.sgrip, resMul = car.sres, driveMul = car.sdrv;
+
+  // --- Phase 1: tyre grip, fuel mass, ERS deploy, DRS ---
+  const comp = COMPOUNDS[car.tyre.compound], tw = car.tyre;
+  const tempGrip = clamp(1 - ((tw.temp - comp.opt) / 80) ** 2, 0.70, 1);  // peak at optimal temp; cold/hot = less grip. Wide window + 0.70 floor: off-temp tyres lose grip but the car is ALWAYS drivable (coefficient never collapses)
+  const tyreGrip = comp.grip * tempGrip * (1 - tw.wear * 0.30);           // worn tyres lose up to 30% grip
+  const m = MASS + car.fuel * FUEL_MASS;                                  // heavier with fuel -> slower, more inertia
+  const boosting = !!input.boost && car.ers > 0 && car.throttle > 0;
+  const drsOpen = !!input.drs && car.brake === 0 && Math.abs(car.steer) < 0.08 && speed > 25;
+  car.ersOn = boosting; car.drs = drsOpen ? 1 : 0;
+
+  // downforce raises grip with speed; the tyres scale the whole grip budget
+  const grip = (MAX_GRIP + speed * speed * 0.00018) * gripMul * tyreGrip;
+
+  // slip angles
+  const eps = 2.0;
+  const rot = Math.atan2(car.av * B, Math.abs(vlong) + eps);
+  const side = Math.atan2(vlat, Math.abs(vlong) + eps);
+  const slipF = side + Math.atan2(car.av * A, Math.abs(vlong) + eps) - car.steer * Math.sign(vlong || 1);
+  const slipR = side - rot;
+
+  const wF = m * G * (B / WHEELBASE), wR = m * G * (A / WHEELBASE);
+  const sgn = Math.sign(vlong || 1);
+  const fuelOut = car.fuel <= 0;
+  // power-limited traction: full force at low speed, force = POWER/v higher up -> accel tapers off (not linear)
+  const engineForce = fuelOut ? 0 : car.throttle * Math.min(ENGINE, POWER / Math.max(Math.abs(vlong), 6));
+  const drive = engineForce * driveMul + (boosting ? ERS_BOOST : 0);   // driveMul eases power on low-grip surfaces; ERS adds on top
+  const brk = car.brake * BRAKE_F + (car.hand ? BRAKE_F * 0.9 : 0);
+  // longitudinal weight transfer: accel -> rear, brake -> front
+  const dW = clamp(((drive - brk * sgn) / m) * 0.03, -0.35, 0.35);
+  const loadF = wF * (1 - dW), loadR = wR * (1 + dW);
+
+  // lateral tyre force: Fy = Ca * slipAngle (Ca is negative, so the force OPPOSES
+  // the slip -> self-stabilising). Do NOT negate Ca here: the extra minus made the
+  // force feed the slip back positively, so the car spun out the instant you steered.
+  let flatF = clamp(CA_F * slipF, -grip, grip) * loadF;
+  let flatR = clamp(CA_R * slipR, -grip, grip) * loadR;
+  // longitudinal force per axle (brake bias 45/55, engine on rear)
+  let longF = -brk * 0.45 * sgn;
+  let longR = drive - brk * 0.55 * sgn;
+  // friction circle: a tyre's combined long+lat force can't exceed its grip,
+  // so you can't brake & turn (or power & turn) at the limit simultaneously
+  { const m = grip * loadF, c = Math.hypot(longF, flatF); if (c > m) { const s = m / c; longF *= s; flatF *= s; } }
+  { const m = grip * loadR, c = Math.hypot(longR, flatR); if (c > m) { const s = m / c; longR *= s; flatR *= s; } }
+  if (car.hand) flatR *= 0.55;                                 // handbrake breaks the rear loose
+
+  const ftr = longF + longR;
+  const dragF = DRAG * (drsOpen ? DRS_DRAG : 1);               // DRS cuts forward drag -> higher top speed
+  const roll = ROLL * resMul * (vlong / (Math.abs(vlong) + 4));   // ~constant rolling drag (rises on grass), gentle near standstill -> no sudden slowdown when lifting
+  const fx = ftr - Math.sin(car.steer) * flatF - roll - dragF * vlong * Math.abs(vlong);
+  const fy = Math.cos(car.steer) * flatF + flatR - (RESIST * resMul) * vlat - DRAG * vlat * Math.abs(vlat);
+  const torque = A * Math.cos(car.steer) * flatF - B * flatR;
+
+  // integrate (car frame)
+  const ax = fx / m, ay = fy / m;
+  vlong += ax * dt; vlat += ay * dt;
+  car.av += (torque / INERTIA) * dt;
+
+  // settle at very low speed (kill jitter/spin)
+  if (Math.abs(vlong) < 0.6 && !car.throttle && Math.abs(vlat) < 0.6) { vlong *= 0.7; vlat *= 0.7; car.av *= 0.6; }
+  car.av *= (1 - Math.min(0.92, dt * 3.0));   // stronger yaw damping (kills spin oscillation)
+  const maxYaw = Math.max(0.5, 2.4 - speed * 0.026);
+  car.av = clamp(car.av, -maxYaw, maxYaw);    // hard anti-spin: cap yaw rate (tighter at speed)
+
+  // back to world
+  car.vx = cs * vlong - sn * vlat;
+  car.vy = sn * vlong + cs * vlat;
+  const sp = Math.hypot(car.vx, car.vy); if (sp > 100) { car.vx *= 100 / sp; car.vy *= 100 / sp; }  // hard speed cap
+  car.a += car.av * dt;
+  car.x += car.vx * dt;
+  car.y += car.vy * dt;
+
+  // track limits: contain the car in a runoff band. The barrier scrubs speed but
+  // lets the car SLIDE along it — cancel only the into-wall (normal) velocity and
+  // keep the along-wall (tangential) part, so a nose-in crash can still be driven
+  // out of instead of dead-stopping the car against the wall forever.
+  const lim = querySurface(car.x, car.y, car), LIMIT = HALF_W + 12;
+  const inPitZone = !!(track.pit && track.pit.off[car.nearIdx] > 0.5);   // within the pit-lane index span (entry ramp..exit ramp)
+  if (Math.abs(lim.lat) > LIMIT) {
+    const sg = lim.lat > 0 ? 1 : -1, lp = lim.p;
+    car.x = lp.x + lp.nx * sg * LIMIT; car.y = lp.y + lp.ny * sg * LIMIT;
+    const vn = car.vx * lp.nx + car.vy * lp.ny;          // velocity into the wall
+    if (vn * sg > 0) { car.vx -= vn * lp.nx; car.vy -= vn * lp.ny; }  // remove only outward part
+    car.vx *= 0.82; car.vy *= 0.82; car.av *= 0.7;       // scrub speed but keep yaw so it can rotate
+    car.vx -= lp.nx * sg * 2.2; car.vy -= lp.ny * sg * 2.2;          // nudge back onto track
+  }
+  // anti-pin recovery: a car must NEVER get dead-stuck against the barrier or a prop, at ANY
+  // speed. Track continuous time spent OFF-TRACK (grass/runoff). Brief excursions the car drives
+  // out of on its own — glancing wall scrapes, a corner-exit run wide — clear well before the
+  // threshold, so this never touches normal racing; and it is gated to off-track only, so on-track
+  // slow corners and car-vs-car contact are never affected.
+  // Off-track accumulator with HYSTERESIS: build on grass, DECAY (not hard-reset) on brief on-track
+  // flickers, so a nearest-index flip at a corner apex can't keep restarting the timer.
+  if (lim.surf === 'grass') car._offT += dt; else car._offT = Math.max(0, car._offT - dt * 3);
+  // Independent progress-stall detector: a car OFF the racing line yet barely advancing along the
+  // lap is pinned no matter how its surface flickers. Net arc-length progress (not instantaneous
+  // speed) is the signal, so the grass/kerb classification flicker during a pin can't fool it.
+  let dS = lim.s - car._progS;
+  if (dS < -track.total / 2) dS += track.total; else if (dS > track.total / 2) dS -= track.total;
+  if ((lim.surf !== 'grass' && Math.abs(lim.lat) < HALF_W * 0.8) || dS > 4) { car._stallT = 0; car._progS = lim.s; }
+  else car._stallT += dt;
+  // a car committed to a pit stop is DELIBERATELY off the racing line and slow (peeling into the lane
+  // across the verge, crawling to the box, or on the jacks). Never let the marshal treat that as pinned —
+  // it would drag the car off its line/stop. Freeze the anti-pin accumulators on pit asphalt (covers the
+  // player's stop too), or for a pitting car anywhere in the pit-lane zone (so the verge crossing is safe).
+  // Scoped to the zone so a pitting car that spins off in a NORMAL corner still gets marshal recovery.
+  if (lim.surf === 'pit' || (car._pitState && inPitZone)) { car._offT = 0; car._stallT = 0; car._progS = lim.s; car._recovering = false; }
+  // LATCH recovery on when either signal trips, and keep it latched (through surface flicker and any
+  // re-contact) until the car is genuinely back on the racing line (|lat| well inside the road).
+  if (car._offT > 5.0 || car._stallT > 5.0) car._recovering = true;   // active marshal recovery -> also ghosts past solid props / other cars (see sceneryCollide + resolveCollisions)
+  if (car._recovering && Math.abs(lim.lat) < HALF_W * 0.8) { car._recovering = false; car._offT = 0; car._stallT = 0; car._progS = lim.s; }
+  //   (a) gentle nudge for the low-speed crawl-out case (nose into the wall, throttle grinding).
+  //       Skip it for a pitting car crossing the verge into the lane — that isn't a pin.
+  if (lim.surf === 'grass' && Math.hypot(car.vx, car.vy) < 7 && !(car._pitState && inPitZone)) {
+    const lp = lim.p, sg = lim.lat > 0 ? 1 : -1;
+    let da = Math.atan2(lp.uy, lp.ux) - car.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+    car.a += da * Math.min(1, dt * 2.5);                              // ease the nose back to the track direction
+    car.vx -= lp.nx * sg * 6 * dt; car.vy -= lp.ny * sg * 6 * dt;     // steady drift toward the track
+    car.av *= 0.5;
+  }
+  //   (b) firm marshal recovery once stuck/crawling off-track too long, regardless of speed:
+  //       slide it back across the runoff at a bounded rate (a drag, NOT a teleport), aim it
+  //       down-track and bleed speed, until it is back on the racing surface.
+  if (car._recovering) {
+    const lp = lim.p, sg = lim.lat > 0 ? 1 : -1, targetLat = sg * HALF_W * 0.3;
+    const newLat = lim.lat - sg * Math.min(Math.abs(lim.lat - targetLat), 16 * dt);   // <=16 m/s inward
+    car.x = lp.x + lp.nx * newLat; car.y = lp.y + lp.ny * newLat;
+    let da = Math.atan2(lp.uy, lp.ux) - car.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+    car.a += da * Math.min(1, dt * 5);
+    car.vx *= 0.9; car.vy *= 0.9; car.av *= 0.5;
+  }
+  // PIT lateral guide: an AI peeling INTO the lane (or easing OUT) is slid laterally onto the lane line at a
+  // bounded rate — the same assisted reposition the marshal uses above, but toward the pit box. Bang-bang
+  // steering alone fishtails on the sharp move across to the lane and scrubs the car to a halt against the pit
+  // wall; this guarantees a clean line past the wall on ANY track. Forward motion stays with the physics (we
+  // shift only the lateral component); the AI still throttles/brakes to crawl in and stop, and steers to keep
+  // the nose down the lane. Player pit is untouched (it never sets _pitState).
+  if (car._pitState && inPitZone) {
+    const lp = lim.p;
+    const tgt = PIT_SIDE * (car._pitState === 'out' ? Math.max(0, track.pit.off[car.nearIdx]) : PIT_OFF);
+    const dLat = clamp(tgt - lim.lat, -13 * dt, 13 * dt);          // <=13 m/s lateral slide
+    car.x += lp.nx * dLat; car.y += lp.ny * dLat;                  // shift laterally only (forward position preserved)
+    let da = Math.atan2(lp.uy, lp.ux) - car.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+    car.a += da * Math.min(1, dt * 3);                             // ease the nose down the lane
+  }
+
+  // skid / smoke when a tyre is sliding
+  const slipMag = Math.abs(slipF) + Math.abs(slipR);
+  const sliding = (slipMag > 0.32 && speed > 8) || (car.hand && speed > 6) || (surf.surf === 'grass' && speed > 12);
+  if (sliding) layMarks(speed);
+  const lockup = car.brake > 0.4 && speed > 14 && slipMag > 0.22;        // front-tyre lock-up under heavy braking
+  if (lockup) puffSmoke(A + 0.2, 2);                                      // emit ahead of the camera -> visible in cockpit
+
+  // --- Phase 1: tyre temp & wear, ERS charge, fuel burn (integrated at real-time rates) ---
+  if (speed > 1.5) {
+    const load = (Math.abs(flatF) + Math.abs(flatR)) / (m * G);          // ~lateral g through the tyres
+    const heat = 30 + load * 12 + slipMag * 38;                          // working temp from load + sliding; tamed so tyres warm toward optimal instead of instantly pegging the 170° cap (baseline keeps tyres near their working range in normal running)
+    const cool = (tw.temp - 25) * (0.32 + speed * 0.006);                // air cooling, stronger at speed
+    tw.temp = clamp(tw.temp + (heat - cool) * dt, 25, 170);
+    tw.wear = Math.min(1, tw.wear + comp.wear * (0.003 + slipMag * 0.02) * dt);
+  } else {
+    tw.temp += (25 - tw.temp) * 0.05 * dt;                               // cool toward ambient when parked
+  }
+  if (boosting) car.ers = Math.max(0, car.ers - 0.17 * dt);              // ~6s of full deploy from a full battery
+  else if (car.brake > 0 && speed > 5) car.ers = Math.min(1, car.ers + 0.13 * dt);  // harvest under braking
+  else car.ers = Math.min(1, car.ers + 0.015 * dt);                     // slow trickle otherwise
+  if (!fuelOut) car.fuel = Math.max(0, car.fuel - (0.0010 + car.throttle * 0.0022) * dt);
+
+  return { surf, speed, vlong, slipMag, sliding };
+}
+function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+function layMarks(speed) {
+  const cs = Math.cos(car.a), sn = Math.sin(car.a);
+  for (const side of [-0.62, 0.62]) {
+    const rx = car.x - cs * 1.4 - sn * side, ry = car.y - sn * 1.4 + cs * side;
+    marks.push({ x: rx, y: ry });
+  }
+  if (marks.length > 1600) marks.splice(0, marks.length - 1600);
+  if (smoke.length < 140 && Math.random() < 0.6) {
+    const rx = car.x - cs * 1.6, ry = car.y - sn * 1.6;
+    smoke.push({ x: rx, y: ry, life: 1, sz: 1.4 + Math.random() * 1.6, vx: (Math.random()-.5)*2, vy: (Math.random()-.5)*2 });
+  }
+}
+// puff of smoke at a forward offset from the car (used for visible front-tyre lock-ups)
+function puffSmoke(fwdOff, n) {
+  const cs = Math.cos(car.a), sn = Math.sin(car.a);
+  for (let i = 0; i < n && smoke.length < 170; i++) {
+    const side = (Math.random() - 0.5) * 2.6;
+    smoke.push({ x: car.x + cs * fwdOff - sn * side, y: car.y + sn * fwdOff + cs * side,
+      life: 1, sz: 1.3 + Math.random() * 1.8, vx: (Math.random()-.5)*3, vy: (Math.random()-.5)*3 });
+  }
+}
+
+// ===== 5b. AI DRIVER (reads the track ahead, returns an input like the keyboard would) =====
+const aiOut = { gas: 0, brake: 0, left: 0, right: 0, hand: 0, boost: 0, drs: 0 };
+function aiDriver(c) {
+  const o = aiOut; o.gas = o.brake = o.left = o.right = o.hand = o.boost = o.drs = 0;
+  const pts = track.pts, N = pts.length, i = c.nearIdx, speed = Math.hypot(c.vx, c.vy), sk = c.skill;
+  const spacing = track.total / N;
+  // STEER: pure-pursuit a centreline point a short distance ahead (close enough to pull the car
+  // back onto the line, not so close it weaves). Distance grows mildly with speed.
+  const lead = Math.max(1, Math.min(N >> 1, Math.round((11 + speed * sk.look) / spacing)));
+  const aim = pts[(i + lead) % N];
+  let da = Math.atan2(aim.y - c.y, aim.x - c.x) - c.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+  // PIT: steer onto the lane. A solid pit wall sits between the track and the lane alongside the box, with a
+  // gap only over the entry/exit ramps, so on the way IN the car must peel FULLY across before the wall and on
+  // the way OUT ease back along the exit ramp. Pursuit-to-a-point + bang-bang steering fishtails here (scrubbing
+  // the car to a halt at the wall), so use a PATH-FOLLOWER instead: desired heading = lane tangent + a bounded
+  // correction proportional to the lateral error. The correction fades as the error closes, so it converges on
+  // the lane smoothly (no weave) without stalling short — decisive but stable at any speed or track spacing.
+  if (c._pitState && track.pit) {
+    const plead = Math.max(1, Math.round(20 / spacing)), po = track.pit.off[(i + plead) % N];   // is the lane just ahead?
+    if (po > 0) {
+      const p = pts[i], curLat = (c.x - p.x) * p.nx + (c.y - p.y) * p.ny;         // signed offset now
+      const tgtLat = PIT_SIDE * (c._pitState === 'in' ? PIT_OFF : Math.max(0, track.pit.off[i]));
+      const corr = clamp((tgtLat - curLat) * PIT_SIDE * 0.05, -0.6, 0.6);         // crab angle toward the lane (rad, bounded)
+      const desired = Math.atan2(p.uy, p.ux) + corr * PIT_SIDE;                   // lane tangent + correction
+      da = Math.atan2(Math.sin(desired - c.a), Math.cos(desired - c.a));
+    }
+  }
+  // wider deadband near the line so the car stops twitching the wheel on straights:
+  // constant full-lock micro-corrections used to spike car.steer past the DRS gate and
+  // snap the wing shut every tick, robbing the AI of its low-drag top speed.
+  if (da > 0.03) o.right = 1; else if (da < -0.03) o.left = 1;
+  // SPEED: scan generously ahead, find the tightest corner AND how far away it is, then drive
+  // like a human — stay flat out down the straight and only hit the brakes at the last
+  // responsible moment (when the corner finally falls inside the real braking distance),
+  // instead of lifting off ~tens of metres early and coasting in.
+  const lookDist = speed * speed / sk.brakeDiv + 40;
+  const scan = Math.max(3, Math.min(N >> 1, Math.round(lookDist / spacing)));
+  let maxCurv = 0, kAt = scan;
+  for (let k = 2; k <= scan; k++) { const cu = Math.abs(pts[(i + k) % N].curv); if (cu > maxCurv) { maxCurv = cu; kAt = k; } }
+  const radius = maxCurv > 1e-4 ? 1 / maxCurv : 1e4;
+  // Recorded human laps show the car holds FAR more speed through FAST/sweeping corners than the
+  // old model assumed (player: ~92% full throttle, no braking, 200+ km/h through fast corners) —
+  // but tight hairpins are still genuinely slow. So lift the speed-dependent (downforce) grip term
+  // rather than a flat multiplier: fast corners gain a lot, slow hairpins barely change (which keeps
+  // the AI from carrying too much into a hairpin and sliding off).
+  let v = 30; for (let n = 0; n < 8; n++) { const g = sk.gCorner + v * v * AI_DF; v = Math.sqrt(g * 9.8 * radius); }  // each driver takes corners nearer/further from the grip limit
+  const straight = maxCurv < 0.02;
+  const cornerV = Math.min(v * sk.commit, 120);          // speed it wants to carry through that corner
+  const dCorner = kAt * spacing;                         // distance to the tightest point ahead
+  // physics braking distance from here down to the corner speed; a smaller safety margin for
+  // braver drivers (higher brakeDiv) so they brake later and reach a higher straight-line peak.
+  const DECEL = 11;                                      // ~grip-limited deceleration (m/s^2)
+  const margin = 1 + 14 / sk.brakeDiv;                   // ~1.6 (cautious) .. ~1.5 (brave)
+  const needBrake = Math.max(0, (speed * speed - cornerV * cornerV) / (2 * DECEL)) * margin;
+  const atBrakingPoint = speed > cornerV + 1 && dCorner <= needBrake;
+  // KEY: stay HARD on the throttle until the braking point, then brake hard — like a human.
+  // The old code lifted off and coasted the instant speed exceeded the upcoming corner's
+  // speed (even with the corner hundreds of metres away), bleeding speed for free. Now it
+  // accelerates flat-out right up to the braking zone, so it reaches its true straight-line peak.
+  if (atBrakingPoint) o.brake = 1;                                 // last responsible moment -> brake
+  else if (speed < 120 && dCorner > needBrake) o.gas = 1;          // room left before the corner -> flat out
+  else if (speed < cornerV - 1) o.gas = 1;                         // through the corner -> hold corner speed
+  // STRAIGHT-LINE PACE: open DRS (low drag) and deploy ERS whenever flat out — including the
+  // drive out of a corner. step() auto-closes DRS under braking/steering, so this is safe.
+  if (o.gas && o.brake === 0 && speed > 25) o.drs = 1;
+  if (o.gas && c.ers > 0.05) o.boost = 1;
+  // PIT speed control (overlaid on the racing inputs above): on the approach, bleed speed so the car
+  // arrives no faster than it can stop; once physically in the lane, obey the limiter and creep to the box
+  // slot, then hold the brakes so it never rolls back out unserviced. Corner braking above still applies.
+  if (c._pitState === 'in' && track.pit) {
+    const total = track.total;
+    let ds = c._pitTargetS - c.s;                                   // arc gap to this car's box slot
+    if (ds > total / 2) ds -= total; else if (ds < -total / 2) ds += total;
+    let laneHere = false;                                           // is the car actually ON pit asphalt here?
+    if (track.pit.off[i] > 0.5) {
+      const p = pts[i], lat = (c.x - p.x) * p.nx + (c.y - p.y) * p.ny;
+      laneHere = Math.abs(lat) > HALF_W && Math.abs(lat * PIT_SIDE - track.pit.off[i]) < 2.6;
+    }
+    if (!laneHere && ds < 0) ds += total;                           // a slot behind us on the racing line is a lap away
+    o.boost = 0; o.drs = 0;                                         // no ERS/DRS in the pit lane
+    if (laneHere) {                                                 // fully on pit asphalt: roll in at limiter speed,
+      const vT = Math.min(PIT_SPEED, Math.sqrt(2 * 6 * Math.max(0, ds)));   // then ease to a dead stop at the slot
+      if (speed > vT + 0.5) { o.gas = 0; o.brake = 1; }
+      else if (speed < vT - 1.5 && ds > 1) { o.gas = 1; o.brake = 0; }
+      else { o.gas = 0; o.brake = 0; }
+    } else if (track.pit.off[i] > 0.5) {                            // in the ramp zone, peeling across to the lane: hold a
+      if (speed > 11) { o.gas = 0; o.brake = 1; }                   // low crawl so full steering lock + lateral grip are
+      else if (speed < 8) { o.gas = 1; o.brake = 0; }               // available to cut across before the pit wall (index 2)
+      else { o.gas = 0; o.brake = 0; }
+    } else if (ds < 250) {                                          // approach: bleed to lane speed EARLY, so braking is
+      if (speed > PIT_SPEED + 1) { o.gas = 0; o.brake = 1; }        // finished BEFORE the peel zone (hard braking there
+      else if (speed < PIT_SPEED - 2) { o.gas = 1; o.brake = 0; }   // steals the lateral grip needed to turn in)
+      else { o.gas = 0; o.brake = 0; }
+    }
+    // ds >= 250 and not in the pit zone yet: still far out -> leave the normal racing inputs untouched
+  }
+  return o;
+}
+// which fresh compound to bolt on, given laps still to run: soft to sprint to the flag, hard for a long haul.
+function pitCompound(lapsLeft) {
+  if (lapsLeft <= 1) return 'soft';
+  if (lapsLeft <= 3) return 'medium';
+  return 'hard';
+}
+// AI pit-stop state machine (per car), the rival equivalent of updatePit(): plan a stop when the tyres are
+// gone and it pays to change, hold the car in the box for PIT_TIME while the crew works, bolt on fresh
+// rubber, release. Steering/braking INTO the box is done by aiDriver() reading _pitState; this owns the
+// decision, the service timer and the compound swap. Never runs during qualifying.
+function updateAiPit(c, dt) {
+  const pit = track.pit;
+  if (!pit || qualifying) { c._inPit = false; return; }
+  const q = querySurface(c.x, c.y, c);
+  const o = pit.off[c.nearIdx];
+  const inLane = o > 0.5 && Math.abs(q.lat) > HALF_W && Math.abs(q.lat * PIT_SIDE - o) < 2.6;
+  c._inPit = inLane;                                       // gates collision + marshal handling while pitting
+  if (c._pitStop > 0) {                                    // on the jacks: crew working, then a fresh set
+    c.vx = c.vy = c.av = 0;
+    c._pitStop -= dt;
+    if (c._pitStop <= 0) {
+      c._pitStop = 0;
+      c.tyre.compound = c._pitNext;
+      c.tyre.wear = 0; c.tyre.temp = 80;
+      c._pitState = 'out';                                 // serviced -> drive back out and rejoin
+    }
+    return;
+  }
+  if (c._pitState === 'out') { if (!inLane) c._pitState = 0; return; }   // clear once back on the racing surface
+  if (c._pitState === 'in') {                              // stopped in the lane body -> start the service
+    if (inLane && o > PIT_OFF * 0.5 && Math.hypot(c.vx, c.vy) < 2.5) c._pitStop = PIT_TIME;
+    return;
+  }
+  // no plan yet -> decide whether to pit. Medium tyres wear ~a full set per lap here, so on the shipped 2–4
+  // lap tracks a set can't be "saved" for the finish — matching the design + the base game, NO AI pits on a
+  // normal short race (the tyres just fade, as before). Two things DO warrant a stop, both needing laps left
+  // for it to pay back the ~10 s cost: (a) a set SUDDENLY spent — wear spiking far faster than it ever does in
+  // normal running (a blister/flat-spot, or the test forcing high wear) -> pit unless it's the final lap;
+  // (b) a genuinely long race (track.laps high) where routine strategy stops make sense. LONG_RACE is set
+  // above any shipped track, so routine stops only ever appear in longer events the feature is meant for.
+  const lapsLeft = track.laps - c.lap, wear = c.tyre.wear;
+  const spiked = wear - c._wearRef > 0.05;                 // sudden degradation — never happens in normal wear
+  c._wearRef = wear;
+  if (wear >= PIT_WEAR && ((spiked && lapsLeft >= 1) || (track.laps >= LONG_RACE && lapsLeft >= 2))) {
+    c._pitState = 'in';
+    c._pitNext = pitCompound(lapsLeft);
+    const slot = Math.max(0, aiCars.indexOf(c));          // stagger stop points down the lane BODY (box and beyond) so
+    c._pitTargetS = ((pit.boxS + slot * 5) % track.total + track.total) % track.total;   // co-pitters queue nose-to-tail, not stack, and none stops on the entry ramp
+  }
+}
+
+// ===== 6. CAMERA (first-person / cockpit: at the driver, eye level) + ground projection =====
+let camYaw = 0;
+const BACK = 1.3, CAMH = 2.7, HORIZON = 0.44, FOCAL_BASE = 330, NEAR = 0.6;
+let _camx = 0, _camy = 0, _focal = FOCAL_BASE, _horizonY = 0, _cyaw = 0, _cc = 1, _ss = 0, _shx = 0, _shy = 0;
+function updateCam(dt) {
+  let dA = car.a - camYaw; while (dA > Math.PI) dA -= 2*Math.PI; while (dA < -Math.PI) dA += 2*Math.PI;
+  camYaw += dA * Math.min(1, dt * 5);     // smooth yaw so spins don't whip the view
+  shake *= Math.pow(0.02, dt);
+}
+function setupProjection() {
+  _cyaw = camYaw;
+  _cc = Math.cos(camYaw); _ss = Math.sin(camYaw);
+  _camx = car.x - _cc * BACK;
+  _camy = car.y - _ss * BACK;
+  _horizonY = H * HORIZON;
+  _focal = FOCAL_BASE * (H / 600);
+  // screen-shake: jitter the whole projected world (road/scenery/cars/marks) a few px each frame,
+  // scaled by `shake` (set by rumble/impacts). The wheel + HUD draw in absolute coords so they stay
+  // rock-steady, which reads as the cockpit vibrating around you.
+  const sh = Math.min(shake, 7) * (H / 600);
+  _shx = sh ? (Math.random() * 2 - 1) * sh : 0;
+  _shy = sh ? (Math.random() * 2 - 1) * sh : 0;
+}
+// project a ground point (world, z=0) to screen via the chase camera
+function project(wx, wy) {
+  const dx = wx - _camx, dy = wy - _camy;
+  const fwd = dx * _cc + dy * _ss;
+  if (fwd < NEAR) return null;            // behind the camera
+  const right = -dx * _ss + dy * _cc;
+  const sc = _focal / fwd;
+  return { x: W / 2 + right * sc + _shx, y: _horizonY + CAMH * sc + _shy, sc, fwd };
+}
+// fill a convex world-space polygon (points in {x,y}), Sutherland–Hodgman-clipped to the camera
+// near plane so quads that straddle the camera get TRIMMED, not dropped whole. Dropping them was
+// punching holes in the foreground road that flashed the green ground through mid-corner.
+function fillPolyW(P, fill) {
+  const n = P.length, clip = [];
+  let prev = P[n - 1], fprev = (prev.x - _camx) * _cc + (prev.y - _camy) * _ss;
+  for (let i = 0; i < n; i++) {
+    const cur = P[i], fcur = (cur.x - _camx) * _cc + (cur.y - _camy) * _ss;
+    const inPrev = fprev >= NEAR, inCur = fcur >= NEAR;
+    if (inCur !== inPrev) {                                   // crosses the near plane -> add the crossing
+      const t = (NEAR - fprev) / (fcur - fprev);
+      clip.push({ x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t });
+    }
+    if (inCur) clip.push(cur);
+    prev = cur; fprev = fcur;
+  }
+  if (clip.length < 3) return;
+  ctx.fillStyle = fill; ctx.beginPath();
+  for (let i = 0; i < clip.length; i++) {
+    const q = clip[i], fwd = (q.x - _camx) * _cc + (q.y - _camy) * _ss, sc = _focal / fwd;
+    const sx = W / 2 + (-(q.x - _camx) * _ss + (q.y - _camy) * _cc) * sc + _shx, sy = _horizonY + CAMH * sc + _shy;
+    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+// ===== 7. RENDER =====
+function makePatterns() {
+  // grass tile
+  let g = document.createElement('canvas'); g.width = g.height = 64; let gc = g.getContext('2d');
+  gc.fillStyle = '#33502f'; gc.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 200; i++) { gc.fillStyle = Math.random() < .5 ? 'rgba(60,90,52,.6)' : 'rgba(40,64,38,.6)'; gc.fillRect(Math.random()*64, Math.random()*64, 2, 2); }
+  grassPat = ctx.createPattern(g, 'repeat');
+  // asphalt tile
+  let a = document.createElement('canvas'); a.width = a.height = 64; let ac = a.getContext('2d');
+  ac.fillStyle = '#2e3138'; ac.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 260; i++) { ac.fillStyle = Math.random() < .5 ? 'rgba(54,58,66,.7)' : 'rgba(36,39,45,.7)'; ac.fillRect(Math.random()*64, Math.random()*64, 2, 2); }
+  asphaltPat = ctx.createPattern(a, 'repeat');
+}
+function poly4(a, b, c, d, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.fill(); }
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const hz = H * HORIZON;
+  // golden-hour sky: deep dusk blue overhead melting into a warm glow at the horizon.
+  // Every other outdoor colour (fog, hills, haze band) keys off this palette so the
+  // whole scene reads as ONE time of day instead of mismatched layers.
+  let sky = ctx.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, '#141e3c'); sky.addColorStop(0.55, '#3b4f76'); sky.addColorStop(0.85, '#8a6a72'); sky.addColorStop(1, '#d99a63');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz + 1);
+  drawSun(hz);
+  drawClouds(hz);
+  drawHills(hz);
+  let gr = ctx.createLinearGradient(0, hz, 0, H);
+  gr.addColorStop(0, '#4d5a43'); gr.addColorStop(0.12, '#2f4c29'); gr.addColorStop(1, '#20361b');
+  ctx.fillStyle = gr; ctx.fillRect(0, hz, W, H - hz);
+  setupProjection();
+  drawRoad();
+  drawPitLane();
+  drawHaze(hz);
+  drawScenery();
+  drawMarksP();
+  drawCars();
+  drawSmokeP();
+  drawSpeedLines();
+  drawFrontTyres();
+  vignette();
+  drawWheel();
+  drawHud();
+  if (countdown > 0) drawStartLights();
+  else if (goFlash > 0) drawGo();
+  if (finished) { if (champScreen) drawChampScreen(); else if (champMode) drawChampResults(); else drawResults(); }
+  if (qualiClass) drawQualiResults();
+}
+function drawStartLights() {
+  const num = Math.max(1, Math.ceil(countdown - 0.2));   // 3.2..0.2 -> 3, 2, 1
+  ctx.fillStyle = 'rgba(6,9,15,.32)'; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H * 0.32, R = Math.min(W, H) * 0.052;
+  for (let i = 0; i < 3; i++) {
+    const lit = i < num, lx = cx + (i - 1) * R * 2.6;
+    ctx.fillStyle = lit ? '#ff3b30' : 'rgba(120,40,40,.35)';
+    ctx.beginPath(); ctx.arc(lx, cy - R * 1.7, R, 0, 7); ctx.fill();
+    if (lit) { ctx.globalAlpha = .4; ctx.beginPath(); ctx.arc(lx, cy - R * 1.7, R * 1.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = num === 1 ? '#ffd24a' : '#ff5a5f';
+  ctx.font = '900 ' + Math.round(R * 3.4) + 'px system-ui, sans-serif';
+  ctx.fillText(num, cx, cy + R * 1.4);
+  // "GET READY" on a dark pill so it stays readable over the bright chequer/checker zone
+  ctx.font = '700 ' + Math.round(R * 0.6) + 'px system-ui, sans-serif';
+  const gw = ctx.measureText('GET READY 準備').width;
+  ctx.fillStyle = 'rgba(6,9,15,.78)';
+  rrectP(cx - gw / 2 - R * 0.5, cy + R * 2.75, gw + R, R * 0.95, R * 0.24); ctx.fill();
+  ctx.fillStyle = '#ffd24a';
+  ctx.fillText('GET READY 準備', cx, cy + R * 3.24);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+}
+function drawGo() {
+  ctx.globalAlpha = Math.min(1, goFlash * 1.8);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#46e0a0'; ctx.font = '900 ' + Math.round(Math.min(W, H) * 0.16) + 'px system-ui, sans-serif';
+  ctx.fillText('GO!', W / 2, H * 0.32);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+}
+function drawResults() {
+  ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2; let y = Math.max(60, H * 0.16);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText('🏁 完賽 FINISH', cx, y);
+  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(track.name + ' · ' + track.laps + ' 圈 laps', cx, y + 24);
+  y += 58;
+  const rowH = 40, w = Math.min(440, W * 0.86), x0 = cx - w / 2;
+  (standings || []).forEach((c, i) => {
+    const isP = c === car;
+    ctx.fillStyle = isP ? 'rgba(70,224,160,.18)' : 'rgba(20,26,40,.65)'; rrectP(x0, y, w, rowH - 6, 9); ctx.fill();
+    if (isP) { ctx.strokeStyle = '#46e0a0'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#eaf0ff'; ctx.font = '800 19px system-ui, sans-serif';
+    ctx.fillText('P' + (i + 1), x0 + 16, y + 24);
+    ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(x0 + 64, y + 17, 7, 0, 7); ctx.fill();
+    ctx.fillStyle = isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 16px system-ui, sans-serif';
+    ctx.fillText(isP ? 'YOU 你' : c.name, x0 + 80, y + 23);
+    y += rowH;
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif';
+  ctx.fillText('BEST 最佳單圈 ' + fmt(best), cx, y + 18);
+  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
+  ctx.fillText('按 R 再比一場　·　R to race again', cx, y + 42);
+  ctx.textAlign = 'left';
+}
+// championship results panel: this round's finishing order + points gained, then the cumulative
+// championship table (player row highlighted). Enter goes to the next round (see advanceChamp).
+function drawChampResults() {
+  ctx.fillStyle = 'rgba(6,9,15,.86)'; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2; let y = Math.max(66, H * 0.1);   // clear the top button bar
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 26px system-ui, sans-serif';
+  ctx.fillText('🏁 完賽 Round ' + champ.round + '/' + TRACKS.length, cx, y);   // champ.round = the round just completed
+  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 13px system-ui, sans-serif';
+  ctx.fillText(track.name + ' · 本站積分 points this round', cx, y + 20);
+  y += 42;
+  const w = Math.min(460, W * 0.9), x0 = cx - w / 2;
+  const n = (standings || []).length;
+  const rh = Math.min(30, Math.max(19, (H * 0.32) / Math.max(1, n)));
+  (standings || []).forEach((c, i) => {
+    const isP = c === car, gain = champGain[c.name] || 0;
+    ctx.fillStyle = isP ? 'rgba(70,224,160,.18)' : 'rgba(20,26,40,.6)'; rrectP(x0, y, w, rh - 5, 7); ctx.fill();
+    if (isP) { ctx.strokeStyle = '#46e0a0'; ctx.lineWidth = 1.4; ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#eaf0ff'; ctx.font = '800 14px system-ui, sans-serif';
+    ctx.fillText('P' + (i + 1), x0 + 12, y + rh / 2 + 2);
+    ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(x0 + 50, y + rh / 2 - 2, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 13px system-ui, sans-serif';
+    ctx.fillText(isP ? 'YOU 你' : c.name, x0 + 62, y + rh / 2 + 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = gain ? '#ffd24a' : '#6f80a0'; ctx.font = '800 13px system-ui, sans-serif';
+    ctx.fillText(gain ? ('+' + gain) : '—', x0 + w - 12, y + rh / 2 + 2);
+    y += rh;
+  });
+  y += 16;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#9fb0cf'; ctx.font = '700 13px system-ui, sans-serif';
+  ctx.fillText('🏆 錦標賽積分榜 CHAMPIONSHIP', cx, y); y += 18;
+  const table = champTable();
+  const rh2 = Math.min(26, Math.max(17, (H * 0.28) / Math.max(1, table.length)));
+  table.forEach((r, i) => {
+    ctx.fillStyle = r.isP ? 'rgba(70,224,160,.18)' : 'rgba(20,26,40,.6)'; rrectP(x0, y, w, rh2 - 4, 6); ctx.fill();
+    if (r.isP) { ctx.strokeStyle = '#46e0a0'; ctx.lineWidth = 1.3; ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#eaf0ff'; ctx.font = '800 12px system-ui, sans-serif';
+    ctx.fillText((i + 1) + '.', x0 + 12, y + rh2 / 2 + 2);
+    ctx.fillStyle = r.col; ctx.beginPath(); ctx.arc(x0 + 42, y + rh2 / 2 - 2, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = r.isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 12px system-ui, sans-serif';
+    ctx.fillText(r.isP ? 'YOU 你' : r.name, x0 + 54, y + rh2 / 2 + 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#cdd6ea'; ctx.font = '800 12px system-ui, sans-serif';
+    ctx.fillText(r.pts + ' pts', x0 + w - 12, y + rh2 / 2 + 2);
+    y += rh2;
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 12px system-ui, sans-serif';
+  const nextTxt = (champ.round >= TRACKS.length) ? '按 Enter 看賽季冠軍　·　ENTER for champion'
+                                                  : '按 Enter 下一站　·　ENTER Next Round';
+  ctx.fillText(nextTxt, cx, y + 20);
+  ctx.textAlign = 'left';
+}
+// end-of-season champion celebration: the champion up top, then the final championship table.
+function drawChampScreen() {
+  ctx.fillStyle = 'rgba(6,9,15,.9)'; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2; let y = Math.max(64, H * 0.14);
+  const table = champTable(), champion = table[0];
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd24a'; ctx.font = '900 30px system-ui, sans-serif';
+  ctx.fillText('🏆 賽季冠軍 CHAMPION', cx, y); y += 40;
+  ctx.fillStyle = champion.col; ctx.beginPath(); ctx.arc(cx, y - 2, 12, 0, 7); ctx.fill(); y += 30;
+  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 26px system-ui, sans-serif';
+  ctx.fillText(champion.isP ? 'YOU 你！' : champion.name, cx, y); y += 22;
+  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif';
+  ctx.fillText(champion.pts + ' pts · ' + TRACKS.length + ' 站賽季 season', cx, y); y += 32;
+  const w = Math.min(440, W * 0.86), x0 = cx - w / 2;
+  const rh = Math.min(32, Math.max(20, (H * 0.44) / Math.max(1, table.length)));
+  table.forEach((r, i) => {
+    ctx.fillStyle = r.isP ? 'rgba(70,224,160,.18)' : 'rgba(20,26,40,.6)'; rrectP(x0, y, w, rh - 5, 7); ctx.fill();
+    if (r.isP) { ctx.strokeStyle = '#46e0a0'; ctx.lineWidth = 1.4; ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#eaf0ff'; ctx.font = '800 15px system-ui, sans-serif';
+    ctx.fillText((i + 1) + '.', x0 + 14, y + rh / 2 + 2);
+    ctx.fillStyle = r.col; ctx.beginPath(); ctx.arc(x0 + 48, y + rh / 2 - 2, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = r.isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 14px system-ui, sans-serif';
+    ctx.fillText(r.isP ? 'YOU 你' : r.name, x0 + 62, y + rh / 2 + 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#cdd6ea'; ctx.font = '800 14px system-ui, sans-serif';
+    ctx.fillText(r.pts + ' pts', x0 + w - 14, y + rh / 2 + 2);
+    y += rh;
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
+  ctx.fillText('按 Enter 回主選單　·　ENTER for menu', cx, y + 22);
+  ctx.textAlign = 'left';
+}
+// qualifying classification panel: every car's best quali lap and the grid slot it earned.
+function drawQualiResults() {
+  ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2; let y = Math.max(56, H * 0.13);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText('⏱️ 排位結果 QUALIFYING', cx, y);
+  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(track.name + ' · 起跑順位 starting grid', cx, y + 24);
+  y += 54;
+  const rows = qualiClass || [], rowH = Math.min(36, Math.max(24, (H * 0.62) / Math.max(1, rows.length)));
+  const w = Math.min(460, W * 0.88), x0 = cx - w / 2;
+  const pole = rows.find(c => c.qBest) ? rows.find(c => c.qBest).qBest : 0;   // gap reference = pole time
+  rows.forEach((c, i) => {
+    const isP = c === car;
+    ctx.fillStyle = isP ? 'rgba(70,224,160,.18)' : 'rgba(20,26,40,.65)'; rrectP(x0, y, w, rowH - 6, 8); ctx.fill();
+    if (isP) { ctx.strokeStyle = '#46e0a0'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    ctx.textAlign = 'left'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#eaf0ff'; ctx.font = '800 17px system-ui, sans-serif';
+    ctx.fillText('P' + (i + 1), x0 + 14, y + rowH / 2 + 2);
+    ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(x0 + 60, y + rowH / 2 - 3, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 15px system-ui, sans-serif';
+    ctx.fillText(isP ? 'YOU 你' : c.name, x0 + 74, y + rowH / 2 + 2);
+    // right-aligned: best quali lap, or a gap to pole, or "無時間 no time"
+    ctx.textAlign = 'right'; ctx.font = '700 14px system-ui, sans-serif';
+    if (c.qBest) {
+      ctx.fillStyle = i === 0 ? '#ffd24a' : '#cdd6ea';
+      const label = (i === 0 || !pole) ? fmt(c.qBest) : ('+' + ((c.qBest - pole) / 1000).toFixed(3));
+      ctx.fillText(label, x0 + w - 14, y + rowH / 2 + 2);
+    } else { ctx.fillStyle = '#6f80a0'; ctx.fillText('無時間 no time', x0 + w - 14, y + rowH / 2 + 2); }
+    y += rowH;
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
+  ctx.fillText('按 Enter 開始正賽　·　ENTER to race', cx, y + 26);
+  ctx.textAlign = 'left';
+}
+// interpolated road cross-section ("rib") at parameter t in [0,1] between pts[i] and pts[i+1]
+function rib(i, t) {
+  const N = track.pts.length, a = track.pts[i], b = track.pts[(i + 1) % N];
+  let nx = a.nx + (b.nx - a.nx) * t, ny = a.ny + (b.ny - a.ny) * t;
+  const l = Math.hypot(nx, ny) || 1;
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, nx: nx / l, ny: ny / l };
+}
+function drawRoad() {
+  const pts = track.pts, N = pts.length, quads = [];
+  const FW = (x, y) => (x - _camx) * _cc + (y - _camy) * _ss;   // forward distance of a world point
+  for (let n = -4; n < 160; n++) {
+    const i = ((car.nearIdx + n) % N + N) % N, a = pts[i], b = pts[(i + 1) % N];
+    // subdivide the nearby segments: centreline points can be ~26m apart on long straights,
+    // so keep the foreground finely ribbed (clipping then trims each rib to the near plane).
+    const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+    const sub = n < 16 ? Math.max(1, Math.min(10, Math.round(segLen / 5))) : 1;
+    for (let j = 0; j < sub; j++) {
+      const r0 = rib(i, j / sub), r1 = rib(i, (j + 1) / sub);
+      const f0 = FW(r0.x, r0.y), f1 = FW(r1.x, r1.y);
+      if (f0 < NEAR && f1 < NEAR) continue;                     // whole rib-quad behind the camera
+      quads.push({ r0, r1, i, j, fwd: Math.min(f0, f1) });
+    }
+  }
+  quads.sort((p, q) => q.fwd - p.fwd);            // far -> near (painter's order)
+  const sunFace = Math.max(0, Math.cos(camYaw - SUN_AZ));   // how much the camera looks into the sun
+  for (const q of quads) {
+    const { r0, r1, i, j } = q, HL = HALF_W;
+    const f = fogAt(q.fwd), band = Math.floor(i / 4) % 2, gband = Math.floor(i / 2) % 2;
+    // raking-light shading: faces angled toward the low sun catch light, faces away fall
+    // into shade — quantised to 3 levels so the fog cache stays small
+    const dl = r0.nx * SUN_X + r0.ny * SUN_Y;
+    const sh = dl > 0.4 ? 1 : dl < -0.4 ? 2 : 0;
+    // mowed-grass stripes flanking the road: alternating light/dark bands keyed to the same
+    // segment banding as the asphalt, so they recede with perspective. This is what turns the
+    // flat green plane into a groomed circuit verge. On the INSIDE of a corner the ribs' normals
+    // converge, so the stripe is clamped to ~0.8× the local turn radius to stop it folding over.
+    const g1 = HALF_W + KERB_W, curv = pts[i].curv;
+    for (const side of [-1, 1]) {
+      let ext = 70;
+      if (curv * side > 0.02) ext = Math.min(ext, 4.8 / Math.abs(curv));
+      const g2 = g1 + ext;
+      fillPolyW([{ x: r0.x + r0.nx*side*g1, y: r0.y + r0.ny*side*g1 }, { x: r0.x + r0.nx*side*g2, y: r0.y + r0.ny*side*g2 },
+                 { x: r1.x + r1.nx*side*g2, y: r1.y + r1.ny*side*g2 }, { x: r1.x + r1.nx*side*g1, y: r1.y + r1.ny*side*g1 }],
+                fogBlend(GRASS_SH[sh][gband ? 0 : 1], f));
+    }
+    // asphalt (subtle banding)
+    const RQ = [{ x: r0.x + r0.nx*HL, y: r0.y + r0.ny*HL }, { x: r0.x - r0.nx*HL, y: r0.y - r0.ny*HL },
+                { x: r1.x - r1.nx*HL, y: r1.y - r1.ny*HL }, { x: r1.x + r1.nx*HL, y: r1.y + r1.ny*HL }];
+    fillPolyW(RQ, fogBlend(ASPH_SH[sh][band ? 0 : 1], f));
+    // rubbered-in racing groove: a soft dark band down the middle of the lap-worn surface
+    if (f < 0.7) {
+      const ro = HL * 0.38;
+      fillPolyW([{ x: r0.x + r0.nx*ro, y: r0.y + r0.ny*ro }, { x: r0.x - r0.nx*ro, y: r0.y - r0.ny*ro },
+                 { x: r1.x - r1.nx*ro, y: r1.y - r1.ny*ro }, { x: r1.x + r1.nx*ro, y: r1.y + r1.ny*ro }],
+                'rgba(14,15,18,' + (0.20 * (1 - f)).toFixed(3) + ')');
+    }
+    // white edge lines
+    const eo = HALF_W - 0.55, edge = 'rgba(238,242,255,' + (0.8 * (1 - f * 0.85)).toFixed(3) + ')';
+    fillPolyW([{ x: r0.x + r0.nx*HL, y: r0.y + r0.ny*HL }, { x: r0.x + r0.nx*eo, y: r0.y + r0.ny*eo },
+               { x: r1.x + r1.nx*eo, y: r1.y + r1.ny*eo }, { x: r1.x + r1.nx*HL, y: r1.y + r1.ny*HL }], edge);
+    fillPolyW([{ x: r0.x - r0.nx*eo, y: r0.y - r0.ny*eo }, { x: r0.x - r0.nx*HL, y: r0.y - r0.ny*HL },
+               { x: r1.x - r1.nx*HL, y: r1.y - r1.ny*HL }, { x: r1.x - r1.nx*eo, y: r1.y - r1.ny*eo }], edge);
+    // evening sun-glare sheen: stretches of road running toward the sun catch a warm shine,
+    // but only while the camera is actually looking into the sun (forward-scatter)
+    if (sunFace > 0.15) {
+      const along = Math.abs(pts[i].ux * SUN_X + pts[i].uy * SUN_Y);
+      const al = sunFace * along * along * along * 0.12 * (1 - f * 0.6);
+      if (al > 0.015) fillPolyW(RQ, 'rgba(255,196,130,' + al.toFixed(3) + ')');
+    }
+    // kerbs on the inside of corners
+    if (Math.abs(pts[i].curv) > 0.02) {
+      const side = pts[i].curv > 0 ? 1 : -1, o1 = HALF_W, o2 = HALF_W + KERB_W;
+      fillPolyW([{ x: r0.x + r0.nx*side*o1, y: r0.y + r0.ny*side*o1 }, { x: r0.x + r0.nx*side*o2, y: r0.y + r0.ny*side*o2 },
+                 { x: r1.x + r1.nx*side*o2, y: r1.y + r1.ny*side*o2 }, { x: r1.x + r1.nx*side*o1, y: r1.y + r1.ny*side*o1 }],
+                fogBlend(((i + j) % 2) ? '#e23b3b' : '#eef2fb', f));
+    }
+    // start/finish checker
+    if (i < 2) {
+      for (let c = 0; c < 8; c++) {
+        const t1 = -HALF_W + 2*HALF_W*(c/8), t2 = -HALF_W + 2*HALF_W*((c+1)/8);
+        fillPolyW([{ x: r0.x + r0.nx*t1, y: r0.y + r0.ny*t1 }, { x: r0.x + r0.nx*t2, y: r0.y + r0.ny*t2 },
+                   { x: r1.x + r1.nx*t2, y: r1.y + r1.ny*t2 }, { x: r1.x + r1.nx*t1, y: r1.y + r1.ny*t1 }],
+                  ((c + i + j) % 2) ? '#10131a' : '#eef2fb');
+      }
+    }
+  }
+}
+// the pit lane: a narrower ribbon of asphalt easing off the main road, with edge lines,
+// a dashed limiter line, and the yellow stop box. Drawn after the road so the merge
+// ramps layer on top of the verge.
+function drawPitLane() {
+  const pit = track.pit; if (!pit) return;
+  const LP = pit.lanePts, HW = 2.4;
+  const FW = (x, y) => (x - _camx) * _cc + (y - _camy) * _ss;
+  for (let k = 0; k + 1 < LP.length; k++) {
+    const a = LP[k], b = LP[k + 1];
+    const fa = FW(a.x, a.y), fb = FW(b.x, b.y);
+    if ((fa < NEAR && fb < NEAR) || Math.min(fa, fb) > 420) continue;
+    const pa = track.pts[a.i], pb = track.pts[b.i];
+    const f = fogAt(Math.max(NEAR, Math.min(fa, fb)));
+    fillPolyW([{ x: a.x + pa.nx*HW, y: a.y + pa.ny*HW }, { x: a.x - pa.nx*HW, y: a.y - pa.ny*HW },
+               { x: b.x - pb.nx*HW, y: b.y - pb.ny*HW }, { x: b.x + pb.nx*HW, y: b.y + pb.ny*HW }],
+              fogBlend((k % 2) ? '#33363e' : '#383b44', f));
+    // outer edge line + inner dashed limiter line
+    const e1 = HW, e2 = HW - 0.4;
+    fillPolyW([{ x: a.x + pa.nx*e1, y: a.y + pa.ny*e1 }, { x: a.x + pa.nx*e2, y: a.y + pa.ny*e2 },
+               { x: b.x + pb.nx*e2, y: b.y + pb.ny*e2 }, { x: b.x + pb.nx*e1, y: b.y + pb.ny*e1 }],
+              'rgba(238,242,255,' + (0.6 * (1 - f * 0.85)).toFixed(3) + ')');
+    if (k % 2 === 0)
+      fillPolyW([{ x: a.x - pa.nx*e1, y: a.y - pa.ny*e1 }, { x: a.x - pa.nx*e2, y: a.y - pa.ny*e2 },
+                 { x: b.x - pb.nx*e2, y: b.y - pb.ny*e2 }, { x: b.x - pb.nx*e1, y: b.y - pb.ny*e1 }],
+                'rgba(255,210,74,' + (0.5 * (1 - f * 0.85)).toFixed(3) + ')');
+    // the stop box: yellow frame around the box segment
+    if (a.i === PIT_BOX) {
+      const bx = 1.9;
+      fillPolyW([{ x: a.x + pa.nx*bx, y: a.y + pa.ny*bx }, { x: a.x - pa.nx*bx, y: a.y - pa.ny*bx },
+                 { x: b.x - pb.nx*bx, y: b.y - pb.ny*bx }, { x: b.x + pb.nx*bx, y: b.y + pb.ny*bx }],
+                'rgba(255,210,74,.22)');
+      for (const [o1, o2] of [[bx, bx - 0.35], [-(bx - 0.35), -bx]])
+        fillPolyW([{ x: a.x + pa.nx*o1, y: a.y + pa.ny*o1 }, { x: a.x + pa.nx*o2, y: a.y + pa.ny*o2 },
+                   { x: b.x + pb.nx*o2, y: b.y + pb.ny*o2 }, { x: b.x + pb.nx*o1, y: b.y + pb.ny*o1 }],
+                  'rgba(255,210,74,.8)');
+    }
+  }
+}
+function drawMarksP() {
+  ctx.fillStyle = 'rgba(18,18,22,.5)';
+  for (const m of marks) { const p = project(m.x, m.y); if (!p) continue; const s = Math.min(6, Math.max(1, p.sc * 0.5)); ctx.fillRect(p.x - s/2, p.y - s/2, s, s); }
+}
+function drawSmokeP() {
+  for (const sm of smoke) { const p = project(sm.x, sm.y); if (!p) continue; ctx.globalAlpha = sm.life * 0.4; ctx.fillStyle = '#dde2ec'; const r = Math.min(70, p.sc * sm.sz); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+// ----- atmosphere: everything fades toward the horizon-glow colour with distance -----
+// FOG_RGB matches the sky gradient's horizon stop, so fogged geometry melts INTO the sky
+// instead of ending at a hard silhouette line (the old paper-cutout horizon).
+const FOG_RGB = [217, 154, 99];
+const _fogCache = new Map();                       // '#rrggbb'+step -> blended 'rgb()' (few dozen entries)
+function fogAt(fwd) { return Math.max(0, Math.min(1, (fwd - 70) / 260)); }
+// darken (k<1) or lighten toward white (k>1) a '#rrggbb' colour, cached
+const _tintCache = new Map();
+function tint(hex, k) {
+  const key = hex + '|' + k; let c = _tintCache.get(key);
+  if (!c) {
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const f = v => Math.max(0, Math.min(255, Math.round(k >= 1 ? v + (255 - v) * (k - 1) : v * k)));
+    c = 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+    _tintCache.set(key, c);
+  }
+  return c;
+}
+function fogBlend(hex, f) {
+  const q = Math.round(f * 10); if (q <= 0) return hex;
+  const key = hex + q; let c = _fogCache.get(key);
+  if (!c) {
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16), t = (q / 10) * 0.85;
+    c = 'rgb(' + Math.round(r + (FOG_RGB[0] - r) * t) + ',' + Math.round(g + (FOG_RGB[1] - g) * t) + ',' + Math.round(b + (FOG_RGB[2] - b) * t) + ')';
+    _fogCache.set(key, c);
+  }
+  return c;
+}
+// screen-space haze band straddling the horizon line. Drawn AFTER the road but BEFORE
+// scenery/cars (near trees tower across the horizon and must not get a tint stripe).
+// Below the horizon the ground compresses fast (fwd ~ 1/(y-hz)), so the band is thin there.
+function drawHaze(hz) {
+  const up = H * 0.075, down = H * 0.035;
+  let g = ctx.createLinearGradient(0, hz - up, 0, hz + down);
+  g.addColorStop(0, 'rgba(217,154,99,0)'); g.addColorStop(0.68, 'rgba(217,154,99,.5)'); g.addColorStop(1, 'rgba(217,154,99,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, hz - up, W, up + down);
+}
+// low evening sun: a broad glow + bright core sitting just above the horizon. It holds a
+// fixed compass bearing, so it slides with camYaw like the hills — the world has a "west".
+const SUN_AZ = 0.9;
+// world-space sun direction, its opposite (shadow direction) and the shadow's perpendicular —
+// every long shadow and every lit/shaded face in the scene keys off these
+const SUN_X = Math.cos(SUN_AZ), SUN_Y = Math.sin(SUN_AZ);
+const SHD_X = -SUN_X, SHD_Y = -SUN_Y, SHP_X = SUN_Y, SHP_Y = -SUN_X;
+// tapering ground-shadow quad stretching away from the sun, in world space (near-plane clipped)
+function groundShadow(x, y, halfW, len, alpha) {
+  const tx = x + SHD_X * len, ty = y + SHD_Y * len, tip = halfW * 0.55;
+  fillPolyW([
+    { x: x + SHP_X * halfW, y: y + SHP_Y * halfW },
+    { x: x - SHP_X * halfW, y: y - SHP_Y * halfW },
+    { x: tx - SHP_X * tip, y: ty - SHP_Y * tip },
+    { x: tx + SHP_X * tip, y: ty + SHP_Y * tip },
+  ], 'rgba(14,18,28,' + alpha + ')');
+}
+// directionally-shaded surface palettes: [neutral, sun-facing, shaded] × [dark, light]
+const ASPH_SH = [['#2b2e35', '#31343c'], ['#30333b', '#373a44'], ['#26292f', '#2c2f36']];
+const GRASS_SH = [['#2a441f', '#446839'], ['#2f4a23', '#4b7040'], ['#243c1b', '#3d5e33']];
+function drawSun(hz) {
+  let dA = SUN_AZ - camYaw; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI;
+  const x = W / 2 + dA * W * 0.42, y = hz * 0.88, R = H * 0.30;
+  if (x < -R || x > W + R) return;
+  let g = ctx.createRadialGradient(x, y, 0, x, y, R);
+  g.addColorStop(0, 'rgba(255,214,150,.55)'); g.addColorStop(0.35, 'rgba(255,190,120,.22)'); g.addColorStop(1, 'rgba(255,190,120,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  ctx.fillStyle = 'rgba(255,238,205,.9)'; ctx.beginPath(); ctx.arc(x, y, H * 0.028, 0, 7); ctx.fill();
+}
+// a few flat cloud streaks: dark stratus up high, warm underlit wisps near the glow.
+// Fixed bearings + per-layer parallax speeds — they drift as the car turns, adding sky depth.
+const CLOUDS = [
+  { az: -1.6, ty: 0.22, w: 0.26, h: 0.014, col: '30,44,78',    a: 0.28, sp: 0.30 },
+  { az:  0.2, ty: 0.16, w: 0.20, h: 0.011, col: '30,44,78',    a: 0.24, sp: 0.28 },
+  { az:  2.4, ty: 0.30, w: 0.30, h: 0.015, col: '44,56,92',    a: 0.26, sp: 0.34 },
+  { az:  0.7, ty: 0.62, w: 0.26, h: 0.010, col: '243,196,146', a: 0.30, sp: 0.42 },
+  { az:  1.3, ty: 0.72, w: 0.20, h: 0.008, col: '243,196,146', a: 0.26, sp: 0.46 },
+  { az: -2.6, ty: 0.68, w: 0.28, h: 0.009, col: '238,182,132', a: 0.28, sp: 0.44 },
+];
+function drawClouds(hz) {
+  for (const c of CLOUDS) {
+    let dA = c.az - camYaw * c.sp * 3; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI;
+    const x = W / 2 + dA * W * 0.42, y = hz * c.ty, w = c.w * W, h = Math.max(3, c.h * H);
+    if (x < -w || x > W + w) continue;
+    ctx.fillStyle = 'rgba(' + c.col + ',' + c.a + ')';
+    // three overlapping lobes, tucked in tight so they merge into one soft streak
+    ctx.beginPath(); ctx.ellipse(x, y, w * 0.5, h, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x - w * 0.30, y + h * 0.15, w * 0.26, h * 0.8, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + w * 0.32, y + h * 0.10, w * 0.24, h * 0.75, 0, 0, 7); ctx.fill();
+  }
+}
+// layered distant mountains on the horizon. They slide as the car's heading changes
+// (parallax keyed to camYaw), giving the world a sense of rotation beyond the track.
+// Hazy mauve-blues (not saturated teal) so they sit believably behind the warm haze band.
+function drawHills(hz) {
+  const layers = [
+    { col: '#8d7d90', h: hz * 0.26, f: 0.0055, sp: 70,  ph: 0.0 },
+    { col: '#635d7e', h: hz * 0.16, f: 0.0105, sp: 130, ph: 2.1 },
+  ];
+  for (const L of layers) {
+    const shift = camYaw * L.sp;
+    ctx.fillStyle = L.col; ctx.beginPath(); ctx.moveTo(0, hz + 1);
+    for (let x = 0; x <= W; x += 12) {
+      const n = Math.sin((x + shift) * L.f) * 0.6 + Math.sin((x + shift) * L.f * 2.3 + L.ph) * 0.4;
+      ctx.lineTo(x, hz - (0.45 + 0.55 * (n * 0.5 + 0.5)) * L.h);
+    }
+    ctx.lineTo(W, hz + 1); ctx.closePath(); ctx.fill();
+  }
+}
+// roadside scenery (trees / hoardings / grandstands) as ground-anchored billboards,
+// projected and scaled by distance, drawn far -> near so nearer props overlap.
+function drawScenery() {
+  if (!track.scenery) return;
+  const list = [];
+  for (const o of track.scenery) { if (o.down) continue; const p = project(o.x, o.y); if (p && p.fwd < 360) list.push({ o, p }); }
+  list.sort((a, b) => b.p.fwd - a.p.fwd);
+  // pass 1: long evening shadows on the ground, so every prop stands under everything else
+  for (const { o, p } of list) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, (360 - p.fwd) / 110));
+    if (o.t === 'tree') groundShadow(o.x, o.y, o.r * 0.95, o.h * 3, 0.18);
+    else if (o.t === 'board') groundShadow(o.x, o.y, 3, 7, 0.16);
+    else if (o.t === 'marker') groundShadow(o.x, o.y, 0.95, 3.5, 0.16);
+    else if (o.t === 'tyres') groundShadow(o.x, o.y, 1.6, 3.5, 0.16);
+    else if (o.t === 'gantry') { groundShadow(o.lx, o.ly, 0.5, 16, 0.16); groundShadow(o.rx, o.ry, 0.5, 16, 0.16); }
+    else if (o.t === 'stand') {
+      const hw = o.w / 2, L = 17;
+      fillPolyW([
+        { x: o.x - o.tx * hw, y: o.y - o.ty * hw }, { x: o.x + o.tx * hw, y: o.y + o.ty * hw },
+        { x: o.x + o.tx * hw + SHD_X * L, y: o.y + o.ty * hw + SHD_Y * L },
+        { x: o.x - o.tx * hw + SHD_X * L, y: o.y - o.ty * hw + SHD_Y * L },
+      ], 'rgba(14,18,28,.20)');
+    }
+  }
+  // pass 2: the props themselves
+  for (const { o, p } of list) {
+    // fade props in over the last stretch of draw distance, so they emerge from the haze
+    // instead of popping into existence at the cull line
+    ctx.globalAlpha = Math.max(0, Math.min(1, (360 - p.fwd) / 110));
+    if (o.t === 'tree') drawTree(o, p);
+    else if (o.t === 'board') drawBoard(o, p);
+    else if (o.t === 'marker') drawMarker(o, p);
+    else if (o.t === 'pitsign') drawPitSign(o, p);
+    else if (o.t === 'gantry') drawGantry(o, p);
+    else if (o.t === 'wall') drawWall(o, p);
+    else if (o.t === 'tyres') drawTyres(o, p);
+    else drawStand(o, p);
+  }
+  ctx.globalAlpha = 1;
+}
+// low pit wall: an extruded face between two ground points, with a bright top cap and a
+// sponsor stripe — frames the pit straight the way the grandstands alone can't
+function drawWall(o, p) {
+  const A = project(o.x1, o.y1), B = project(o.x2, o.y2);
+  if (!A || !B) return;
+  const hA = 1.05 * A.sc, hB = 1.05 * B.sc;
+  ctx.fillStyle = '#a7adb9';
+  ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(B.x, B.y - hB); ctx.lineTo(A.x, A.y - hA); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9dde5';                                 // top cap catches the sky
+  ctx.beginPath(); ctx.moveTo(A.x, A.y - hA); ctx.lineTo(B.x, B.y - hB); ctx.lineTo(B.x, B.y - hB * 1.14); ctx.lineTo(A.x, A.y - hA * 1.14); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(216,59,59,.85)'; ctx.lineWidth = Math.max(1, 0.16 * (A.sc + B.sc) / 2);
+  ctx.beginPath(); ctx.moveTo(A.x, A.y - hA * 0.55); ctx.lineTo(B.x, B.y - hB * 0.55); ctx.stroke();
+}
+// tyre barrier: a 3+2 pyramid of dark rings
+function drawTyres(o, p) {
+  const sc = p.sc, x = p.x, gy = p.y, r = 0.55 * sc;
+  if (r < 1.5 || x < -60 || x > W + 60) return;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, gy, r * 2.6, Math.max(1, r * 0.5), 0, 0, 7); ctx.fill();
+  const spots = [[-1.9, 0], [0, 0], [1.9, 0], [-0.95, 1], [0.95, 1]];
+  ctx.fillStyle = '#13151a';
+  for (const [ox, lvl] of spots) { ctx.beginPath(); ctx.arc(x + ox * r, gy - r * 0.95 - lvl * r * 1.65, r, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = Math.max(1, r * 0.16);
+  for (const [ox, lvl] of spots) { ctx.beginPath(); ctx.arc(x + ox * r, gy - r * 0.95 - lvl * r * 1.65, r * 0.55, 0, 7); ctx.stroke(); }
+}
+// braking-distance board: white plate, red cap band, big black metres count — the classic
+// trackside cue for where to brake. Doubles as a gameplay aid on corner approach.
+function drawMarker(o, p) {
+  const sc = p.sc, x = p.x, gy = p.y, w = 1.9 * sc, h = 1.5 * sc, legH = 1.1 * sc;
+  if (h < 4 || x < -w || x > W + w) return;
+  const py = gy - legH - h;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, gy, w * 0.5, Math.max(1, w * 0.1), 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3a3f48'; ctx.fillRect(x - Math.max(1, 0.1 * sc) / 2, gy - legH, Math.max(1, 0.1 * sc), legH);
+  ctx.fillStyle = '#eef2fb'; rrectP(x - w / 2, py, w, h, Math.min(3, w * 0.08)); ctx.fill();
+  ctx.fillStyle = '#d43b3b'; ctx.fillRect(x - w / 2, py, w, h * 0.24);
+  if (h > 11) {
+    ctx.fillStyle = '#14171d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + Math.max(6, h * 0.52) + 'px system-ui, sans-serif';
+    ctx.fillText(o.num, x, py + h * 0.62);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+}
+// start/finish gantry: two pillars and a dark beam spanning the road, APEX GP branding.
+// Pillar bases are ground-projected; heights rise in metres scaled by each base's own
+// pixels-per-metre, so perspective stays correct as you drive at (and under) it.
+function drawGantry(o, p) {
+  const L = project(o.lx, o.ly), R = project(o.rx, o.ry);
+  if (!L || !R) return;                                     // passing under / behind — gone this frame
+  const GH = 7.5, BT = 1.4;                                 // clearance + beam thickness (metres)
+  const pw = Math.max(2, 0.45 * (L.sc + R.sc) / 2);
+  ctx.fillStyle = '#2c313a';
+  ctx.fillRect(L.x - pw / 2, L.y - GH * L.sc, pw, GH * L.sc);
+  ctx.fillRect(R.x - pw / 2, R.y - GH * R.sc, pw, GH * R.sc);
+  const yl = L.y - GH * L.sc, yr = R.y - GH * R.sc;         // beam underside at each pillar
+  ctx.fillStyle = '#191d24'; ctx.beginPath();
+  ctx.moveTo(L.x, yl - BT * L.sc); ctx.lineTo(R.x, yr - BT * R.sc);
+  ctx.lineTo(R.x, yr); ctx.lineTo(L.x, yl); ctx.closePath(); ctx.fill();
+  const bw = Math.abs(R.x - L.x);
+  if (bw > 70) {
+    const fs = Math.max(7, BT * (L.sc + R.sc) / 2 * 0.5);
+    ctx.fillStyle = '#eef2ff'; ctx.font = '800 ' + fs + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('APEX GP', (L.x + R.x) / 2, (yl + yr) / 2 - BT * (L.sc + R.sc) / 4);
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  }
+}
+// pit-entry board: yellow plate with "PIT" and an arrow toward the lane
+function drawPitSign(o, p) {
+  const sc = p.sc, x = p.x, gy = p.y, w = 2.2 * sc, h = 1.3 * sc, legH = 1.4 * sc;
+  if (h < 4 || x < -w || x > W + w) return;
+  const py = gy - legH - h;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, gy, w * 0.5, Math.max(1, w * 0.1), 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3a3f48'; ctx.fillRect(x - Math.max(1, 0.1 * sc) / 2, gy - legH, Math.max(1, 0.1 * sc), legH);
+  ctx.fillStyle = '#ffd24a'; rrectP(x - w / 2, py, w, h, Math.min(3, w * 0.08)); ctx.fill();
+  if (h > 10) {
+    ctx.fillStyle = '#14171d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + Math.max(6, h * 0.55) + 'px system-ui, sans-serif';
+    ctx.fillText('PIT →', x, py + h * 0.55);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+}
+function drawTree(o, p) {
+  const sc = p.sc, x = p.x, gy = p.y, h = o.h * sc;
+  if (h < 2 || x < -80 || x > W + 80) return;
+  const cr = o.r * sc, trunkH = h * 0.34, trunkW = Math.max(1, o.r * 0.16 * sc), cy = gy - h + cr * 0.9;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, gy, cr * 0.9, Math.max(1, cr * 0.22), 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5b3f29'; ctx.fillRect(x - trunkW / 2, gy - trunkH, trunkW, trunkH);
+  ctx.fillStyle = o.col;
+  if (o.kind === 'pine') {
+    // conifer: three stacked fronds tapering to a tip
+    for (let k = 0; k < 3; k++) {
+      const fw = cr * (1.25 - k * 0.32), fy = gy - trunkH - (h - trunkH) * (k / 3), fh = (h - trunkH) * 0.52;
+      ctx.beginPath(); ctx.moveTo(x, fy - fh); ctx.lineTo(x - fw, fy); ctx.lineTo(x + fw, fy); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,220,170,.10)';                 // low-sun rim light on the tip
+    ctx.beginPath(); ctx.moveTo(x, gy - h); ctx.lineTo(x - cr * 0.3, gy - h * 0.72); ctx.lineTo(x + cr * 0.3, gy - h * 0.72); ctx.closePath(); ctx.fill();
+    return;
+  }
+  ctx.beginPath(); ctx.arc(x, cy, cr, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - cr * 0.62, cy + cr * 0.32, cr * 0.74, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + cr * 0.62, cy + cr * 0.32, cr * 0.74, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,170,.12)'; ctx.beginPath(); ctx.arc(x - cr * 0.34, cy - cr * 0.36, cr * 0.46, 0, 7); ctx.fill();
+}
+function drawBoard(o, p) {
+  const sc = p.sc, x = p.x, gy = p.y, w = 6 * sc, h = 3 * sc, legH = 2.2 * sc;
+  if (h < 3 || x < -100 || x > W + 100) return;
+  const lw = Math.max(1, 0.25 * sc), py = gy - legH - h;
+  ctx.fillStyle = '#3a3f48'; ctx.fillRect(x - w * 0.4, gy - legH, lw, legH); ctx.fillRect(x + w * 0.4 - lw, gy - legH, lw, legH);
+  ctx.fillStyle = o.col; rrectP(x - w / 2, py, w, h, Math.min(4, w * 0.06)); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = Math.max(1, sc * 0.08); rrectP(x - w / 2, py, w, h, Math.min(4, w * 0.06)); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillRect(x - w * 0.36, py + h * 0.30, w * 0.72, h * 0.17);
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x - w * 0.30, py + h * 0.58, w * 0.52, h * 0.11);
+}
+// crowd palette — shared by the baked cache and the live flag overlay
+const NEUT = ['#b9b2a4', '#a2988a', '#cbc4b6', '#8d94a0', '#9a9384'];   // skin / clothing greys (dominant)
+const POP  = ['#b5544e', '#4a6ea8', '#4f9673', '#c79a4a'];             // desaturated colour pops (rare)
+// Bake a stand's STATIC pixels (terrace, plinth, seeded crowd speckle, step-lines, steelwork,
+// roof) into its own offscreen canvas ONCE, so the per-frame path is a single drawImage instead
+// of ~284 fillRects. Only translate + uniform scale change per frame, so the bake is scale-agnostic
+// beyond a fixed reference resolution. Living crowd (flags/flashes) is NOT baked — it stays live in
+// drawStand. Same offscreen-canvas idiom as makePatterns().
+function buildStandCache(o) {
+  const s = Math.min(128, 64 * dpr);                                   // px per metre reference scale
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(o.w * 1.08 * s); cv.height = Math.ceil(o.h * s);
+  const c = cv.getContext('2d');
+  const sc = s, w = o.w * s, h = o.h * s, x0 = w * 0.04, top = 0, gy = h;
+  let sd = o.seed >>> 0; const rnd = () => ((sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  // sloped terrace
+  c.fillStyle = '#8b93a2'; c.beginPath();
+  c.moveTo(x0, gy); c.lineTo(x0 + w, gy); c.lineTo(x0 + w, top + h * 0.55); c.lineTo(x0, top + h * 0.25); c.closePath(); c.fill();
+  // concrete plinth along the base, with panel seams — the stand sits on a foundation
+  // instead of the crowd speckle bleeding straight into the grass
+  const plinthH = Math.max(2, h * 0.11);
+  c.fillStyle = '#5c626e'; c.fillRect(x0, gy - plinthH, w, plinthH);
+  c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x0, gy - plinthH, w, Math.max(1, plinthH * 0.18));
+  if (w > 40) {
+    c.fillStyle = 'rgba(10,12,18,.30)';
+    for (let k = 1; k < 6; k++) c.fillRect(x0 + (w * k) / 6, gy - plinthH, Math.max(1, sc * 0.03), plinthH);
+  }
+  // speckled crowd — mostly a muted warm-grey mass with the occasional colour pop, so it reads
+  // as a packed stand of people rather than confetti. Dense + small dots = fine texture, not scatter.
+  // FIXED seat grid from the stand's real-world size (o.w/o.h in metres), NOT its on-screen size:
+  // only the dot SIZE scales with distance. Keeps this O(1) per stand — deriving cols/rows from the
+  // pixel width made it O(sc^2), so a stand up close fired tens of thousands of fillRects (frame spike).
+  const cols = Math.max(8, Math.round(o.w * 1.6)), rows = Math.max(6, Math.round(o.h * 2.0));
+  const dw = Math.max(1, sc * 0.14), dh = Math.max(1, sc * 0.2);
+  for (let r = 0; r < rows; r++) for (let cc = 0; cc < cols; cc++) {
+    if (rnd() < 0.22) continue;                                          // a scatter of empty seats
+    const u = cc / cols, frontY = top + h * 0.25 + (h * 0.30) * u;       // follow the terrace slope
+    const px = x0 + u * w + rnd() * (w / cols) * 0.5;
+    const pyd = frontY + (gy - frontY) * (r / rows);
+    c.fillStyle = rnd() < 0.78 ? NEUT[(rnd() * NEUT.length) | 0] : POP[(rnd() * POP.length) | 0];
+    c.fillRect(px, pyd, dw, dh);
+  }
+  // terrace step-lines over the crowd — the horizontal structure that makes the speckle
+  // read as seated ROWS instead of static noise
+  if (h > 14) {
+    c.strokeStyle = 'rgba(10,12,18,.20)'; c.lineWidth = Math.max(1, sc * 0.045);
+    for (let r = 2; r < rows; r += 2) {
+      const t = r / rows;
+      c.beginPath();
+      c.moveTo(x0, (top + h * 0.25) + (gy - (top + h * 0.25)) * t);
+      c.lineTo(x0 + w, (top + h * 0.55) + (gy - (top + h * 0.55)) * t);
+      c.stroke();
+    }
+  }
+  // roof support columns, planted on the terrace slope in front of the crowd,
+  // plus end-frames at both edges — the steelwork that makes it a BUILDING
+  if (h > 10) {
+    const colW = Math.max(1, sc * 0.10);
+    c.fillStyle = '#3a404c';
+    for (const u of [0.06, 0.5, 0.94]) {
+      const cxp = x0 + u * w, footY = top + h * 0.25 + h * 0.30 * u;
+      c.fillRect(cxp - colW / 2, top + h * 0.12, colW, footY - (top + h * 0.12));
+    }
+    c.fillStyle = '#2e333d';
+    c.fillRect(x0 - colW / 2, top + h * 0.12, colW, gy - (top + h * 0.12));           // left end-frame
+    c.fillRect(x0 + w - colW / 2, top + h * 0.12, colW, gy - (top + h * 0.12));       // right end-frame
+  }
+  // roof canopy (warm-lit by the low sun) + shaded lip
+  c.fillStyle = '#e7ddca'; c.fillRect(x0 - w * 0.04, top, w * 1.08, Math.max(2, h * 0.16));
+  c.fillStyle = 'rgba(0,0,0,.20)'; c.fillRect(x0 - w * 0.04, top + h * 0.16, w * 1.08, Math.max(1, h * 0.035));
+  // mip chain: each level is a half-size copy of the previous (downscale ratio always 2, so the
+  // one-time bake stays cheap), down to ~32 px wide. drawStand blits the smallest level still >=
+  // the on-screen size, so distant stands never force a >2x software downscale of the full canvas.
+  const mips = [cv];
+  let prev = cv;
+  while ((prev.width >> 1) >= 32) {
+    const nw = prev.width >> 1, nh = Math.max(1, prev.height >> 1);
+    const m = document.createElement('canvas'); m.width = nw; m.height = nh;
+    const mc = m.getContext('2d');
+    mc.imageSmoothingEnabled = true; mc.imageSmoothingQuality = 'high';
+    mc.drawImage(prev, 0, 0, nw, nh);
+    mips.push(m); prev = m;
+  }
+  o._mips = mips; o._cacheDpr = dpr;
+}
+function drawStand(o, p) {
+  const sc = p.sc, x = p.x, gy = p.y, w = o.w * sc, h = o.h * sc;
+  if (h < 4 || x < -w || x > W + w) return;
+  const x0 = x - w / 2, top = gy - h;
+  // blit the baked static stand in one drawImage (rebuild if dpr changed since bake).
+  // pick the smallest mip level whose width still covers the on-screen blit in device pixels,
+  // so a near stand uses the full-res level (pixel parity) and a distant one downscales a small
+  // source by <2x (cheap on software rasterisers).
+  if (!o._mips || o._cacheDpr !== dpr) buildStandCache(o);
+  const target = w * 1.08 * dpr, mips = o._mips;
+  let mip = mips[0];
+  for (let i = mips.length - 1; i >= 0; i--) { if (mips[i].width >= target) { mip = mips[i]; break; } }
+  ctx.drawImage(mip, x0 - w * 0.04, top, w * 1.08, h);
+  // life in the crowd: a few team flags waving on the terrace, and camera flashes
+  // popping at pseudo-random seats (re-rolled every ~130 ms so they spark and die)
+  if (h > 12) {
+    const ga = ctx.globalAlpha;
+    for (let k = 0; k < 3; k++) {
+      let fs = (o.seed ^ (k * 2246822519)) >>> 0;
+      const fr = () => ((fs = (fs * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+      const u = 0.12 + fr() * 0.76, frontY = top + h * 0.25 + h * 0.30 * u;
+      const fx = x0 + u * w, fy = frontY + (gy - frontY) * (0.15 + fr() * 0.5);
+      const wave = Math.sin(perf / 260 + fr() * 6.28) * sc * 0.22;
+      ctx.fillStyle = '#3a404c'; ctx.fillRect(fx, fy - sc * 0.8, Math.max(1, sc * 0.035), sc * 0.8);
+      ctx.fillStyle = POP[(fr() * POP.length) | 0];
+      ctx.beginPath(); ctx.moveTo(fx, fy - sc * 0.8); ctx.lineTo(fx, fy - sc * 0.35);
+      ctx.lineTo(fx + sc * 0.5 + wave, fy - sc * 0.55); ctx.closePath(); ctx.fill();
+    }
+    const tick = Math.floor(perf / 130);
+    for (let k = 0; k < 2; k++) {
+      let fs = (o.seed ^ ((tick + k * 7919) * 2654435761)) >>> 0;
+      const fr = () => ((fs = (fs * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+      if (fr() > 0.28) continue;                                      // most ticks: no flash
+      const u = fr(), frontY = top + h * 0.25 + h * 0.30 * u;
+      const fx = x0 + u * w, fy = frontY + (gy - frontY) * fr();
+      ctx.fillStyle = '#fff'; ctx.fillRect(fx, fy, Math.max(1, sc * 0.1), Math.max(1, sc * 0.1));
+      ctx.globalAlpha = ga * 0.35;
+      ctx.beginPath(); ctx.arc(fx, fy, Math.max(2, sc * 0.3), 0, 7); ctx.fill();
+      ctx.globalAlpha = ga;
+    }
+  }
+}
+// rival cars as ground-anchored billboards: project each to its tyre-contact point and scale by
+// distance (project's `sc` = pixels-per-metre there). Drawn far -> near so nearer cars overlap.
+function drawCars() {
+  const list = [];
+  for (const c of aiCars) { const p = project(c.x, c.y); if (p && p.fwd < 280) list.push({ c, p }); }
+  list.sort((a, b) => b.p.fwd - a.p.fwd);
+  for (const { c, p } of list) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, (280 - p.fwd) / 70));   // emerge from the haze, no pop-in
+    groundShadow(c.x, c.y, 1.1, 4.5, 0.18);                           // long evening shadow
+    drawCarSprite(c, p);
+  }
+  ctx.globalAlpha = 1;
+}
+// rear-3/4 view of an open-wheeler: front tyres peeking past the sidepods, a proper waisted
+// body, helmet under the halo, and a two-tier rear wing whose flap visibly opens with DRS —
+// painted in the car's livery so each rival reads as its real-life team.
+function drawCarSprite(c, p) {
+  const sc = p.sc, w = 2.05 * sc, h = 1.32 * sc, cx = p.x;
+  if (cx < -w || cx > W + w || w < 1.4) return;                          // off-screen / too tiny to detail
+  const L = c.livery, half = w * 0.5;
+  // yaw shear: when the rival is angled relative to our view (turning in, sliding), its
+  // upper bodywork slides sideways while the tyres stay planted — a cheap 3/4 view
+  let relA = c.a - camYaw; while (relA > Math.PI) relA -= 2 * Math.PI; while (relA < -Math.PI) relA += 2 * Math.PI;
+  const shear = Math.max(-1, Math.min(1, Math.sin(relA) * 1.5)) * w * 0.16;
+  // a light high-frequency shimmy at speed so the car reads as alive, not a sticker
+  const spd = Math.hypot(c.vx, c.vy);
+  const bob = Math.min(1, spd / 30) * Math.sin(perf * 0.03 + c.name.length * 2.1) * h * 0.015;
+  const gy = p.y + bob, topY = gy - h;
+  // ground shadow (no bob — it stays on the road)
+  ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(cx, p.y, w * 0.58, h * 0.15, 0, 0, 7); ctx.fill();
+  // front tyres peeking above/beside the rears — smaller with distance, and swinging
+  // wider than the body when the car is angled (the strongest turning cue)
+  const tyW = w * 0.27, tyH = h * 0.46, fw = tyW * 0.60, fh = tyH * 0.62, fShear = shear * 1.6;
+  ctx.fillStyle = '#07080b';
+  rrectP(cx + fShear - half + tyW * 0.08, gy - tyH * 0.62 - fh, fw, fh, fw * 0.3); ctx.fill();
+  rrectP(cx + fShear + half - tyW * 0.08 - fw, gy - tyH * 0.62 - fh, fw, fh, fw * 0.3); ctx.fill();
+  // rear tyres
+  ctx.fillStyle = '#0e1014';
+  rrectP(cx - half, gy - tyH, tyW, tyH, Math.min(4, tyW * 0.4)); ctx.fill();
+  rrectP(cx + half - tyW, gy - tyH, tyW, tyH, Math.min(4, tyW * 0.4)); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.07)';                               // top sheen on the rubber
+  ctx.fillRect(cx - half + tyW * 0.15, gy - tyH * 0.92, tyW * 0.7, Math.max(1, h * 0.03));
+  ctx.fillRect(cx + half - tyW * 0.85, gy - tyH * 0.92, tyW * 0.7, Math.max(1, h * 0.03));
+  // floor / diffuser spanning the tyres
+  ctx.fillStyle = '#111318'; rrectP(cx - w * 0.34, gy - h * 0.15, w * 0.68, h * 0.15, 2); ctx.fill();
+  // bodywork: sidepods swelling out at the floor, waisting in at the cockpit, tapering
+  // into the engine cover — the top shears with yaw
+  ctx.fillStyle = L.base;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.31, gy - h * 0.11);
+  ctx.lineTo(cx - w * 0.27, gy - h * 0.36);
+  ctx.lineTo(cx + shear * 0.6 - w * 0.13, gy - h * 0.52);
+  ctx.lineTo(cx + shear - w * 0.075, topY + h * 0.22);
+  ctx.lineTo(cx + shear + w * 0.075, topY + h * 0.22);
+  ctx.lineTo(cx + shear * 0.6 + w * 0.13, gy - h * 0.52);
+  ctx.lineTo(cx + w * 0.27, gy - h * 0.36);
+  ctx.lineTo(cx + w * 0.31, gy - h * 0.11);
+  ctx.closePath(); ctx.fill();
+  // low-sun modelling: shade near the floor, a warm rim light down the sun-side flank
+  ctx.fillStyle = 'rgba(0,0,0,.20)'; ctx.fillRect(cx - w * 0.31, gy - h * 0.17, w * 0.62, h * 0.06);
+  let sdA = SUN_AZ - camYaw; while (sdA > Math.PI) sdA -= 2 * Math.PI; while (sdA < -Math.PI) sdA += 2 * Math.PI;
+  const ss = sdA >= 0 ? 1 : -1;
+  ctx.fillStyle = 'rgba(255,214,150,.22)';
+  ctx.beginPath();
+  ctx.moveTo(cx + ss * w * 0.31, gy - h * 0.11);
+  ctx.lineTo(cx + ss * w * 0.27, gy - h * 0.36);
+  ctx.lineTo(cx + shear * 0.6 + ss * w * 0.13, gy - h * 0.52);
+  ctx.lineTo(cx + shear * 0.6 + ss * w * 0.095, gy - h * 0.52);
+  ctx.lineTo(cx + ss * w * 0.225, gy - h * 0.36);
+  ctx.lineTo(cx + ss * w * 0.26, gy - h * 0.11);
+  ctx.closePath(); ctx.fill();
+  // cockpit: helmet with a visor band, framed by the halo hoop
+  const hx = cx + shear * 0.8, hy = gy - h * 0.55, hr = Math.max(1.2, w * 0.055);
+  ctx.fillStyle = L.hint || '#e8e4da';
+  ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(10,12,16,.7)'; ctx.fillRect(hx - hr, hy - hr * 0.3, hr * 2, hr * 0.55);
+  ctx.strokeStyle = '#0c0e12'; ctx.lineWidth = Math.max(1, w * 0.02);
+  ctx.beginPath(); ctx.arc(hx, hy + hr * 0.2, hr * 1.8, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  // airbox intake + spine stripe down the engine cover
+  ctx.fillStyle = tint(L.base, 0.75); rrectP(cx + shear - w * 0.05, topY + h * 0.24, w * 0.10, h * 0.13, 1); ctx.fill();
+  ctx.fillStyle = L.accent; rrectP(cx + shear * 0.85 - w * 0.03, topY + h * 0.38, w * 0.06, h * 0.30, 1); ctx.fill();
+  // wing pylon + two-tier rear wing: the upper flap sits closed, and visibly LIES FLAT
+  // (thin, raised, brighter) when the DRS is open on the straights
+  const wx = cx + shear;
+  ctx.fillStyle = '#15181e'; ctx.fillRect(wx - Math.max(1, w * 0.016), topY + h * 0.09, Math.max(2, w * 0.032), h * 0.16);
+  const wingY = topY + h * 0.115, wingH = h * 0.085;
+  ctx.fillStyle = L.wing; rrectP(wx - half, wingY, w, wingH, 2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(wx - half, wingY + wingH, w, Math.max(1, h * 0.035));
+  if (c.drs) { ctx.fillStyle = tint(L.wing, 1.35); rrectP(wx - half + w * 0.06, topY + h * 0.005, w * 0.88, Math.max(1, h * 0.025), 1); ctx.fill(); }
+  else { ctx.fillStyle = tint(L.wing, 0.8); rrectP(wx - half + w * 0.06, topY + h * 0.045, w * 0.88, h * 0.055, 1); ctx.fill(); }
+  // endplates
+  ctx.fillStyle = L.accent;
+  rrectP(wx - half, topY + h * 0.005, w * 0.055, h * 0.23, 1); ctx.fill();
+  rrectP(wx + half - w * 0.055, topY + h * 0.005, w * 0.055, h * 0.23, 1); ctx.fill();
+  // rain light: dim by default, blazing with a glow while the rival is on the brakes
+  const braking = c.brake > 0.25, lr = Math.max(1, w * 0.035);
+  ctx.fillStyle = braking ? '#ff2d23' : 'rgba(255,59,48,.35)';
+  ctx.beginPath(); ctx.arc(cx, gy - h * 0.2, lr, 0, 7); ctx.fill();
+  if (braking) {
+    const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.4;
+    ctx.beginPath(); ctx.arc(cx, gy - h * 0.2, lr * 2.4, 0, 7); ctx.fill();
+    ctx.globalAlpha = ga;
+  }
+}
+function rrectP(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+// the player's own front wheels poking into the bottom corners of the view, steering with
+// the driver's input — the strongest "you are IN a car" cue the cockpit can give
+function drawFrontTyres() {
+  const s = H / 600, tw = 86 * s, th = 150 * s, ty = H - th * 0.42;
+  const ang = clamp(car.steer * 1.15, -0.6, 0.6);
+  for (const side of [-1, 1]) {
+    const txc = W / 2 + side * W * 0.335;
+    ctx.save(); ctx.translate(txc, ty); ctx.rotate(ang);
+    // suspension arms reaching in toward the chassis
+    ctx.strokeStyle = '#1a1d24'; ctx.lineWidth = 7 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-side * tw * 0.45, -th * 0.18); ctx.lineTo(-side * tw * 2.1, th * 0.30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-side * tw * 0.45, th * 0.10); ctx.lineTo(-side * tw * 2.0, th * 0.48); ctx.stroke();
+    // tyre: dark slick with a soft top highlight
+    ctx.fillStyle = '#0b0d11'; rrectP(-tw / 2, -th / 2, tw, th, tw * 0.30); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; rrectP(-tw / 2 + 4 * s, -th / 2 + 4 * s, tw - 8 * s, th * 0.16, tw * 0.22); ctx.fill();
+    // compound-colour sidewall ring on the inner face, like the real allocation stripes
+    ctx.strokeStyle = COMPOUNDS[car.tyre.compound].col; ctx.lineWidth = 3.5 * s; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.ellipse(-side * (tw / 2 - 4 * s), 0, 4.5 * s, th * 0.30, 0, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+}
+function drawWheel() {
+  // first-person: an F1-style wheel anchored to the bottom of the screen, rotating
+  // with the actual front-wheel angle. Its pivot is below the frame so only the
+  // top half shows (as if seen from the driver's seat).
+  const R = H * 0.40, cx = W / 2, cy = H + R * 0.42;
+  const ang = clamp(car.steer * 3.2, -2.0, 2.0);        // amplify the modest road-wheel angle
+  // dark cockpit base under the wheel
+  ctx.fillStyle = 'rgba(8,10,15,.92)'; ctx.fillRect(0, H - R * 0.36, W, R * 0.5);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(ang);
+  // rim
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#0d0f14'; ctx.lineWidth = R * 0.14;
+  ctx.beginPath(); ctx.arc(0, 0, R, Math.PI * 1.06, Math.PI * 1.94); ctx.stroke();   // open at the bottom
+  ctx.strokeStyle = 'rgba(120,130,150,.18)'; ctx.lineWidth = R * 0.03;               // rim highlight
+  ctx.beginPath(); ctx.arc(0, 0, R * 1.05, Math.PI * 1.10, Math.PI * 1.90); ctx.stroke();
+  // side grips
+  ctx.fillStyle = '#1b1f27';
+  rrectP(-R * 0.66, -R * 0.34, R * 0.26, R * 0.62, R * 0.10); ctx.fill();
+  rrectP( R * 0.40, -R * 0.34, R * 0.26, R * 0.62, R * 0.10); ctx.fill();
+  // spokes + central hub
+  ctx.fillStyle = '#15191f';
+  rrectP(-R * 0.42, -R * 0.10, R * 0.84, R * 0.20, R * 0.06); ctx.fill();            // horizontal spoke
+  rrectP(-R * 0.30, -R * 0.40, R * 0.60, R * 0.62, R * 0.10); ctx.fill();            // hub plate
+  // top-centre marker drawn ON the rim (12 o'clock band, like a real F1 wheel) so the steering angle reads clearly
+  ctx.strokeStyle = '#46e0a0'; ctx.lineWidth = R * 0.145; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0, 0, R, Math.PI * 1.46, Math.PI * 1.54); ctx.stroke();
+  ctx.restore();
+}
+function vignette() {
+  const g = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.35, W/2, H/2, Math.max(W,H)*0.72);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// faint white streaks radiating out of the vanishing point at high speed — a sense of velocity.
+// Fades in from ~170 km/h; per-frame jitter makes them flicker/stream past.
+function drawSpeedLines() {
+  const spd = Math.hypot(car.vx, car.vy);            // m/s
+  const t = (spd - 47) / 26;                         // 0 at ~170 km/h, 1 by ~265 km/h
+  if (t <= 0) return;
+  const k = Math.min(1, t), cx = W / 2, cy = _horizonY, n = 16, base = Math.max(1, H / 480);
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#eef4ff';
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * 6.2832 + (i % 3) * 0.7, dx = Math.cos(ang), dy = Math.sin(ang);
+    const r0 = H * (0.42 + 0.30 * Math.random()), len = H * (0.06 + 0.20 * k) * (0.5 + Math.random());
+    ctx.lineWidth = base * (0.6 + k);
+    ctx.globalAlpha = 0.20 * k * (0.4 + 0.6 * Math.random());
+    ctx.beginPath(); ctx.moveTo(cx + dx * r0, cy + dy * r0); ctx.lineTo(cx + dx * (r0 + len), cy + dy * (r0 + len)); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ===== 8. HUD =====
+function fmt(ms) { if (!ms) return '--:--.--'; const t = ms/1000; const m = Math.floor(t/60); return m + ':' + (t%60).toFixed(2).padStart(5,'0'); }
+// engine state shared by the dash, the wheel and the audio
+function revInfo() {
+  const speed = Math.hypot(car.vx, car.vy);
+  const gear = speed < 1 ? 0 : Math.min(8, 1 + Math.floor(speed / 12));
+  let rpm;
+  if (gear === 0) rpm = car.throttle ? 0.30 : 0.10;            // idle / blip in neutral
+  else rpm = Math.min(1, 0.14 + ((speed - (gear - 1) * 12) / 12) * 0.88);
+  return { speed, kmh: Math.round(speed * 3.6), gear, rpm };
+}
+// cockpit instrument binnacle, centred just above the steering wheel
+function drawDash() {
+  const { kmh, gear, rpm } = revInfo();
+  let pw = Math.min(380, W * 0.64), cxp = W / 2; const ph = 90;
+  const hi = W - 250;                       // right edge of the free zone (clear of the touch buttons)
+  if (cxp + pw / 2 > hi) { pw = Math.max(190, Math.min(pw, hi - 175 - 8)); cxp = (175 + hi) / 2; }  // narrow + recentre on small screens
+  const x0 = cxp - pw / 2, y0 = H - ph - 6;
+  lastDash = { x0, y0, pw, ph };
+  ctx.fillStyle = 'rgba(9,12,19,.85)'; rrectP(x0, y0, pw, ph, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(140,160,200,.12)'; ctx.lineWidth = 1.5; rrectP(x0 + 0.8, y0 + 0.8, pw - 1.6, ph - 1.6, 15); ctx.stroke();
+  // shift lights — a strip of round LEDs across the top of the binnacle, F1-wheel style:
+  // 5 green -> 5 red -> 5 purple lighting left to right with RPM, ALL flashing past the
+  // redline. Replaces the old rectangular segment bar (same row, same footprint).
+  const seg = 15, bx = x0 + 28, bw = pw - 56, by = y0 + 13, bh = 11, cw = bw / seg;
+  const flash = rpm > 0.93 && Math.floor(perf / 70) % 2 === 0;
+  const ledR = Math.min(bh / 2 + 1, cw / 2 - 1.5);
+  for (let i = 0; i < seg; i++) {
+    const f = i / (seg - 1), on = rpm >= f - 1e-9;
+    let col = i < 5 ? '#37d27a' : i < 10 ? '#ff4d4d' : '#8f7bff';
+    if (flash) col = '#ff5a5f';
+    const lx = bx + cw * (i + 0.5), ly = by + bh / 2;
+    ctx.fillStyle = (on || flash) ? col : 'rgba(150,165,195,.14)';
+    ctx.beginPath(); ctx.arc(lx, ly, ledR, 0, 7); ctx.fill();
+    if (on || flash) {                                   // soft glow so lit LEDs pop at a glance
+      ctx.globalAlpha = 0.30;
+      ctx.beginPath(); ctx.arc(lx, ly, ledR * 1.9, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+  ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(159,176,207,.6)'; ctx.font = '600 9px system-ui, sans-serif';
+  ctx.fillText('RPM', x0 + 14, by + 10);
+  // throttle / brake vertical bars flanking the cluster
+  const barH = ph - 40, byb = y0 + ph - 12;
+  ctx.fillStyle = 'rgba(150,165,195,.12)'; ctx.fillRect(x0 + 14, byb - barH, 4, barH); ctx.fillRect(x0 + pw - 18, byb - barH, 4, barH);
+  ctx.fillStyle = '#37d27a'; const th = barH * clamp(car.throttle, 0, 1); ctx.fillRect(x0 + 14, byb - th, 4, th);
+  ctx.fillStyle = '#ff5a5f'; const bh2 = barH * clamp(car.brake, 0, 1); ctx.fillRect(x0 + pw - 18, byb - bh2, 4, bh2);
+  // gear (left) · speed (centre) · live lap time (right)
+  const baseY = y0 + 58;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = rpm > 0.93 ? '#ff5a5f' : '#46e0a0'; ctx.font = '800 38px system-ui, sans-serif';
+  ctx.fillText(gear === 0 ? 'N' : gear, x0 + pw * 0.18, baseY);
+  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 9px system-ui, sans-serif'; ctx.fillText('GEAR 檔', x0 + pw * 0.18, y0 + ph - 10);
+  ctx.fillStyle = '#eef2fb'; ctx.font = '800 44px system-ui, sans-serif'; ctx.fillText(kmh, cxp, baseY + 3);
+  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText('KM/H', cxp, y0 + ph - 10);
+  ctx.fillStyle = '#eef2fb'; ctx.font = '700 18px system-ui, sans-serif'; ctx.fillText(fmt(lapNow), x0 + pw * 0.82, baseY - 8);
+  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 9px system-ui, sans-serif'; ctx.fillText('本圈 LAP ' + lap, x0 + pw * 0.82, y0 + ph - 10);
+}
+// telemetry bars (top-left): ERS battery, fuel, tyre compound/wear/temp, DRS
+function drawTelemetry() {
+  const x = 14, w = 156; let y = 122;   // start below the P / LAP / BEST / sectors / track-name block (ends ~y106)
+  const row = (label, frac, col, valTxt, glow) => {
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cf'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText(label, x, y - 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#7f8ba6'; ctx.fillText(valTxt, x + w, y - 2); ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(120,135,165,.22)'; rrectP(x, y, w, 7, 3); ctx.fill();
+    if (glow) { ctx.globalAlpha = 0.35; ctx.fillStyle = col; rrectP(x, y, w, 7, 3); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = col; rrectP(x, y, w * clamp(frac, 0, 1), 7, 3); ctx.fill();
+    y += 24;
+  };
+  row('ERS', car.ers, car.ersOn ? '#7af0ff' : '#3aa6d6', Math.round(car.ers * 100) + '%', car.ersOn);
+  row('FUEL 油', car.fuel, car.fuel < 0.12 ? '#ff5a5f' : '#9be88a', Math.round(car.fuel * 100) + '%', false);
+  // tyre: compound chip + remaining-life bar + temperature
+  const comp = COMPOUNDS[car.tyre.compound], tw = car.tyre;
+  ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cf'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText('TYRE 胎', x, y - 2);
+  const dT = Math.abs(tw.temp - comp.opt), tcol = dT < 12 ? '#9be88a' : dT < 28 ? '#ffd24a' : '#ff5a5f';
+  ctx.textAlign = 'right'; ctx.fillStyle = tcol; ctx.fillText(Math.round(tw.temp) + '°C', x + w, y - 2); ctx.textAlign = 'left';
+  ctx.fillStyle = comp.col; ctx.beginPath(); ctx.arc(x + 7, y + 3, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#10131a'; ctx.font = '800 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(comp.key, x + 7, y + 6.5); ctx.textAlign = 'left';
+  const wx = x + 20, ww = w - 20, life = 1 - tw.wear, lcol = life > 0.5 ? '#9be88a' : life > 0.2 ? '#ffd24a' : '#ff5a5f';
+  ctx.fillStyle = 'rgba(120,135,165,.22)'; rrectP(wx, y, ww, 7, 3); ctx.fill();
+  ctx.fillStyle = lcol; rrectP(wx, y, ww * clamp(life, 0, 1), 7, 3); ctx.fill();
+  y += 22;
+  // DRS pill (green when open) + the compound armed for the next pit stop (cycled with T)
+  ctx.fillStyle = car.drs ? '#37d27a' : 'rgba(120,135,165,.18)'; rrectP(x, y, 46, 15, 4); ctx.fill();
+  ctx.fillStyle = car.drs ? '#06210f' : '#8595b2'; ctx.font = '800 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('DRS', x + 23, y + 11); ctx.textAlign = 'left';
+  const nc = COMPOUNDS[nextCompound];
+  ctx.fillStyle = 'rgba(120,135,165,.18)'; rrectP(x + 52, y, 74, 15, 4); ctx.fill();
+  ctx.fillStyle = '#8595b2'; ctx.font = '700 9px system-ui, sans-serif'; ctx.fillText('PIT 胎', x + 58, y + 11);
+  ctx.fillStyle = nc.col; ctx.beginPath(); ctx.arc(x + 112, y + 7.5, 6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#10131a'; ctx.font = '800 8px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(nc.key, x + 112, y + 10.5); ctx.textAlign = 'left';
+}
+function drawHud() {
+  // top-left: lap count + best lap (the live lap time lives on the dash)
+  ctx.textAlign = 'left';
+  if (qualifying) {                                    // quali: position is meaningless — show the session state
+    ctx.fillStyle = '#ffd24a'; ctx.font = '800 16px system-ui, sans-serif'; ctx.fillText('QUALI 排位', 16, 30);
+    ctx.fillStyle = '#9fb0cf'; ctx.font = '600 12px system-ui, sans-serif';
+    ctx.fillText(lap < 1 ? 'OUT LAP 出圈' : ('LAP 圈 ' + Math.min(lap, 2) + ' / 2'), 16, 50);
+    ctx.fillStyle = '#6f80a0'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText('BEST 最佳 ' + fmt(car.qBest), 16, 70);
+  } else {
+    ctx.fillStyle = '#eaf0ff'; ctx.font = '800 16px system-ui, sans-serif'; ctx.fillText('P' + racePosition() + ' / ' + allCars.length, 16, 30);
+    ctx.fillStyle = '#9fb0cf'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText('LAP 圈 ' + Math.max(1, lap) + (track.laps ? ' / ' + track.laps : ''), 16, 50);
+    ctx.fillStyle = '#6f80a0'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText('BEST 最佳 ' + fmt(best), 16, 70);
+  }
+  // sector splits: this lap's completed sectors, green when they're the session best
+  ctx.font = '600 11px system-ui, sans-serif';
+  for (let k = 0; k < 3; k++) {
+    const t = secTimes[k], isBest = t && bestSec[k] && t <= bestSec[k] + 1;
+    ctx.fillStyle = t ? (isBest ? '#46e0a0' : '#9fb0cf') : '#4a5878';
+    ctx.fillText('S' + (k + 1) + ' ' + (t ? (t / 1000).toFixed(2) : '--.-'), 16 + k * 58, 88);
+  }
+  // split-delta popup for ~2.5 s after each sector crossing
+  if (secFlash && perf - secFlash.t < 2500 && secFlash.delta) {
+    const d = secFlash.delta / 1000;
+    ctx.fillStyle = d <= 0 ? '#46e0a0' : '#ff5a5f'; ctx.font = '800 12px system-ui, sans-serif';
+    ctx.fillText((d <= 0 ? '' : '+') + d.toFixed(2), 16 + 3 * 58, 88);
+  }
+  ctx.fillStyle = '#5a6a88'; ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText('🏁 ' + (track.name || ''), 16, 106);
+  drawTelemetry();
+  drawDash();
+  drawLogo();
+  drawMinimap();
+  // pit-lane UI: limiter banner while in the lane, wrench countdown while being serviced
+  if (pitStop > 0) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(6,9,15,.55)'; rrectP(W / 2 - 110, H * 0.24, 220, 64, 14); ctx.fill();
+    ctx.fillStyle = '#ffd24a'; ctx.font = '900 30px system-ui, sans-serif';
+    ctx.fillText('🔧 ' + Math.max(0, pitStop).toFixed(1), W / 2, H * 0.24 + 42);
+    ctx.textAlign = 'left';
+  } else if (pitLaneNow) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,210,74,.92)'; rrectP(W / 2 - 92, 14, 184, 26, 8); ctx.fill();
+    ctx.fillStyle = '#14171d'; ctx.font = '800 13px system-ui, sans-serif';
+    ctx.fillText('PIT LANE · 限速 90', W / 2, 32);
+    ctx.textAlign = 'left';
+  }
+}
+// sponsor decal on the dark cockpit, just left of the instrument binnacle. Sized to the gap
+// between the binnacle and the bottom-left steering buttons, so it scales down on narrow
+// phones and shows large on a notebook; hidden entirely if there's genuinely no room.
+function drawLogo() {
+  if (!logoReady || !lastDash) return;
+  const { x0, y0, ph } = lastDash;
+  const leftX = 190;                             // just right of the bottom-left ◀▶ steering buttons
+  // keep the logo clear of the steering wheel: find the wheel's left edge at the logo's height
+  const R = H * 0.40, cyW = H + R * 0.42, yMid = y0 + ph * 0.5, dyc = cyW - yMid;
+  const wheelLeft = dyc < R ? W / 2 - Math.sqrt(R * R - dyc * dyc) : W / 2;
+  const rightLimit = Math.min(x0 - 14, wheelLeft - 12);   // clear the binnacle AND the wheel rim
+  const avail = rightLimit - leftX;
+  if (avail < 64) return;                        // no usable room -> skip cleanly
+  const w = Math.min(avail, 200 * (H / 600)), h = w * (236 / 1004);
+  const y = y0 + (ph - h) / 2;
+  ctx.save(); ctx.globalAlpha = 0.95; ctx.drawImage(logoImg, leftX, y, w, h); ctx.restore();
+}
+function drawMinimap() {
+  const pad = 14, size = 132, x0 = W - size - pad, y0 = pad;
+  const tw = track.maxx - track.minx, th = track.maxy - track.miny;
+  const sc = (size - 16) / Math.max(tw, th);
+  ctx.fillStyle = 'rgba(12,16,26,.55)'; rrectP(x0, y0, size, size, 14); ctx.fill();
+  const mx = x0 + (size - tw * sc) / 2, my = y0 + (size - th * sc) / 2;
+  const TX = p => mx + (p.x - track.minx) * sc, TY = p => my + (p.y - track.miny) * sc;
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+  const pts = track.pts; for (let i = 0; i <= pts.length; i++) { const p = pts[i % pts.length]; i ? ctx.lineTo(TX(p), TY(p)) : ctx.moveTo(TX(p), TY(p)); } ctx.stroke();
+  // start/finish dot
+  ctx.fillStyle = '#46e0a0'; ctx.beginPath(); ctx.arc(TX(pts[0]), TY(pts[0]), 3, 0, 7); ctx.fill();
+  // rivals first, then the player on top (bigger, outlined)
+  for (const c of aiCars) { ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(mx + (c.x - track.minx) * sc, my + (c.y - track.miny) * sc, 3, 0, 7); ctx.fill(); }
+  ctx.fillStyle = car.col; ctx.beginPath(); ctx.arc(mx + (car.x - track.minx) * sc, my + (car.y - track.miny) * sc, 4.4, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#0a0e16'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+// ===== 9. AUDIO (engine) =====
+let actx, master, eOsc, eOsc2, eGain, eLfo, eLfoGain, audioReady = false, rivalVoices = [];
+function initAudio() {
+  if (actx) { actx.resume(); return; }
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = actx.createGain(); master.gain.value = 0.45; master.connect(actx.destination);
+  const real = new Float32Array([0, 1, 0.5, 0.34, 0.42, 0.26, 0.2, 0.14]);
+  const wave = actx.createPeriodicWave(real, new Float32Array(real.length));
+  const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1600;
+  eGain = actx.createGain(); eGain.gain.value = 0;
+  eOsc = actx.createOscillator(); eOsc.setPeriodicWave(wave); eOsc.frequency.value = 55;
+  eOsc2 = actx.createOscillator(); eOsc2.type = 'sine'; eOsc2.frequency.value = 27;
+  const sub = actx.createGain(); sub.gain.value = 0.5;
+  eOsc.connect(f); eOsc2.connect(sub); sub.connect(f); f.connect(eGain); eGain.connect(master);
+  eLfo = actx.createOscillator(); eLfo.type = 'sawtooth'; eLfo.frequency.value = 25;
+  eLfoGain = actx.createGain(); eLfoGain.gain.value = 0; eLfo.connect(eLfoGain); eLfoGain.connect(eGain.gain);
+  // one quieter, panned voice per rival in the pool -> you hear cars near you, placed left/right
+  rivalVoices = ALL_RIVALS.map(() => {
+    const o = actx.createOscillator(); o.setPeriodicWave(wave); o.frequency.value = 60;
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200;
+    const g = actx.createGain(); g.gain.value = 0;
+    const pan = actx.createStereoPanner ? actx.createStereoPanner() : null;
+    o.connect(lp); lp.connect(g);
+    if (pan) { g.connect(pan); pan.connect(master); } else { g.connect(master); }
+    o.start();
+    return { o, g, pan };
+  });
+  eOsc.start(); eOsc2.start(); eLfo.start(); audioReady = true;
+}
+function updateAudio() {
+  if (!audioReady) return;
+  const live = running && !paused && !finished, now = actx.currentTime;
+  // drive the engine note from the same gear/rpm the tach shows, so the pitch
+  // climbs through a gear and drops on the up-shift (matching the dashboard)
+  const { gear, rpm, speed } = revInfo();
+  const spd = Math.min(1, speed / 92);
+  const fr = 52 + gear * 6 + rpm * 150 + car.throttle * 15;
+  eOsc.frequency.setTargetAtTime(fr, now, 0.05);
+  eOsc2.frequency.setTargetAtTime(fr * 0.5, now, 0.05);
+  eLfo.frequency.setTargetAtTime(Math.max(8, fr * 0.5), now, 0.05);
+  const vol = live ? 0.06 + spd * 0.10 : 0;
+  eGain.gain.setTargetAtTime(vol, now, 0.08);
+  eLfoGain.gain.setTargetAtTime(live ? vol * 0.5 : 0, now, 0.08);
+  // rival engines: pitch from each rival's speed, volume from how close it is, panned left/right
+  const cs = Math.cos(camYaw), sn = Math.sin(camYaw);
+  for (let i = 0; i < rivalVoices.length; i++) {
+    const v = rivalVoices[i];
+    if (!live || i >= aiCars.length) { v.g.gain.setTargetAtTime(0, now, 0.15); continue; }   // inactive rival -> silent
+    const a = ALL_RIVALS[i];
+    const dx = a.x - car.x, dy = a.y - car.y, dist = Math.hypot(dx, dy);
+    const rspd = Math.hypot(a.vx, a.vy);
+    v.o.frequency.setTargetAtTime(48 + Math.min(1, rspd / 70) * 150 + (a.throttle || 0) * 15, now, 0.1);
+    const near = Math.max(0, 1 - dist / 48);                    // audible within ~48 m
+    v.g.gain.setTargetAtTime(near * near * 0.06, now, 0.12);
+    if (v.pan) v.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, (-dx * sn + dy * cs) / 18)), now, 0.12);
+  }
+}
+
+// ===== 10. LOOP =====
+// car-to-car contact: treat each car as a disc; push overlapping pairs apart and trade a damped
+// impulse along the contact normal (a nudge, not a bounce). The AI then steers back to its line.
+const CAR_R = 1.8;
+function resolveCollisions() {
+  for (let a = 0; a < allCars.length; a++) {
+    for (let b = a + 1; b < allCars.length; b++) {
+      const A = allCars[a], B = allCars[b];
+      if (A._recovering || B._recovering) continue;    // a marshal-dragged car ghosts other cars too, so a collision can't shove it back off mid-recovery
+      if (A._inPit || B._inPit) continue;              // cars in the pit lane don't collide -> queued/stopped pitters never pile up or get shoved off the jacks
+      const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), min = CAR_R * 2;
+      if (d >= min || d < 1e-4) continue;
+      const nx = dx / d, ny = dy / d, push = (min - d) * 0.5;
+      A.x -= nx * push; A.y -= ny * push; B.x += nx * push; B.y += ny * push;   // separate (equal mass)
+      const vn = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;                         // closing speed along normal
+      if (vn < 0) {                                                              // only respond if approaching
+        const j = -(1 + 0.15) * vn / 2;                                          // low restitution -> a thunk
+        A.vx -= j * nx; A.vy -= j * ny; B.vx += j * nx; B.vy += j * ny;
+        // side-impact deflection: a glancing hit (normal across the car) twists the nose AWAY from
+        // contact; a square rear-end barely yaws. "side-on-ness" = how perpendicular the hit is to heading.
+        const impact = Math.min(1, -vn / 16), K = 1.7;
+        const sideA = 1 - Math.abs(Math.cos(A.a) * nx + Math.sin(A.a) * ny);     // 1 = pure side hit, 0 = rear/front
+        const sideB = 1 - Math.abs(Math.cos(B.a) * nx + Math.sin(B.a) * ny);
+        A.av -= Math.sign(Math.cos(A.a) * ny - Math.sin(A.a) * nx) * impact * sideA * K;  // B is on this side -> turn away
+        B.av += Math.sign(Math.cos(B.a) * ny - Math.sin(B.a) * nx) * impact * sideB * K;
+        if (A === car || B === car) shake = Math.max(shake, Math.min(4.5, -vn * 0.4));    // jolt the cockpit on contact
+      }
+    }
+  }
+}
+// car vs roadside scenery. Solid props (trees, stands) act as hard walls — push the car out,
+// cancel the into-prop velocity and scrub speed (same response as the track-limit barrier), so a
+// nose-in hit slides off instead of dead-stopping. Breakable props (hoardings) get knocked flat
+// and barely slow the car. Only props in the few segments beside the car are tested (broad-phase).
+function respawnScenery() { if (track && track.scenery) for (const o of track.scenery) if (o.down) o.down = false; }
+function sceneryCollide(c) {
+  const bk = track.sceneryBuckets; if (!bk) return;
+  const N = bk.length;
+  for (let w = -3; w <= 3; w++) {
+    const list = bk[((c.nearIdx + w) % N + N) % N];
+    for (const o of list) {
+      if (o.down) continue;
+      if (c._recovering && o.solid) continue;              // a car being marshal-dragged back on-track ghosts past solid props so they can't re-trap it
+      for (const cc of o.cc) {
+        const dx = c.x - cc.x, dy = c.y - cc.y, min = cc.r + CAR_R, d = Math.hypot(dx, dy);
+        if (d >= min || d < 1e-4) continue;
+        const nx = dx / d, ny = dy / d;
+        if (o.breakable) {                                   // knock it flat; minor speed loss, no block
+          o.down = true; c.vx *= 0.9; c.vy *= 0.9; c.av += (nx * c.vy - ny * c.vx) * 0.02;
+          continue;
+        }
+        c.x = cc.x + nx * min; c.y = cc.y + ny * min;        // push out of the prop
+        const vn = c.vx * nx + c.vy * ny;                    // velocity into the prop (outward positive)
+        if (vn < 0) { c.vx -= vn * nx; c.vy -= vn * ny; }    // remove only the inward part -> slide off
+        c.vx *= 0.78; c.vy *= 0.78; c.av *= 0.6;             // scrub speed, keep some yaw
+        if (c === car && vn < -6) shake = Math.max(shake, Math.min(4.5, -vn * 0.35));   // slam into a wall/tree
+      }
+    }
+  }
+}
+// advance one car's arc-position; bump its lap on crossing the line. The player also drives lap timing + best.
+// a sector split just completed: record it, compare to the session best, flash the delta
+function sectorDone(k) {
+  const t = perf - secStart;
+  secTimes[k] = t;
+  const prev = bestSec[k];
+  secFlash = { i: k, delta: prev ? t - prev : 0, t: perf };
+  if (!prev || t < prev) bestSec[k] = t;
+  secStart = perf; curSec = (k + 1) % 3;
+}
+function updateProgress(c, isPlayer) {
+  const s = querySurface(c.x, c.y, c).s; c.s = s;
+  if (isPlayer && c.lap >= 1) {                                      // sector splits at 1/3 and 2/3 distance
+    const B1 = track.total / 3, B2 = track.total * 2 / 3;
+    if (curSec === 0 && c.lastS < B1 && s >= B1) sectorDone(0);
+    else if (curSec === 1 && c.lastS < B2 && s >= B2) sectorDone(1);
+  }
+  if (c.lastS > track.total * 0.7 && s < track.total * 0.25) {       // crossed the start/finish line
+    c.lap++;                                                          // 0 -> 1 is the start; 1 -> 2.. complete laps
+    if (qualifying) {                                   // per-car quali timing: lap 1 is the out-lap (untimed);
+      if (c.qLapStart) {                                // a timed lap was running -> it just completed
+        const qt = perf - c.qLapStart;
+        if (!c.qBest || qt < c.qBest) c.qBest = qt;     // keep each car's best timed lap this session
+      }
+      c.qLapStart = perf;                               // start the next timed lap from the line
+    }
+    if (isPlayer) {
+      if (c.lap >= 2) sectorDone(2);                    // the line is the S3 split (skip the grid->line dash)
+      else { curSec = 0; secStart = perf; }
+      secTimes = [0, 0, 0];                             // fresh row for the new lap (the S3 delta lives on in secFlash)
+      // persist the per-track best ONLY in a real race — quali laps must not touch the stored best
+      if (!qualifying && c.lap >= 2 && (best === 0 || lapNow < best)) { best = lapNow; try { localStorage.setItem(bestKey(trackIndex), Math.round(best)); } catch (e) {} }
+      lap = c.lap; lapStart = perf; lapNow = 0;
+      respawnScenery();                                 // stand the knocked-down hoardings back up each lap
+    }
+    // quali: end the session when the PLAYER completes the 2nd timed lap (lap 0=grid, 1=out, 2=T1, 3=T2 done)
+    if (qualifying && isPlayer && c.lap >= 3) { endQuali(); return; }
+    // chequered flag: the FIRST car — player OR a rival — to complete the final lap ends the race,
+    // so it finishes properly even if the player never drives away from the grid. Never during quali.
+    if (!qualifying && !finished && c.lap > track.laps) finishRace();
+  }
+  c.lastS = s;
+}
+// player pit-stop state machine: detect the lane, hold the car in the box for PIT_TIME
+// while the crew works, bolt on the selected compound, release
+function updatePit(dt) {
+  const pit = track.pit; if (!pit) return;
+  if (pitStop > 0) {
+    car.vx = car.vy = car.av = 0;                       // car on the jacks, crew working
+    pitStop -= dt;
+    if (pitStop <= 0) {
+      pitStop = 0;
+      car.tyre.compound = nextCompound;
+      car.tyre.wear = 0; car.tyre.temp = 80;
+      pitDone = true;                                   // no double-service until we leave the box
+    }
+    return;
+  }
+  const q = querySurface(car.x, car.y, car);
+  const o = pit.off[car.nearIdx];
+  pitLaneNow = o > 0.5 && Math.abs(q.lat) > HALF_W && Math.abs(q.lat * PIT_SIDE - o) < 2.6;
+  car._inPit = pitLaneNow;                             // let rivals ghost the player while he's in the lane too
+  const nearBox = Math.abs(q.s - pit.boxS) < 5;
+  if (pitLaneNow && nearBox && !pitDone && Math.hypot(car.vx, car.vy) < 2.5) pitStop = PIT_TIME;
+  if (!nearBox) pitDone = false;
+}
+function finishRace() {
+  finished = true;
+  const prog = c => c.lap * track.total + c.s;
+  standings = allCars.slice().sort((a, b) => prog(b) - prog(a));   // final order by distance covered
+  // championship: bank this round's points ONCE (first finish). A restarted round awards on its
+  // eventual finish; champAwarded (reset only when a NEW round begins) guards against double-award.
+  if (champMode && champ && !champAwarded) {
+    awardChampPoints();
+    champAwarded = true;
+    champ.round++;          // this round is now complete; champ.round points at the next round
+    saveChamp();
+  }
+}
+// award championship points by finishing position, and remember each car's gain for the results panel
+function awardChampPoints() {
+  champGain = {};
+  standings.forEach((c, i) => {
+    const p = CHAMP_POINTS[i] || 0;
+    champGain[c.name] = p;
+    if (p) champ.pts[c.name] = (champ.pts[c.name] || 0) + p;
+  });
+}
+// the cumulative championship table: every car with points OR currently in the field, sorted by total
+function champTable() {
+  const names = new Set(Object.keys(champ ? champ.pts : {}));
+  for (const c of allCars) names.add(c.name);
+  const rows = [...names].map(nm => {
+    const c = allCars.find(x => x.name === nm);
+    return { name: nm, col: c ? c.col : '#8892a6', pts: (champ && champ.pts[nm]) || 0, isP: nm === car.name };
+  });
+  rows.sort((a, b) => b.pts - a.pts || (b.isP ? 1 : 0) - (a.isP ? 1 : 0));
+  return rows;
+}
+// quali classification: cars with a timed lap sorted fastest-first; cars with none go to the back —
+// AI keep their field order, the player (if he never set a time) starts at the very back.
+function classifyQuali() {
+  const timed = allCars.filter(c => c.qBest).sort((a, b) => a.qBest - b.qBest);
+  const noTime = allCars.filter(c => !c.qBest).sort((a, b) => (a === car ? 1 : 0) - (b === car ? 1 : 0));
+  return [...timed, ...noTime];
+}
+// player finished quali (2 timed laps done, or pressed Enter): freeze the sim, build the classification
+// and the grid order the race will use, and raise the results panel (Enter starts the race).
+function endQuali() {
+  qualifying = false; running = false;
+  qualiClass = classifyQuali();
+  qualiOrder = qualiClass.slice();
+}
+// standings: how many cars are further round the track than the player (progress = laps*length + arc-pos)
+function racePosition() {
+  const prog = c => c.lap * track.total + c.s, mine = prog(car);
+  let ahead = 0; for (const a of aiCars) if (prog(a) > mine) ahead++;
+  return ahead + 1;
+}
+// append one telemetry sample for the player this frame (position, speed, inputs,
+// and the track-position `s` so laps can be aligned and compared apples-to-apples)
+function recordTelemetry(dt) {
+  if (!recording || telemetry.length > 60000) return;
+  const v = Math.hypot(car.vx, car.vy);
+  telemetry.push({
+    t: +lapNow.toFixed(0),                 // ms since the lights went out
+    lap: car.lap, s: +car.s.toFixed(1),    // arc-position along the centreline (m)
+    v: +(v * 3.6).toFixed(1),              // km/h
+    thr: +car.throttle.toFixed(2), brk: +car.brake.toFixed(2),
+    drs: car.drs, ers: +car.ers.toFixed(2), boost: car.ersOn ? 1 : 0,
+    steer: +car.steer.toFixed(3),
+    x: +car.x.toFixed(1), y: +car.y.toFixed(1),
+  });
+}
+// download the recorded trace as JSON (drop the file in the f1_racing/ folder for analysis)
+function exportTelemetry() {
+  const data = { track: track.name, trackIndex, total: +track.total.toFixed(1),
+    laps: track.laps, difficulty, samples: telemetry };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'apex-telemetry-' + track.name.toLowerCase().replace(/\s+/g, '-') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  console.log('[telemetry] exported ' + telemetry.length + ' samples for ' + track.name);
+}
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (!lastT) lastT = t;
+  let dt = (t - lastT) / 1000; lastT = t; perf = t;
+  if (running && !paused && !finished) {
+    dt = Math.min(dt, 0.033);
+    if (countdown > 0) {
+      countdown -= dt;                                   // start lights: cars are held on the grid
+      if (countdown <= 0) { countdown = 0; lapStart = perf; lapNow = 0; goFlash = 0.8; }   // lights out — GO! lap timing starts now
+    } else {
+      const sub = 2;
+      // player: input from the keyboard / on-screen buttons
+      applyInput(car, input, dt);
+      for (let i = 0; i < sub; i++) {
+        const r = step(car, input, dt / sub);
+        if (i === sub - 1) {                                                    // rumble from the last sub-step
+          const sf = r.surf.surf;
+          if (sf === 'grass' && r.speed > 25) shake = Math.max(shake, 2.6);     // bouncing over grass
+          else if (sf === 'kerb' && r.speed > 16) shake = Math.max(shake, 1.1); // clattering over a kerb
+          if (car.brake > 0.4 && r.slipMag > 0.22 && r.speed > 14) shake = Math.max(shake, 1.3);  // lock-up judder
+        }
+      }
+      // rivals: same physics, input from the AI driver
+      for (const a of aiCars) { const ai = aiDriver(a); applyInput(a, ai, dt); for (let i = 0; i < sub; i++) step(a, ai, dt / sub); }
+      resolveCollisions();
+      for (const c of allCars) sceneryCollide(c);
+      // lap timing + progress for every car
+      lapNow = perf - lapStart;
+      updateProgress(car, true);
+      updatePit(dt);
+      for (const a of aiCars) updateProgress(a, false);
+      for (const a of aiCars) updateAiPit(a, dt);        // rival pit stops (plan / crawl to box / service / rejoin)
+      recordTelemetry(dt);
+    }
+  }
+  if (goFlash > 0) goFlash = Math.max(0, goFlash - dt);
+  // age smoke
+  for (const sm of smoke) { sm.x += sm.vx * 0.02; sm.y += sm.vy * 0.02; sm.sz += 0.06; sm.life -= 0.02; }
+  for (let i = smoke.length - 1; i >= 0; i--) if (smoke[i].life <= 0) smoke.splice(i, 1);
+  updateCam(0.016);
+  render();
+  updateAudio();
+}
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  view.width = W * dpr; view.height = H * dpr; view.style.width = W + 'px'; view.style.height = H + 'px';
+}
+window.addEventListener('resize', resize);
+
+// ===== 11. CONTROLS =====
+// Switch circuit: rebuild the track from data, put the car on its grid, load that
+// track's own best lap. Everything else (physics/render/minimap) reads from `track`.
+// place every car on the start grid, just past the line (small lateral + longitudinal stagger so dots are distinct)
+function gridCars(order) {
+  const pts = track.pts, N = pts.length, spacing = track.total / N;
+  // a staggered 2-column grid laid out BEHIND the start/finish line; fastest rival on pole,
+  // the player slotted mid-pack. lap = 0 on the grid; the first line crossing starts lap 1.
+  // `order` (optional): an explicit car ordering (pole first) — used by qualifying to grid the field
+  // by classification. Absent -> the default mid-pack splice (quali-OFF behaviour, unchanged).
+  let field;
+  if (order) field = order.slice();
+  else { field = aiCars.slice(); field.splice(Math.floor(field.length / 2), 0, car); }
+  field.forEach((c, g) => {
+    resetCar(c);
+    const row = Math.floor(g / 2), col = g % 2;
+    const back = 6 + row * 9;                                       // metres behind the line
+    const idx = ((N - Math.round(back / spacing)) % N + N) % N, p = pts[idx];
+    const side = (col ? 1 : -1) * 3.2;
+    c.x = p.x + p.nx * side; c.y = p.y + p.ny * side; c.a = Math.atan2(p.uy, p.ux);
+    c.vx = c.vy = c.av = 0;
+    c.nearIdx = idx; c.lap = 0; c.s = p.s; c.lastS = p.s;
+  });
+}
+function loadTrack(i, persist = true) {
+  trackIndex = (i % TRACKS.length + TRACKS.length) % TRACKS.length;
+  buildTrack(TRACKS[trackIndex]);
+  gridCars(); camYaw = car.a;
+  lap = 1; lapStart = perf; lapNow = 0; lastS = 0;
+  best = loadBest(trackIndex);
+  // championship round-loads pass persist=false so they don't overwrite the single-race track pick
+  if (persist) try { localStorage.setItem('apexgp-track', trackIndex); } catch (e) {}
+}
+const trackPick = $('#trackPick');
+function renderTrackPicker() {
+  trackPick.innerHTML = TRACKS.map((t, i) =>
+    `<button class="tchip${i === trackIndex ? ' on' : ''}" data-i="${i}">${t.name}<small>${t.blurb || ''}</small></button>`).join('');
+}
+trackPick.addEventListener('click', e => {
+  const btn = e.target.closest('.tchip'); if (!btn) return;
+  loadTrack(+btn.dataset.i); renderTrackPicker();   // live-preview the chosen circuit behind the overlay
+});
+const oppPick = $('#oppPick');
+function renderOppPicker() {
+  oppPick.innerHTML = '<span class="picklabel">對手 RIVALS</span>' +
+    Array.from({ length: ALL_RIVALS.length + 1 }, (_, n) =>
+      `<button class="nchip${n === numRivals ? ' on' : ''}" data-n="${n}">${n}</button>`).join('');
+}
+oppPick.addEventListener('click', e => {
+  const btn = e.target.closest('.nchip'); if (!btn) return;
+  setRivals(+btn.dataset.n); gridCars(); renderOppPicker();   // re-grid so the preview + minimap update live
+});
+const diffPick = $('#diffPick');
+function renderDiffPicker() {
+  diffPick.innerHTML = '<span class="picklabel">難度 LEVEL</span>' +
+    [['easy', '容易 Easy'], ['hard', '困難 Hard']].map(([d, label]) =>
+      `<button class="tchip${d === difficulty ? ' on' : ''}" data-d="${d}">${label}</button>`).join('');
+}
+diffPick.addEventListener('click', e => {
+  const btn = e.target.closest('.tchip'); if (!btn) return;
+  setDifficulty(btn.dataset.d); renderDiffPicker();
+});
+const qualiPick = $('#qualiPick');
+function renderQualiPicker() {
+  qualiPick.innerHTML = '<span class="picklabel">排位賽 QUALIFYING</span>' +
+    [[true, '開 ON'], [false, '關 OFF']].map(([v, label]) =>
+      `<button class="tchip${v === qualiOn ? ' on' : ''}" data-q="${v ? 1 : 0}">${label}</button>`).join('');
+}
+// the start button: single race reads QUALIFY / Drive; championship reads 繼續 / 開始 with the round.
+function updateStartLabel() {
+  const b = $('#ovBtn'); if (!b) return;
+  if (champMode) {
+    const r = (champ && champ.round < TRACKS.length) ? champ.round : 0;
+    b.textContent = (champ && champ.round > 0 && champ.round < TRACKS.length)
+      ? ('繼續錦標賽 Round ' + (r + 1) + '/' + TRACKS.length)
+      : '🏆 開始錦標賽 Championship';
+  } else b.textContent = qualiOn ? '🏁 開始排位 QUALIFY' : '▶ Drive 開始';
+}
+qualiPick.addEventListener('click', e => {
+  const btn = e.target.closest('.tchip'); if (!btn) return;
+  setQuali(btn.dataset.q === '1'); renderQualiPicker(); updateStartLabel();
+});
+// MODE picker: 單場 Single Race (default) / 錦標賽 Championship. Championship hides the track picker
+// (the round locks the track) and shows the season bar instead; see renderChampBar.
+const modePick = $('#modePick'), champBar = $('#champBar');
+function renderModePicker() {
+  modePick.innerHTML = '<span class="picklabel">模式 MODE</span>' +
+    [[false, '單場 Single Race'], [true, '錦標賽 Championship']].map(([v, label]) =>
+      `<button class="tchip${v === champMode ? ' on' : ''}" data-m="${v ? 1 : 0}">${label}</button>`).join('');
+}
+// the season bar (championship only): the round to play + a secondary New Season button once a season is under way.
+function renderChampBar() {
+  trackPick.style.display = champMode ? 'none' : '';   // the round locks the track in championship
+  if (!champMode) { champBar.innerHTML = ''; return; }
+  const r = (champ && champ.round < TRACKS.length) ? champ.round : 0;
+  const inProg = champ && champ.round > 0 && champ.round < TRACKS.length;
+  champBar.innerHTML =
+    `<span class="picklabel">🏆 Round ${r + 1}/${TRACKS.length} · ${TRACKS[r].name}</span>` +
+    (inProg ? `<button class="tchip" id="champNew">🆕 新賽季 New Season</button>` : '');
+}
+modePick.addEventListener('click', e => {
+  const btn = e.target.closest('.tchip'); if (!btn) return;
+  champMode = btn.dataset.m === '1';
+  // live-preview the right track behind the overlay: the round track (championship) or the saved single pick
+  if (champMode) loadTrack((champ && champ.round < TRACKS.length) ? champ.round : 0, false);
+  else loadTrack(+(localStorage.getItem('apexgp-track') ?? 1));
+  renderModePicker(); renderChampBar(); renderTrackPicker(); updateStartLabel();
+});
+champBar.addEventListener('click', e => {
+  if (!e.target.closest('#champNew')) return;
+  champ = null; saveChamp(); loadTrack(0, false);   // abandon the season; preview round 1 (Apex GP)
+  renderChampBar(); updateStartLabel();
+});
+// grid the field and arm the 3-second start lights; the loop holds the cars until the lights go out
+function beginRace(gridOrder) {
+  resetInput();                                      // fresh controls every start — no held key carries across rounds
+  gridCars(gridOrder); camYaw = car.a;               // gridOrder present -> quali grid; absent -> default splice
+  lap = 0; lapStart = perf; lapNow = 0; lastS = 0;   // lap 0 = on the grid; first line crossing -> lap 1
+  countdown = 3.2; finished = false; standings = null;
+  telemetry = [];                                    // fresh trace each race
+  respawnScenery();                                  // all hoardings standing at the start
+  resetSectors(); bestSec = [0, 0, 0];               // sector bests are per race session
+  pitStop = 0; pitDone = false; pitLaneNow = false; nextCompound = car.tyre.compound;
+  for (const c of allCars) { c._pitState = 0; c._pitStop = 0; c._pitNext = null; c._pitTargetS = 0; c._inPit = false; c._wearRef = 0; }  // clear any mid-pit AI state
+}
+// start a qualifying session: grid the whole field in default order, arm the same countdown, and run
+// laps as usual — but with the quali flag set so timing/end/grid-order all take the quali path.
+function beginQuali() {
+  qualifying = true; qualiClass = null; qualiOrder = null;
+  for (const c of allCars) { c.qBest = 0; c.qLapStart = 0; }
+  beginRace(allCars.slice());                        // grid in field order (order is irrelevant — all cars run)
+}
+function startGame() {
+  champScreen = false;
+  if (qualiOn) beginQuali();                         // quali ON: earn the grid first
+  else { qualifying = false; beginRace(); }          // quali OFF: straight to the race, player mid-pack
+  initAudio(); $('#overlay').classList.add('hidden'); running = true; paused = false; started = 1;
+}
+// menu Start dispatcher: single race, or a championship round (see startChampRound).
+function startFromMenu() { if (champMode) startChampRound(); else startGame(); }
+// begin / resume a championship round: lock the track to champ.round, re-apply the season's
+// difficulty + rival count, then run it exactly like a single race (quali first if enabled).
+function startChampRound() {
+  if (champ && champ.round >= TRACKS.length) champ = null;          // a finished season -> start a fresh one
+  if (!champ) champ = { round: 0, pts: {}, diff: difficulty, rivals: numRivals };
+  setDifficulty(champ.diff); setRivals(champ.rivals);               // keep the season consistent (re-grids too)
+  loadTrack(champ.round, false);                                    // round track (don't clobber the single-race pick)
+  champAwarded = false;                                             // a fresh round can award again
+  saveChamp();                                                      // persist so the season resumes even before it finishes
+  startGame();
+}
+// Enter / button on a championship results panel or the champion screen.
+function advanceChamp() {
+  if (champScreen) { endSeason(); return; }                         // champion screen -> back to the menu
+  if (champ && champ.round >= TRACKS.length) { champScreen = true; return; }   // last round done -> celebrate
+  startChampRound();                                                // otherwise: next round
+}
+// close out a completed season: clear it and return to the menu (the menu then offers a fresh season).
+function endSeason() {
+  champScreen = false; finished = false; standings = null;
+  champ = null; saveChamp();
+  started = 0; running = false; paused = false;
+  $('#overlay').classList.remove('hidden');
+  renderModePicker(); renderChampBar(); updateStartLabel();
+}
+// Enter on the quali results panel: race with the grid quali produced.
+function startRaceFromQuali() {
+  qualiClass = null; qualifying = false;
+  beginRace(qualiOrder); running = true; paused = false;
+}
+// R restart: re-race the SAME grid (from quali if there was one, else the default splice). Never re-runs quali.
+function resetToStart() { if (champScreen) return; qualiClass = null; qualifying = false; beginRace(qualiOrder); running = true; paused = false; }
+function togglePause() {
+  if (!started || !running) return; paused = !paused; const ov = $('#overlay');
+  if (paused) { ov.querySelector('h1').textContent = 'Paused'; ov.querySelector('p').innerHTML = 'Take a breather. 暫停中'; ov.querySelector('#ovBtn').textContent = '▶ Resume 繼續'; ov.classList.remove('hidden'); }
+  else ov.classList.add('hidden');
+}
+$('#ovBtn').addEventListener('click', () => { if (paused) togglePause(); else startFromMenu(); });
+$('#bReset').addEventListener('click', resetToStart);
+$('#bPause').addEventListener('click', togglePause);
+$('#bTelem').addEventListener('click', exportTelemetry);
+
+function cycleTyre() {
+  // T no longer swaps tyres on the spot — it picks the compound for the NEXT pit stop.
+  // The actual change happens stationary in the pit box (see updatePit).
+  const i = COMPOUND_ORDER.indexOf(nextCompound);
+  nextCompound = COMPOUND_ORDER[(i + 1) % COMPOUND_ORDER.length];
+}
+const keymap = { ArrowUp:'gas', w:'gas', W:'gas', ArrowDown:'brake', s:'brake', S:'brake', ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right', ' ':'hand', Shift:'boost', f:'drs', F:'drs' };
+addEventListener('keydown', e => {
+  if (e.key === 'p' || e.key === 'P') { togglePause(); e.preventDefault(); return; }
+  if (e.key === 'r' || e.key === 'R') { resetToStart(); e.preventDefault(); return; }
+  if (e.key === 't' || e.key === 'T') { cycleTyre(); e.preventDefault(); return; }
+  if (e.key === 'g' || e.key === 'G') { exportTelemetry(); e.preventDefault(); return; }
+  if (e.key === 'Enter') {
+    if (!started) { startFromMenu(); return; }                          // menu: start (single race or championship)
+    if (qualifying && running) { endQuali(); e.preventDefault(); return; }   // in quali: end the session now
+    if (qualiClass && !running) { startRaceFromQuali(); e.preventDefault(); return; }  // quali panel: race
+    if (finished && champMode) { advanceChamp(); e.preventDefault(); return; }   // championship results/champion: next round / menu
+  }
+  const k = keymap[e.key]; if (k) { input[k] = 1; e.preventDefault(); }
+});
+addEventListener('keyup', e => { const k = keymap[e.key]; if (k) { input[k] = 0; e.preventDefault(); } });
+// focus loss (alt-tab, click-away) drops the keyup that would release a held key — clear controls so
+// the car doesn't keep steering/throttling on a "ghost" key when focus returns.
+addEventListener('blur', resetInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) resetInput(); });
+function hold(sel, key) {
+  const el = $(sel);
+  const on = e => { e.preventDefault(); input[key] = 1; try { el.setPointerCapture(e.pointerId); } catch (x) {} };
+  const off = e => { e.preventDefault(); input[key] = 0; };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off);
+}
+hold('#bGas', 'gas'); hold('#bBrake', 'brake'); hold('#bLeft', 'left'); hold('#bRight', 'right'); hold('#bHand', 'hand');
+hold('#bErs', 'boost'); hold('#bDrs', 'drs');
+$('#bTyre').addEventListener('click', cycleTyre);
+
+// ===== start =====
+// resume an in-progress season if one is saved: default to championship mode and re-apply the
+// season's difficulty + rival count so it stays consistent (§ champ). Single race stays the default otherwise.
+champ = loadChamp();
+if (champ && champ.round < TRACKS.length) {
+  champMode = true;
+  difficulty = (champ.diff === 'hard') ? 'hard' : 'easy';
+  numRivals = Math.max(0, Math.min(ALL_RIVALS.length, champ.rivals | 0));
+  aiCars = ALL_RIVALS.slice(0, numRivals); allCars = [car, ...aiCars];
+}
+applyDifficulty();
+loadTrack(champMode ? champ.round : trackIndex, !champMode);   // championship: preview the round track (don't clobber the single pick)
+renderTrackPicker(); renderOppPicker(); renderDiffPicker(); renderQualiPicker();
+renderModePicker(); renderChampBar(); updateStartLabel(); resize(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
