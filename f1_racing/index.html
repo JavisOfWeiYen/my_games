@@ -57,6 +57,15 @@
   }
   @media (max-width: 374px) { #pad .hand { left: 1px; } }
 
+  /* result tables: a button carries on where the keyboard has Enter / R, and the driving buttons make room */
+  #bNext { display: none; position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); min-height: 46px; padding: 8px 24px; border: none; border-radius: 12px;
+    font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; color: #07101f; background: linear-gradient(90deg,#46e0a0,#5db8ff); cursor: pointer; touch-action: manipulation; }
+  #game.results.touch #bNext { display: block; } #game.results #pad { visibility: hidden; }
+  @media (max-height: 519px) {                                                     /* held sideways: one on each side of the table */
+    #game.results #bar { left: 14px; transform: none; flex-direction: column; }
+    #game.results #bNext { left: auto; right: 10px; top: auto !important; bottom: 14px; transform: none; width: 92px; padding: 8px 6px; font-size: 14px; }
+  }
+
   #overlay {
     position: absolute; inset: 0; z-index: 9; background: rgba(8,11,18,.86); backdrop-filter: blur(5px);
     display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 24px;
@@ -132,6 +141,8 @@
       <button class="gas" id="bGas">▲</button>
     </div>
   </div>
+
+  <button id="bNext"></button>
 
   <div id="overlay">
     <select id="langPick" aria-label="Language">
@@ -256,6 +267,11 @@ const I18N = {   // key: [中文, English, Tiếng Việt]
   grid: ['起跑順位', 'starting grid', 'thứ tự xuất phát'],
   noTime: ['無時間', 'no time', 'không có'],
   toRace: ['按 Enter 開始正賽', 'Press Enter to race', 'Nhấn Enter để vào đua'],
+  again_b: ['再比一場', 'Race again', 'Đua lại'],
+  toChampion_b: ['看賽季冠軍', 'See the champion', 'Xem nhà vô địch'],
+  toNext_b: ['下一站', 'Next round', 'Chặng tiếp'],
+  toMenu_b: ['回主選單', 'Main menu', 'Về menu'],
+  toRace_b: ['開始正賽', 'Start the race', 'Vào đua'],
   gear: ['檔位', 'GEAR', 'SỐ'],
   lapN: ['第 {0} 圈', 'LAP {0}', 'VÒNG {0}'],
   lapTime: ['本圈時間', 'LAP TIME', 'THỜI GIAN VÒNG'],
@@ -1237,8 +1253,21 @@ function drawGo() {
   ctx.fillText('GO!', W / 2, H * 0.32);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.globalAlpha = 1;
 }
+// Result tables shrink to fit short screens (panelK, from the height the last frame needed). panelHint ends the table:
+// the "press Enter" line, or on touch screens the button #bNext in its place.
+let panelK = 1, touchPad = false;
+function panelFit() { ctx.save(); ctx.translate(W / 2 * (1 - panelK), 0); ctx.scale(panelK, panelK); }
+function panelHint(key, y) {
+  const side = touchPad && H < 520, b = $('#bNext');
+  if (!touchPad) ctx.fillText(tr(key), W / 2, y);
+  ctx.restore();
+  panelK = Math.min(1, (H - 8) / (y + (touchPad ? side ? -12 : 40 : 4)), side ? (W - 220) / 460 : 1);
+  const label = tr(key + '_b'), top = Math.round((y - 8) * panelK) + 'px';
+  if (b.textContent !== label) b.textContent = label;
+  if (b.style.top !== top) b.style.top = top;
+}
 function drawResults() {
-  ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H); panelFit();
   const cx = W / 2; let y = Math.max(60, H * 0.16);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText(tr('finish'), cx, y);
@@ -1259,14 +1288,14 @@ function drawResults() {
   ctx.textAlign = 'center'; ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif';
   ctx.fillText(tr('bestLap', fmt(best)), cx, y + 18);
   ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText(tr('again'), cx, y + 42);
+  panelHint('again', y + 42);
   ctx.textAlign = 'left';
 }
 // championship results panel: this round's finishing order + points gained, then the cumulative
 // championship table (player row highlighted). Enter goes to the next round (see advanceChamp).
 function drawChampResults() {
-  ctx.fillStyle = 'rgba(6,9,15,.86)'; ctx.fillRect(0, 0, W, H);
-  const cx = W / 2; let y = Math.max(66, H * 0.1);   // clear the top button bar
+  ctx.fillStyle = 'rgba(6,9,15,.86)'; ctx.fillRect(0, 0, W, H); panelFit();
+  const cx = W / 2; let y = Math.max(touchPad && H >= 520 ? 80 : 66, H * 0.1);   // clear the top button bar
   ctx.textAlign = 'center';
   ctx.fillStyle = '#eaf0ff'; ctx.font = '900 26px system-ui, sans-serif';
   ctx.fillText(tr('roundDone', champ.round + '/' + TRACKS.length), cx, y);   // champ.round = the round just completed
@@ -1307,14 +1336,13 @@ function drawChampResults() {
     y += rh2;
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 12px system-ui, sans-serif';
-  const nextTxt = (champ.round >= TRACKS.length) ? tr('toChampion')
-                                                  : tr('toNext');
-  ctx.fillText(nextTxt, cx, y + 20);
+  const nextTxt = (champ.round >= TRACKS.length) ? 'toChampion' : 'toNext';
+  panelHint(nextTxt, y + 20);
   ctx.textAlign = 'left';
 }
 // end-of-season champion celebration: the champion up top, then the final championship table.
 function drawChampScreen() {
-  ctx.fillStyle = 'rgba(6,9,15,.9)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(6,9,15,.9)'; ctx.fillRect(0, 0, W, H); panelFit();
   const cx = W / 2; let y = Math.max(64, H * 0.14);
   const table = champTable(), champion = table[0];
   ctx.textAlign = 'center';
@@ -1340,13 +1368,13 @@ function drawChampScreen() {
     y += rh;
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText(tr('toMenu'), cx, y + 22);
+  panelHint('toMenu', y + 22);
   ctx.textAlign = 'left';
 }
 // qualifying classification panel: every car's best quali lap and the grid slot it earned.
 function drawQualiResults() {
-  ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H);
-  const cx = W / 2; let y = Math.max(56, H * 0.13);
+  ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H); panelFit();
+  const cx = W / 2; let y = Math.max(touchPad && H >= 520 ? 82 : 56, H * 0.13);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText(tr('qResult'), cx, y);
   ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(titleOf(track) + ' · ' + tr('grid'), cx, y + 24);
@@ -1373,7 +1401,7 @@ function drawQualiResults() {
     y += rowH;
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText(tr('toRace'), cx, y + 26);
+  panelHint('toRace', y + 26);
   ctx.textAlign = 'left';
 }
 // interpolated road cross-section ("rib") at parameter t in [0,1] between pts[i] and pts[i+1]
@@ -2090,6 +2118,7 @@ function revInfo() {
 let dashZone = { l: 0, r: 0, b: 0 };
 function measureDashZone() {
   const box = s => $(s).getBoundingClientRect(), right = box('#bRight'), hand = box('#bHand');
+  touchPad = !!right.width; $('#game').classList.toggle('touch', touchPad);
   dashZone = !right.width ? { l: 6, r: W - 6, b: H - 6 }                                             // no touch buttons
     : hand.bottom <= right.top ? { l: box('#bTyre').right + 8, r: W - 8, b: hand.top - 8 }
     : { l: right.right + 6, r: hand.left - 6, b: H - 6 };
@@ -2558,7 +2587,8 @@ function loop(t) {
   for (let i = smoke.length - 1; i >= 0; i--) if (smoke[i].life <= 0) smoke.splice(i, 1);
   updateCam(0.016);
   render();
-  $('#game').classList.toggle('results', !!(finished || qualiClass));   // result tables need the room under the minimap
+  const results = !!(finished || qualiClass), cl = $('#game').classList;            // result tables need the room under the minimap
+  if (results !== cl.contains('results')) { cl.toggle('results', results); if (touchPad) resetInput(); }   // a hidden button never reports its release
   updateAudio();
 }
 function resize() {
@@ -2752,6 +2782,9 @@ function togglePause() {
 $('#ovBtn').addEventListener('click', () => { if (paused) togglePause(); else startFromMenu(); });
 $('#bReset').addEventListener('click', resetToStart);
 $('#bPause').addEventListener('click', togglePause);
+$('#bNext').addEventListener('click', () => {
+  if (qualiClass) startRaceFromQuali(); else if (finished && champMode) advanceChamp(); else if (finished) resetToStart();
+});
 $('#bTelem').addEventListener('click', exportTelemetry);
 
 function cycleTyre() {
