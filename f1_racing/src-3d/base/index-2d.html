@@ -37,6 +37,12 @@
   #pad .ers { background: rgba(90,224,255,.26); border-color: rgba(90,224,255,.55); }
   #pad .drs { background: rgba(55,210,122,.24); border-color: rgba(55,210,122,.55); }
   #pad .tyre { background: rgba(205,214,235,.16); }
+  /* portrait phones: five buttons do not fit in one row, so the handbrake sits above the brake */
+  @media (max-width: 480px) { #pad .hand { position: absolute; left: 7px; bottom: 87px; } }
+  @media (max-width: 374px) {
+    #pad .grp { gap: 8px; } #pad .left, #pad .aux { left: 12px; } #pad .right { right: 12px; }
+    #pad .left button, #pad .brake, #pad .gas { width: 62px; } #pad .hand { left: 1px; }
+  }
 
   #overlay {
     position: absolute; inset: 0; z-index: 9; background: rgba(8,11,18,.86); backdrop-filter: blur(5px);
