@@ -86,6 +86,11 @@
     color: #cdd6ea; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0;
     text-transform: none; line-height: 1.25; cursor: pointer; }
   #overlay .tchip small { display: block; color: #7d8db0; font-weight: 400; font-size: 11px; margin-top: 2px; }
+  #overlay .tchip.busy { position: relative; }   /* loading: only transform / opacity move, so it keeps moving while the page is busy building */
+  #overlay .tchip.busy::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid rgba(70,224,160,.3); border-top-color: #46e0a0; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #fade { position: absolute; inset: 0; z-index: 8; background: #0a0e16; opacity: 0; pointer-events: none; transition: opacity .35s; will-change: opacity; }
+  #fade.on { opacity: 1; transition-duration: .15s; }
   #overlay .tchip.on { border-color: #46e0a0; background: rgba(70,224,160,.14); color: #eaf0ff; }
   #oppPick, #diffPick, #qualiPick, #modePick, #champBar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
   #champBar:empty { display: none; }
@@ -137,6 +142,8 @@
   </div>
 
   <button id="bNext"></button>
+
+  <div id="fade"></div>
 
   <div id="overlay">
     <select id="langPick" aria-label="Language">
@@ -575,6 +582,7 @@ const TRACKS = [
   ] },
 ];
 let trackIndex = +(localStorage.getItem('apexgp-track') ?? 1);   // default circuit: Velocity (index 1)
+let singlePick = trackIndex;                         // the single-race choice, kept while a championship shows its own rounds
 const bestKey = i => 'apexgp-best:' + TRACKS[i].name;
 function loadBest(i) { try { return +(localStorage.getItem(bestKey(i)) || 0); } catch (e) { return 0; } }
 function catmull(p0, p1, p2, p3, t) {
@@ -2655,6 +2663,25 @@ function gridCars(order) {
     c.nearIdx = idx; c.lap = 0; c.s = p.s; c.lastS = p.s;
   });
 }
+// Menu preview of another circuit. Building one takes a moment, so the choice shows at once: the button lights up with a
+// spinner and the old view fades out, then the circuit is built, and the new view fades in once it has been drawn.
+let nextTrack = null, previewId = 0;
+function previewTrack(i, persist) {
+  if (persist) savePick(i);
+  if (!nextTrack && i === trackIndex) return;
+  const id = ++previewId; nextTrack = { i, persist };
+  $('#fade').classList.add('on'); renderTrackPicker();
+  setTimeout(() => { if (id === previewId) { commitTrack(); requestAnimationFrame(shown); } }, 170);
+  function shown() {
+    if (id !== previewId) return;
+    if (window.R3D && R3D.ok && R3D.pending()) return requestAnimationFrame(shown);
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (id === previewId) endPreview(); }));
+  }
+}
+function commitTrack() { if (!nextTrack) return; const n = nextTrack; nextTrack = null; loadTrack(n.i, n.persist); }
+function endPreview() { previewId++; $('#fade').classList.remove('on'); renderTrackPicker(); }
+function finishPreview() { if ($('#fade').classList.contains('on')) { commitTrack(); endPreview(); } }   // leaving the menu: don't wait
+function savePick(i) { singlePick = i; try { localStorage.setItem('apexgp-track', i); } catch (e) {} }
 function loadTrack(i, persist = true) {
   trackIndex = (i % TRACKS.length + TRACKS.length) % TRACKS.length;
   buildTrack(TRACKS[trackIndex]);
@@ -2662,16 +2689,17 @@ function loadTrack(i, persist = true) {
   lap = 1; lapStart = perf; lapNow = 0; lastS = 0;
   best = loadBest(trackIndex);
   // championship round-loads pass persist=false so they don't overwrite the single-race track pick
-  if (persist) try { localStorage.setItem('apexgp-track', trackIndex); } catch (e) {}
+  if (persist) savePick(trackIndex);
 }
 const trackPick = $('#trackPick');
 function renderTrackPicker() {
+  const cur = nextTrack ? nextTrack.i : trackIndex, busy = $('#fade').classList.contains('on') ? ' busy' : '';
   trackPick.innerHTML = TRACKS.map((t, i) =>
-    `<button class="tchip${i === trackIndex ? ' on' : ''}" data-i="${i}">${titleOf(t)}<small>${blurbOf(t)}</small></button>`).join('');
+    `<button class="tchip${i === cur ? ' on' + busy : ''}" data-i="${i}">${titleOf(t)}<small>${blurbOf(t)}</small></button>`).join('');
 }
 trackPick.addEventListener('click', e => {
   const btn = e.target.closest('.tchip'); if (!btn) return;
-  loadTrack(+btn.dataset.i); renderTrackPicker();   // live-preview the chosen circuit behind the overlay
+  previewTrack(+btn.dataset.i, true);               // live-preview the chosen circuit behind the overlay
 });
 const oppPick = $('#oppPick');
 function renderOppPicker() {
@@ -2738,13 +2766,13 @@ modePick.addEventListener('click', e => {
   const btn = e.target.closest('.tchip'); if (!btn) return;
   champMode = btn.dataset.m === '1';
   // live-preview the right track behind the overlay: the round track (championship) or the saved single pick
-  if (champMode) loadTrack((champ && champ.round < TRACKS.length) ? champ.round : 0, false);
-  else loadTrack(+(localStorage.getItem('apexgp-track') ?? 1));
+  if (champMode) previewTrack((champ && champ.round < TRACKS.length) ? champ.round : 0, false);
+  else previewTrack(singlePick, true);
   renderModePicker(); renderChampBar(); renderTrackPicker(); updateStartLabel();
 });
 champBar.addEventListener('click', e => {
   if (!e.target.closest('#champNew')) return;
-  champ = null; saveChamp(); loadTrack(0, false);   // abandon the season; preview round 1 (Apex GP)
+  champ = null; saveChamp(); previewTrack(0, false);   // abandon the season; preview round 1 (Apex GP)
   renderChampBar(); updateStartLabel();
 });
 // grid the field and arm the 3-second start lights; the loop holds the cars until the lights go out
@@ -2773,14 +2801,14 @@ function startGame() {
   initAudio(); $('#overlay').classList.add('hidden'); running = true; paused = false; started = 1;
 }
 // menu Start dispatcher: single race, or a championship round (see startChampRound).
-function startFromMenu() { if (champMode) startChampRound(); else startGame(); }
+function startFromMenu() { finishPreview(); if (champMode) startChampRound(); else startGame(); }
 // begin / resume a championship round: lock the track to champ.round, re-apply the season's
 // difficulty + rival count, then run it exactly like a single race (quali first if enabled).
 function startChampRound() {
   if (champ && champ.round >= TRACKS.length) champ = null;          // a finished season -> start a fresh one
   if (!champ) champ = { round: 0, pts: {}, diff: difficulty, rivals: numRivals };
   setDifficulty(champ.diff); setRivals(champ.rivals);               // keep the season consistent (re-grids too)
-  loadTrack(champ.round, false);                                    // round track (don't clobber the single-race pick)
+  if (trackIndex !== champ.round) loadTrack(champ.round, false);    // round track, unless the menu already shows it (don't clobber the single-race pick)
   champAwarded = false;                                             // a fresh round can award again
   saveChamp();                                                      // persist so the season resumes even before it finishes
   startGame();
@@ -2807,7 +2835,7 @@ function startRaceFromQuali() {
 // R restart: re-race the SAME grid (from quali if there was one, else the default splice). Never re-runs quali.
 function resetToStart() { if (champScreen) return; qualiClass = null; qualifying = false; beginRace(qualiOrder); running = true; paused = false; }
 function togglePause() {
-  if (!started || !running) return; paused = !paused; const ov = $('#overlay');
+  if (!started || !running) return; if (paused) finishPreview(); paused = !paused; const ov = $('#overlay');
   if (paused) { updateStartLabel(); ov.classList.remove('hidden'); }
   else ov.classList.add('hidden');
 }

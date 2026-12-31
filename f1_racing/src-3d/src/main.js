@@ -54,9 +54,12 @@ try {
   }
   // real GPU time, read back a few frames later so it never stalls; shown next to the fps
   let cpu = 0; const gpuT = (() => { const gl = rd.getContext(), x = gl.getExtension('EXT_disjoint_timer_query_webgl2'), wait = []; let on = null, n = 0; const o = { ms: 0, begin() { if (!x || n++ % 6 || wait.length > 4) return; on = gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, on); }, end() { if (on) { gl.endQuery(x.TIME_ELAPSED_EXT); wait.push(on); on = null; } while (wait.length && gl.getQueryParameter(wait[0], gl.QUERY_RESULT_AVAILABLE)) { const q = wait.shift(), v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(x.GPU_DISJOINT_EXT) && v > 0 && v < 500) o.ms = o.ms ? o.ms + (v - o.ms) * .15 : v; gl.deleteQuery(q); } } }; let bad = false; o.run = k => { if (!bad) try { o[k](); } catch (e) { bad = true; } }; return o; })(); R3D.gpuT = gpuT;
-  let testing = false;
+  let testing = false, waiting = false;
+  // compile a new circuit's shaders in the background, so the page stays responsive; starting a race doesn't wait for it
+  function warm() { waiting = true; const w = world, t = performance.now(); rd.compile(scene, cam); (function poll() { if (!waiting || w !== world) return; if (performance.now() - t < 8000 && !rd.info.programs.every(p => p.isReady())) return setTimeout(poll, 15); waiting = false; menuT = -1e9; })(); }
+  R3D.pending = () => built !== track || waiting;
   R3D.frame = function () {
-    if (testing) return;
+    if (testing || waiting && !(running && !paused)) return; waiting = false;   // the menu holds back a new circuit until its shaders are ready
     const t0 = performance.now();
     const dt = Math.min(.05, Math.max(0, (perf - last) / 1000)), raw = perf - last; last = perf; time.value = perf / 1000;
     const live = running && !paused;
@@ -67,7 +70,7 @@ try {
       else if (avg < 17.6 && g < 9.5 && scale < 1 && ups < 4) scale = Math.min(1, scale * 1.06); if (s0 !== scale) gpuT.ms = 0; hot = 0; }
     else if (R3D.auto && (HI || !gpuT.ms) && ++hot > 90 && avg > 22) { if (!HI && step === 0) { step = 1; for (const c of world.chunks) c.userData.off = true; } else if (scale > FLOOR) scale = Math.max(FLOOR, scale * .9); else if (light.castShadow) light.castShadow = false; hot = 0; } }
     const pr = Math.min(window.devicePixelRatio || 1, cap) * scale, key = W + 'x' + H + '@' + pr; if (key !== size) { size = key; rd.setPixelRatio(pr); rd.setSize(W, H, false); cam.aspect = W / H; }
-    if (built !== track) rebuild();
+    if (built !== track) { rebuild(); yaw = tilt = null; lean = acc = pv = 0; if (!live) return warm(); }
     for (const [c, r] of cars) if (!allCars.includes(c)) r.g.visible = false; let me; for (const c of allCars) { const r = place(c, dt); if (c === car) me = r; else r.detail(cam.position.distanceTo(r.g.position)); }
     const spd = Math.hypot(car.vx, car.vy), ch = R3D.view === 'chase', sh = Math.min(shake, 7); if (yaw === null || ch !== chaseA) yaw = car.a; chaseA = ch;
     acc += ((spd - pv) / Math.max(dt, .004) - acc) * Math.min(1, dt * 5); pv = spd;
