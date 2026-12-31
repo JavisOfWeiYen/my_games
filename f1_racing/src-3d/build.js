@@ -47,7 +47,7 @@ rep('#qualiPick, #modePick, #champBar {', '#qualiPick, #gfxPick, #modePick, #cha
 rep('</style>', '  #bar button, #overlay { backdrop-filter: none !important; }\n  #overlay #gfxTest { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); width: min(620px, 92vw); margin: 0; padding: 14px 18px; border-radius: 12px; background: #0b0f18; border: 1px solid #46e0a0; color: #eaf0ff; font-size: 15px; line-height: 1.8; z-index: 9; box-sizing: border-box; }\n  #overlay #gfxTest:empty { display: none; }\n  @media (min-width: 900px) { #overlay { gap: 11px; padding: 14px; } #overlay p { max-width: 860px; } #trackPick { max-width: 1000px; } }\n  @media (hover: hover) and (pointer: fine) { #pad { display: none; } }\n</style>');
 rep("logoImg.src = 'Nankang.png'", "logoImg.src = 'data:image/png;base64," + fs.readFileSync(__dirname + '/../Nankang.png').toString('base64') + "'");
 // lap time and sponsor logo live in the top-left block on large screens
-rep("function drawHud() {\n", "function drawHud() {\n  ctx.save(); ctx.translate(0, window.hudTop ? hudTop() : 0);\n");
+rep("function drawHud() {\n", "function drawHud() {\n  ctx.save(); ctx.translate(0, window.hudTop ? hudTop() : 0); if (window.hudK) ctx.scale(hudK(), hudK());\n");
 rep("  drawTelemetry();\n  drawDash();", "  drawTelemetry(); ctx.restore();\n  drawDash();");
 rep("ctx.fillText(gear === 0 ? 'N' : gear, x0 + pw * 0.18, baseY);", "const big = window.hudTop && hudTop() > 0, gx = x0 + pw * (big ? 0.28 : 0.18), sx = big ? x0 + pw * 0.64 : cxp;\n  ctx.fillText(gear === 0 ? 'N' : gear, gx, baseY);");
 rep("ctx.fillText(tr('gear'), x0 + pw * 0.18,", "ctx.fillText(tr('gear'), gx,");

@@ -18,6 +18,16 @@
     background: rgba(16,22,36,.72); backdrop-filter: blur(4px); cursor: pointer;
   }
   #bar button:active { transform: scale(.95); }
+  /* small screens (the same limits as compactHud): icons only, clear of the info block and the minimap */
+  @media (max-width: 699px), (max-height: 519px) {
+    #bar { gap: 6px; } #bar .lb { display: none; }
+    #bar button { width: 42px; height: 42px; padding: 0; font-size: 17px; }
+  }
+  @media (max-height: 519px) { #bar { left: calc(50% + 22px); } }                 /* halfway between the block and the minimap */
+  @media (max-width: 699px) and (min-height: 520px) {                              /* upright: a row under the minimap */
+    #game:not(.results) #bar { left: auto; right: 14px; top: 152px; transform: none; }
+  }
+  @media (max-width: 389px) and (min-height: 520px) { #game:not(.results) #bar { width: 90px; flex-wrap: wrap; } }
 
   /* touch controls */
   #pad { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
@@ -39,10 +49,13 @@
   #pad .tyre { background: rgba(205,214,235,.16); }
   /* portrait phones: five buttons do not fit in one row, so the handbrake sits above the brake */
   @media (max-width: 480px) { #pad .hand { position: absolute; left: 7px; bottom: 87px; } }
-  @media (max-width: 374px) {
+  /* phones held sideways: ERS / DRS / tyre go in a row, below the info block instead of on top of it */
+  @media (max-height: 519px) { #pad .aux { bottom: 106px; flex-direction: row; gap: 8px; } }
+  @media (max-width: 374px), (max-width: 600px) and (max-height: 519px) {
     #pad .grp { gap: 8px; } #pad .left, #pad .aux { left: 12px; } #pad .right { right: 12px; }
-    #pad .left button, #pad .brake, #pad .gas { width: 62px; } #pad .hand { left: 1px; }
+    #pad .left button, #pad .brake, #pad .gas { width: 62px; }
   }
+  @media (max-width: 374px) { #pad .hand { left: 1px; } }
 
   #overlay {
     position: absolute; inset: 0; z-index: 9; background: rgba(8,11,18,.86); backdrop-filter: blur(5px);
@@ -288,6 +301,9 @@ const blurbOf = t => I18N['sub:' + t.name] ? tr('sub:' + t.name) : t.blurb || ''
 function applyLang() {
   document.documentElement.lang = HTML_LANG[lang]; $('#langPick').value = lang;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = tr(el.dataset.t);
+  for (const b of document.querySelectorAll('#bar button')) {                    // icon and label apart: small screens show the icon alone
+    const s = tr(b.dataset.t), i = s.indexOf(' '); b.innerHTML = `<span>${s.slice(0, i)}</span><span class="lb"> ${s.slice(i + 1)}</span>`; b.title = s.slice(i + 1); b.setAttribute('aria-label', b.title);
+  }
 }
 
 
@@ -2104,12 +2120,18 @@ function revInfo() {
   return { speed, kmh: Math.round(speed * 3.6), gear, rpm };
 }
 // cockpit instrument binnacle, centred just above the steering wheel
+// The strip of screen the binnacle may use: between the touch buttons, or above them where they leave no room (upright phones).
+let dashZone = { l: 0, r: 0, b: 0 };
+function measureDashZone() {
+  const box = s => $(s).getBoundingClientRect(), right = box('#bRight'), hand = box('#bHand');
+  dashZone = !right.width ? { l: 6, r: W - 6, b: H - 6 }                                             // no touch buttons
+    : hand.bottom <= right.top ? { l: box('#bTyre').right + 8, r: W - 8, b: hand.top - 8 }
+    : { l: right.right + 6, r: hand.left - 6, b: H - 6 };
+}
 function drawDash() {
   const { kmh, gear, rpm } = revInfo();
-  let pw = Math.min(380, W * 0.64), cxp = W / 2; const ph = 90;
-  const hi = W - 250;                       // right edge of the free zone (clear of the touch buttons)
-  if (cxp + pw / 2 > hi) { pw = Math.max(190, Math.min(pw, hi - 175 - 8)); cxp = (175 + hi) / 2; }  // narrow + recentre on small screens
-  const x0 = cxp - pw / 2, y0 = H - ph - 6;
+  const z = dashZone, ph = 90, pw = Math.min(380, Math.max(W * 0.64, 240), z.r - z.l), cxp = clamp(W / 2, z.l + pw / 2, z.r - pw / 2);
+  const x0 = cxp - pw / 2, y0 = z.b - ph;
   lastDash = { x0, y0, pw, ph };
   ctx.fillStyle = 'rgba(9,12,19,.85)'; rrectP(x0, y0, pw, ph, 16); ctx.fill();
   ctx.strokeStyle = 'rgba(140,160,200,.12)'; ctx.lineWidth = 1.5; rrectP(x0 + 0.8, y0 + 0.8, pw - 1.6, ph - 1.6, 15); ctx.stroke();
@@ -2247,7 +2269,7 @@ function drawLogo() {
   ctx.save(); ctx.globalAlpha = 0.95; ctx.drawImage(logoImg, leftX, y, w, h); ctx.restore();
 }
 function drawMinimap() {
-  const pad = 14, size = 132, x0 = W - size - pad, y0 = pad;
+  const pad = 14, size = Math.min(132, W - 196 - pad), x0 = W - size - pad, y0 = pad;
   const tw = track.maxx - track.minx, th = track.maxy - track.miny;
   const sc = (size - 16) / Math.max(tw, th);
   ctx.fillStyle = 'rgba(12,16,26,.55)'; rrectP(x0, y0, size, size, 14); ctx.fill();
@@ -2567,12 +2589,14 @@ function loop(t) {
   for (let i = smoke.length - 1; i >= 0; i--) if (smoke[i].life <= 0) smoke.splice(i, 1);
   updateCam(0.016);
   render();
+  $('#game').classList.toggle('results', !!(finished || qualiClass));   // result tables need the room under the minimap
   updateAudio();
 }
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth; H = window.innerHeight;
   view.width = W * dpr; view.height = H * dpr; view.style.width = W + 'px'; view.style.height = H + 'px';
+  measureDashZone();
 }
 window.addEventListener('resize', resize);
 
