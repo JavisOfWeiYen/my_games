@@ -25,8 +25,9 @@ explained in plain language. 第一次玩?先看 **[`the-science.html`](the-scie
 
 ## 🕹️ From the main menu 主選單可選
 
-- **Language 語言** — 中文, English or Tiếng Việt (top right). The first visit follows your browser's language;
-  your pick is remembered. 右上角可切換中文、英文、越南文;第一次會依瀏覽器語言自動選擇,之後記住你的選擇。
+- **Language 語言** — 中文, English or Tiếng Việt (top right), one at a time. The first visit follows your browser's
+  language; your pick is remembered and shared with The Science and The Making Of pages.
+  右上角可切換中文、英文、越南文,一次只顯示一種。第一次會依瀏覽器語言自動選擇,之後記住你的選擇,「賽車的科學」和「開發歷程」兩頁也會跟著換。
 - **Mode 模式** — a **single race**, or a **6-round championship** with points for each
   round; your progress is saved, so you can stop and carry on later. 單場比賽,或六站**錦標賽**:每站依名次積分,進度會自動儲存,可以下次再繼續。
 - **Circuit 賽道** — six tracks to choose from (see below). 六條賽道任選(見下表)。
@@ -35,10 +36,11 @@ explained in plain language. 第一次玩?先看 **[`the-science.html`](the-scie
   fastest-lap AI that brakes late and runs to — sometimes past — the limit). 容易(乾淨保守)或困難(積極、晚煞車、逼極限、偶爾跑寬)。
 - **Qualifying 排位賽** — on by default: two timed laps decide your grid position. Turn it
   off to go straight to the race. 預設開啟:跑兩圈計時圈決定起跑順位;關閉就直接開始比賽。
-- **Graphics 畫質** — **auto / low / mid / high**. Auto measures your machine and picks a
+- **Controls 操作說明** — the key list opens under the start button. 按鍵說明在開始按鈕下方,點開就能看。
+- **Graphics 畫質** — opens under the start button too: **auto / low / mid / high**. Auto measures your machine and picks a
   level. The **speed test** button (about 15 s) shows where the graphics time goes. Adding
   `?q=low`, `?q=mid` or `?q=high` to the address forces a level.
-  自動/低/中/高,「自動」會依你的電腦挑選;**測速**按鈕(約 15 秒)會列出畫面各部分花的時間;
+  同樣在開始按鈕下方展開:自動/低/中/高,「自動」會依你的電腦挑選;**測速**按鈕(約 15 秒)會列出畫面各部分花的時間;
   網址加上 `?q=low`、`?q=mid` 或 `?q=high` 可以指定畫質。
 
 ## 🗺️ Circuits 賽道
@@ -91,14 +93,14 @@ choose the compound for your next stop, then dive into the **pit lane**
 | Throttle 油門 | `W` / `↑` | ▲ |
 | Brake 煞車 | `S` / `↓` | ▼ |
 | Steer 轉向 | `A` `D` / `←` `→` | ◀ ▶ |
-| Handbrake 手煞 | `Space` | 手煞 |
+| Handbrake 手煞 | `Space` | 手煞 HAND |
 | ERS boost 能量加速 | `Shift` | ERS ⚡ |
 | DRS (low drag) 低阻力 | `F` | DRS |
-| Pick pit-stop tyre 選進站胎 | `T` | 胎 TYRE |
+| Pick pit-stop tyre 選進站胎 | `T` | 輪胎 TYRE |
 | Cockpit / chase view 切換視角 | `V` | 🎥 視角 View |
 | Reset / race again 回起點/再比 | `R` | Reset |
 | Pause 暫停 | `P` | Pause |
-| Export telemetry 匯出數據 | `G` | 📊 數據 Export |
+| Export telemetry 匯出數據 | `G` | 📊 匯出數據 Export |
 | Continue 繼續 | `Enter` | — |
 
 ## 💡 Tips 小技巧
@@ -141,6 +143,10 @@ One self-contained **HTML** file, drawn in 3D with **WebGL** through
 > ⚠️ **Don't edit `index.html` by hand.** It is generated from [`src-3d/`](src-3d/), and the
 > next build overwrites it. Build steps: [`src-3d/README.md`](src-3d/README.md).
 > **請不要直接修改 `index.html`**:它由 [`src-3d/`](src-3d/) 產生,下次產生時會被蓋掉。步驟見 [`src-3d/README.md`](src-3d/README.md)。
+
+**Translations 翻譯** — the game's text is in the `I18N` table of `src-3d/base/index-2d.html`. In `the-science.html` and
+`the-making-of.html`, the Chinese is in the page and the other languages are in the `I18N` table at the end of the file;
+`lang.js` switches them. 遊戲文字在 `src-3d/base/index-2d.html` 的 `I18N` 表;兩個說明頁的中文寫在頁面裡,其他語言在檔案最後的 `I18N` 表,由 `lang.js` 切換。改中文時,記得一起改翻譯。
 
 See the **[development log](the-making-of.html)** for how it was built, step by step,
 and [`SPEC.md`](SPEC.md) for the original design spec. 逐步開發歷程見

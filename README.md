@@ -51,6 +51,7 @@ No install needed — they run right in your browser (computer, tablet, or phone
 - 📊 **Cockpit dashboard 座艙儀表板** — an RPM tach with shift/redline, big gear + speed and throttle/brake bars; the live lap time is at the top left 轉速表(含換檔紅線)、大檔位+時速與油門/煞車條,本圈計時在左上角
 - ⚙️ **Car systems 車輛系統** — 3 tyre compounds that wear and heat up (grip vs durability), ERS battery you harvest under braking and deploy for a boost, DRS low-drag mode on the straights, and a fuel load that lightens the car over a stint — all on the telemetry 三種輪胎配方(會磨耗升溫,抓地↔耐久)、ERS 電池(煞車回充、放電加速)、直線 DRS 低阻力、油量隨里程變輕,全在儀表上
 - 🛣️ **Real circuits at true scale 真實比例賽道** — Spa, Sepang, Monza, Silverstone and Monaco, rebuilt from map and height data, plus one fictional practice track; drive a single race or a 6-round championship Spa 斯帕、Sepang 雪邦、Monza 蒙札、Silverstone 銀石、Monaco 摩納哥依地圖與高度資料重建,另有一條虛構練習賽道,可跑單場或六站錦標賽
+- 🌐 **Three languages 三種語言** — 中文, English or Tiếng Việt, switched in the menu; the explainer pages follow 選單可切換中文、英文、越南文,說明頁也會跟著換
 - ⏱️ **Lap timing 單圈計時** — live lap time and a saved best lap 即時單圈時間與最佳圈紀錄
 - 🔊 **Engine sound 引擎聲** — revs that rise and fall with speed and gear 隨速度與檔位起伏的引擎聲
 - ⌨️📱 **Keyboard & touch 鍵盤與觸控** — W/↑ throttle, S/↓ brake, A/D steer, Space handbrake, or on-screen buttons W/↑ 油門、S/↓ 煞車、A/D 轉向、空白鍵手煞,或螢幕按鈕

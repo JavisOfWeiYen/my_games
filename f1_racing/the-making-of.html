@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apex GP — 開發歷程 The Making Of</title>
+<title>Apex GP — 開發歷程</title>
 <style>
   :root{ --bg:#0a0e16; --card:#121826; --ink:#eaf0ff; --dim:#9fb0cf; --green:#46e0a0; --line:#26304a; }
   *{ box-sizing:border-box; }
@@ -30,157 +30,476 @@
     background:rgba(70,224,160,.08); border-left:3px solid var(--green); border-radius:8px; padding:12px 16px; }
   footer{ text-align:center; color:var(--dim); font-size:13px; margin-top:46px; }
   footer a{ color:var(--green); text-decoration:none; }
+  #langPick{ position:absolute; top:12px; right:12px; background:var(--card); color:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:7px 10px; font-family:inherit; font-size:13px; cursor:pointer; }
 </style>
 </head>
 <body>
 <div class="wrap">
 
+<select id="langPick" aria-label="Language">
+  <option value="zh" lang="zh-Hant">🌐 中文</option>
+  <option value="en" lang="en">🌐 English</option>
+  <option value="vi" lang="vi">🌐 Tiếng Việt</option>
+</select>
+
 <header>
-  <div class="tag">Apex GP · 開發歷程</div>
-  <h1>這台賽車遊戲是怎麼長出來的</h1>
-  <p>依照開發的先後順序，一步一步從一台會動的車，<br>變成有排位賽、進站與錦標賽季的完整 3D 賽事。</p>
+  <div data-t="0.1" class="tag">Apex GP · 開發歷程</div>
+  <h1 data-t="0.2">這台賽車遊戲是怎麼長出來的</h1>
+  <p data-t="0.3">依照開發的先後順序，一步一步從一台會動的車，<br>變成有排位賽、進站與錦標賽季的完整 3D 賽事。</p>
 </header>
 
-<div class="phase">階段一 · <span>打好基礎：一台能開的車</span></div>
+<div data-t="1.1" class="phase">階段一 · <span>打好基礎：一台能開的車</span></div>
 <ol>
-  <li><h3>賽車物理引擎 + 第一人稱座艙</h3><p>真實的輪胎抓地與滑移、可控甩尾、撞牆能再開回來，並改成從座艙內往外看的視角。</p></li>
-  <li><h3>儀表板與引擎聲</h3><p>加上時速/檔位/轉速儀表，引擎聲隨檔位與轉速同步變化。</p></li>
-  <li><h3>放進首頁遊戲牆</h3><p>把 Apex GP 收進專案首頁的遊戲清單，配上截圖。</p></li>
+  <li><h3 data-t="1.2">賽車物理引擎 + 第一人稱座艙</h3><p data-t="1.3">真實的輪胎抓地與滑移、可控甩尾、撞牆能再開回來，並改成從座艙內往外看的視角。</p></li>
+  <li><h3 data-t="1.4">儀表板與引擎聲</h3><p data-t="1.5">加上時速/檔位/轉速儀表，引擎聲隨檔位與轉速同步變化。</p></li>
+  <li><h3 data-t="1.6">放進首頁遊戲牆</h3><p data-t="1.7">把 Apex GP 收進專案首頁的遊戲清單，配上截圖。</p></li>
 </ol>
 
-<div class="phase">階段二 · <span>像真的 F1：賽車系統</span></div>
+<div data-t="2.1" class="phase">階段二 · <span>像真的 F1：賽車系統</span></div>
 <ol start="4" style="counter-reset:step 3">
-  <li><h3>輪胎、ERS、DRS、油量</h3><p>輪胎會磨耗升溫、ERS 電能加速、DRS 降阻力拉極速、油量遞減（車變輕變快），鎖死還會冒煙。</p></li>
+  <li><h3 data-t="2.2">輪胎、ERS、DRS、油量</h3><p data-t="2.3">輪胎會磨耗升溫、ERS 電能加速、DRS 降阻力拉極速、油量遞減（車變輕變快），鎖死還會冒煙。</p></li>
 </ol>
 
-<div class="phase">階段三 · <span>把手感調對</span></div>
+<div data-t="3.1" class="phase">階段三 · <span>把手感調對</span></div>
 <ol start="5" style="counter-reset:step 4">
-  <li><h3>物理大調校</h3><p>加速改成「功率受限」(不再線性)、草地變得可控、輪胎能達到工作溫度、收油不再驟降；方向盤標記換成乾淨的設計。</p></li>
+  <li><h3 data-t="3.2">物理大調校</h3><p data-t="3.3">加速改成「功率受限」(不再線性)、草地變得可控、輪胎能達到工作溫度、收油不再驟降；方向盤標記換成乾淨的設計。</p></li>
 </ol>
 
-<div class="phase">階段四 · <span>為擴充鋪路</span></div>
+<div data-t="4.1" class="phase">階段四 · <span>為擴充鋪路</span></div>
 <ol start="6" style="counter-reset:step 5">
-  <li><h3>重構：把資料和邏輯分開</h3><p>賽道變成「資料」、物理不再綁死單一台車——讓同一套物理能跑任意賽道、任意數量的車。這步是後面加賽道和 AI 的關鍵。</p></li>
+  <li><h3 data-t="4.2">重構：把資料和邏輯分開</h3><p data-t="4.3">賽道變成「資料」、物理不再綁死單一台車——讓同一套物理能跑任意賽道、任意數量的車。這步是後面加賽道和 AI 的關鍵。</p></li>
 </ol>
 
-<div class="phase">階段五 · <span>學習與賽道</span></div>
+<div data-t="5.1" class="phase">階段五 · <span>學習與賽道</span></div>
 <ol start="7" style="counter-reset:step 6">
-  <li><h3>「賽車的科學」教學頁</h3><p>用國中生也懂的白話，講解背後的物理與過彎技巧。</p></li>
-  <li><h3>三條風格賽道 + 起跑選單</h3><p>混合彎道、高速流暢、狹窄技術三條手工賽道，開始畫面可選。</p></li>
+  <li><h3 data-t="5.2">「賽車的科學」教學頁</h3><p data-t="5.3">用國中生也懂的白話，講解背後的物理與過彎技巧。</p></li>
+  <li><h3 data-t="5.4">三條風格賽道 + 起跑選單</h3><p data-t="5.5">混合彎道、高速流暢、狹窄技術三條手工賽道，開始畫面可選。</p></li>
 </ol>
 
-<div class="phase">階段六 · <span>對手登場（AI）</span></div>
+<div data-t="6.1" class="phase">階段六 · <span>對手登場（AI）</span></div>
 <ol start="9" style="counter-reset:step 8">
-  <li><h3>AI 大腦 + 小地圖對手</h3><p>AI 會看前方賽道、算出每個彎的安全速度，決定油門/煞車/轉向；先在小地圖上以圓點呈現。</p></li>
-  <li><h3>更強、各有個性的對手</h3><p>每台車有自己的駕駛風格(過彎積極度、煞車點)，跑出有快有慢的差距。</p></li>
-  <li><h3>把對手畫進第一人稱畫面</h3><p>對手以隊色車輛、依距離縮放、由遠到近畫在賽道上。</p></li>
-  <li><h3>車對車碰撞</h3><p>車子會互相推擠(動量轉移)，側撞還會把車頭轉歪。</p></li>
-  <li><h3>真實 2026 F1 車隊塗裝</h3><p>對手換上 McLaren、Ferrari、Red Bull、Mercedes、Aston Martin、Alpine、Audi 的隊色。</p></li>
+  <li><h3 data-t="6.2">AI 大腦 + 小地圖對手</h3><p data-t="6.3">AI 會看前方賽道、算出每個彎的安全速度，決定油門/煞車/轉向；先在小地圖上以圓點呈現。</p></li>
+  <li><h3 data-t="6.4">更強、各有個性的對手</h3><p data-t="6.5">每台車有自己的駕駛風格(過彎積極度、煞車點)，跑出有快有慢的差距。</p></li>
+  <li><h3 data-t="6.6">把對手畫進第一人稱畫面</h3><p data-t="6.7">對手以隊色車輛、依距離縮放、由遠到近畫在賽道上。</p></li>
+  <li><h3 data-t="6.8">車對車碰撞</h3><p data-t="6.9">車子會互相推擠(動量轉移)，側撞還會把車頭轉歪。</p></li>
+  <li><h3 data-t="6.10">真實 2026 F1 車隊塗裝</h3><p data-t="6.11">對手換上 McLaren、Ferrari、Red Bull、Mercedes、Aston Martin、Alpine、Audi 的隊色。</p></li>
 </ol>
 
-<div class="phase">階段七 · <span>變成一場真正的比賽</span></div>
+<div data-t="7.1" class="phase">階段七 · <span>變成一場真正的比賽</span></div>
 <ol start="14" style="counter-reset:step 13">
-  <li><h3>起跑燈號、完賽結算、對手引擎聲、側撞偏轉</h3><p>3 秒燈滅起跑、跑完顯示名次、聽得到身邊對手的引擎、擦撞會把車轉開。</p></li>
-  <li><h3>可選 0–7 個對手</h3><p>主選單能選同場對手數量，車隊池共 7 支。</p></li>
-  <li><h3>容易 / 困難 難度</h3><p>容易=保守乾淨；困難=積極、晚煞車、逼極限、以最快圈速為目標(偶爾跑寬)。</p></li>
-  <li><h3>正規起跑格 + 圈數修正</h3><p>車隊改在起跑線「後方」排成起跑格，燈滅後衝線；第一次過線算起跑、之後才算完成圈數。</p></li>
+  <li><h3 data-t="7.2">起跑燈號、完賽結算、對手引擎聲、側撞偏轉</h3><p data-t="7.3">3 秒燈滅起跑、跑完顯示名次、聽得到身邊對手的引擎、擦撞會把車轉開。</p></li>
+  <li><h3 data-t="7.4">可選 0–7 個對手</h3><p data-t="7.5">主選單能選同場對手數量，車隊池共 7 支。</p></li>
+  <li><h3 data-t="7.6">容易 / 困難 難度</h3><p data-t="7.7">容易=保守乾淨；困難=積極、晚煞車、逼極限、以最快圈速為目標(偶爾跑寬)。</p></li>
+  <li><h3 data-t="7.8">正規起跑格 + 圈數修正</h3><p data-t="7.9">車隊改在起跑線「後方」排成起跑格，燈滅後衝線；第一次過線算起跑、之後才算完成圈數。</p></li>
 </ol>
 
-<div class="phase">階段八 · <span>打磨世界，用真實數據調校</span></div>
+<div data-t="8.1" class="phase">階段八 · <span>打磨世界，用真實數據調校</span></div>
 <ol start="18" style="counter-reset:step 17">
-  <li><h3>周圍的世界</h3><p>賽道旁不再是空草原：加上會隨視角移動的遠山、成排樹木、滿是觀眾的看台，還有路邊贊助看板。</p></li>
-  <li><h3>路邊也會撞</h3><p>撞到樹或看台像撞牆——會被刮速、彈開；廣告看板則會被「撞飛」（每圈重新立起）。AI 也因此把跑寬的幅度收斂，免得一直去撞路邊。</p></li>
-  <li><h3>遙測記錄器</h3><p>遊戲會記錄你每一刻的位置、速度、油門/煞車，按一鍵就能匯出成檔案來分析自己的開法。</p></li>
-  <li><h3>用真實數據把 AI 調對</h3><p>錄下一圈真人的 lap 後發現：AI 其實只會「提早鬆油滑行」進彎，而不是像人一樣撐到彎前才重煞，過彎也太保守。於是教它<b>全油門撐到煞車點才煞、帶更高的彎速</b>，還發現「容許它稍微打滑、整體反而更快」——調校的目標從「乾淨」改成「圈速」。</p></li>
-  <li><h3>Nankang 贊助塗裝</h3><p>把贊助商 logo 貼上座艙儀表板（寬螢幕顯示，手機畫面太擠則自動隱藏）。</p></li>
+  <li><h3 data-t="8.2">周圍的世界</h3><p data-t="8.3">賽道旁不再是空草原：加上會隨視角移動的遠山、成排樹木、滿是觀眾的看台，還有路邊贊助看板。</p></li>
+  <li><h3 data-t="8.4">路邊也會撞</h3><p data-t="8.5">撞到樹或看台像撞牆——會被刮速、彈開；廣告看板則會被「撞飛」（每圈重新立起）。AI 也因此把跑寬的幅度收斂，免得一直去撞路邊。</p></li>
+  <li><h3 data-t="8.6">遙測記錄器</h3><p data-t="8.7">遊戲會記錄你每一刻的位置、速度、油門/煞車，按一鍵就能匯出成檔案來分析自己的開法。</p></li>
+  <li><h3 data-t="8.8">用真實數據把 AI 調對</h3><p data-t="8.9">錄下一圈真人的 lap 後發現：AI 其實只會「提早鬆油滑行」進彎，而不是像人一樣撐到彎前才重煞，過彎也太保守。於是教它<b>全油門撐到煞車點才煞、帶更高的彎速</b>，還發現「容許它稍微打滑、整體反而更快」——調校的目標從「乾淨」改成「圈速」。</p></li>
+  <li><h3 data-t="8.10">Nankang 贊助塗裝</h3><p data-t="8.11">把贊助商 logo 貼上座艙儀表板（寬螢幕顯示，手機畫面太擠則自動隱藏）。</p></li>
 </ol>
 
-<div class="phase">階段九 · <span>先把三個老毛病修乾淨</span></div>
+<div data-t="9.1" class="phase">階段九 · <span>先把三個老毛病修乾淨</span></div>
 <ol start="23" style="counter-reset:step 22">
-  <li><h3>HUD 疊字、看台卡頓、彎中的路面破洞</h3><p>三個一起處理：遙測長條移到文字區塊下方（原本蓋住 BEST 和賽道名）；看台觀眾改用「真實尺寸」而不是「螢幕像素」算座位數，近距離時不再一格畫上萬個方塊（單幀曾飆到 740 毫秒）；路面多邊形改成<b>近平面裁切</b>，不再因為一個角落跑到相機後面就整塊丟掉——過彎時閃出綠色地面的破洞消失了。</p></li>
-  <li><h3>領先者衝線，比賽就結束</h3><p>原本只有「玩家」過線才算完賽——所以你如果停在起跑格不動，自己的圈數永遠不會增加，AI 就在旁邊無限跑下去。改成<b>第一台跑完最後一圈的車</b>（不管是你還是對手）就落下格子旗，玩家再依跑過的距離排名次。</p></li>
+  <li><h3 data-t="9.2">HUD 疊字、看台卡頓、彎中的路面破洞</h3><p data-t="9.3">三個一起處理：遙測長條移到文字區塊下方（原本蓋住 BEST 和賽道名）；看台觀眾改用「真實尺寸」而不是「螢幕像素」算座位數，近距離時不再一格畫上萬個方塊（單幀曾飆到 740 毫秒）；路面多邊形改成<b>近平面裁切</b>，不再因為一個角落跑到相機後面就整塊丟掉——過彎時閃出綠色地面的破洞消失了。</p></li>
+  <li><h3 data-t="9.4">領先者衝線，比賽就結束</h3><p data-t="9.5">原本只有「玩家」過線才算完賽——所以你如果停在起跑格不動，自己的圈數永遠不會增加，AI 就在旁邊無限跑下去。改成<b>第一台跑完最後一圈的車</b>（不管是你還是對手）就落下格子旗，玩家再依跑過的距離排名次。</p></li>
 </ol>
 
-<div class="phase">階段十 · <span>黃金時刻：把整個世界點亮</span></div>
+<div data-t="10.1" class="phase">階段十 · <span>黃金時刻：把整個世界點亮</span></div>
 <ol start="25" style="counter-reset:step 24">
-  <li><h3>座艙震動 + 高速速度線</h3><p>畫面震動其實一直有在計算，卻從來沒被用到（死碼）。接上去之後，壓草皮、輾路緣、鎖死、撞擊時整個世界會抖幾個像素，方向盤和 HUD 保持不動——讀起來就像座艙在共振。另外時速超過約 <b>170 km/h</b> 開始，從消失點放射出淡白色速度線。</p></li>
-  <li><h3>夕陽天空、距離霧、修剪過的草皮</h3><p>統一成黃金時刻色調：分層漸層天空、會視差移動的低太陽、雲帶、朦朧紫丘。遠處的路面與景物<b>淡入霧裡</b>而不是憑空跳出來。再加上割草機紋路的草皮、路中央被輪胎磨黑的行車線，以及每個彎前的 50m / 100m 煞車距離牌（門檻依各賽道的彎急程度算）。</p></li>
-  <li><h3>換檔燈、看台結構、起跑龍門</h3><p>儀表板上方換成 F1 方向盤式的 <b>15 顆換檔燈</b>（5 綠 / 5 紅 / 5 紫），隨轉速由左往右亮，超轉時全部閃爍。舊的燈其實一直畫在畫面外（輪軸樞紐在畫框下方），難怪看起來像不會動的裝飾。看台補上混凝土基座、屋頂立柱、兩端鋼構。</p></li>
-  <li><h3>長影子與活的觀眾</h3><p>每個物件（樹、看板、標誌、看台、龍門柱）和對手車都拖出<b>被夕陽拉長的影子</b>；路面與草地依照「面對太陽的角度」分三級明暗；朝著太陽跑的路段會泛起暖色反光。看台上開始有觀眾揮舞隊旗、閃光燈此起彼落。</p></li>
-  <li><h3>看得見自己的前輪 + 維修牆與輪胎牆</h3><p>畫面左下右下加上<b>自己的兩顆前輪</b>，會跟著你轉向、有懸吊連桿和輪胎配方顏色的胎壁環。（也試過 Halo 和後照鏡，兩個都砍掉——Halo 的柱子正好擋在行車線上，後照鏡太雜亂。）對手的上半身車體會隨相對偏航「錯開」，遠遠就看得出他在切彎；再加上起跑直線旁的維修牆、以及最急彎外側的輪胎牆。</p></li>
-  <li><h3>對手賽車大改造</h3><p>從一塊平梯形變成有腰身的車體：側箱在底板處鼓起、座艙處收腰、往引擎蓋收尖；駕駛頭盔加上 Halo 環和進氣口。前輪露在車身外，過彎時擺得比車身還寬——<b>遠距離判斷「他在轉了」最清楚的線索</b>。尾翼做成兩層，DRS 打開時襟翼會明顯放平變亮。</p></li>
+  <li><h3 data-t="10.2">座艙震動 + 高速速度線</h3><p data-t="10.3">畫面震動其實一直有在計算，卻從來沒被用到（死碼）。接上去之後，壓草皮、輾路緣、鎖死、撞擊時整個世界會抖幾個像素，方向盤和 HUD 保持不動——讀起來就像座艙在共振。另外時速超過約 <b>170 km/h</b> 開始，從消失點放射出淡白色速度線。</p></li>
+  <li><h3 data-t="10.4">夕陽天空、距離霧、修剪過的草皮</h3><p data-t="10.5">統一成黃金時刻色調：分層漸層天空、會視差移動的低太陽、雲帶、朦朧紫丘。遠處的路面與景物<b>淡入霧裡</b>而不是憑空跳出來。再加上割草機紋路的草皮、路中央被輪胎磨黑的行車線，以及每個彎前的 50m / 100m 煞車距離牌（門檻依各賽道的彎急程度算）。</p></li>
+  <li><h3 data-t="10.6">換檔燈、看台結構、起跑龍門</h3><p data-t="10.7">儀表板上方換成 F1 方向盤式的 <b>15 顆換檔燈</b>（5 綠 / 5 紅 / 5 紫），隨轉速由左往右亮，超轉時全部閃爍。舊的燈其實一直畫在畫面外（輪軸樞紐在畫框下方），難怪看起來像不會動的裝飾。看台補上混凝土基座、屋頂立柱、兩端鋼構。</p></li>
+  <li><h3 data-t="10.8">長影子與活的觀眾</h3><p data-t="10.9">每個物件（樹、看板、標誌、看台、龍門柱）和對手車都拖出<b>被夕陽拉長的影子</b>；路面與草地依照「面對太陽的角度」分三級明暗；朝著太陽跑的路段會泛起暖色反光。看台上開始有觀眾揮舞隊旗、閃光燈此起彼落。</p></li>
+  <li><h3 data-t="10.10">看得見自己的前輪 + 維修牆與輪胎牆</h3><p data-t="10.11">畫面左下右下加上<b>自己的兩顆前輪</b>，會跟著你轉向、有懸吊連桿和輪胎配方顏色的胎壁環。（也試過 Halo 和後照鏡，兩個都砍掉——Halo 的柱子正好擋在行車線上，後照鏡太雜亂。）對手的上半身車體會隨相對偏航「錯開」，遠遠就看得出他在切彎；再加上起跑直線旁的維修牆、以及最急彎外側的輪胎牆。</p></li>
+  <li><h3 data-t="10.12">對手賽車大改造</h3><p data-t="10.13">從一塊平梯形變成有腰身的車體：側箱在底板處鼓起、座艙處收腰、往引擎蓋收尖；駕駛頭盔加上 Halo 環和進氣口。前輪露在車身外，過彎時擺得比車身還寬——<b>遠距離判斷「他在轉了」最清楚的線索</b>。尾翼做成兩層，DRS 打開時襟翼會明顯放平變亮。</p></li>
 </ol>
 
-<div class="phase">階段十一 · <span>從「一場比賽」變成「一個賽事週末」</span></div>
+<div data-t="11.1" class="phase">階段十一 · <span>從「一場比賽」變成「一個賽事週末」</span></div>
 <ol start="31" style="counter-reset:step 30">
-  <li><h3>分段計時 + 進站換胎</h3><p>HUD 顯示 S1/S2/S3 分段，破紀錄變綠、每次過分段線跳出 ±差距。起跑直線旁生出一條真的<b>維修道</b>（進出彎道、PIT 標誌、黃色停車格），從賽道中心線資料自動長出來。T 鍵改成「預約下次要換的胎」，真正換胎只在停車格內靜止約 <b>2.6 秒</b>時發生；維修道自動限速 90 km/h。第一版一次進站要花 25 秒，對 2–3 圈的比賽太狠，縮短車道並提高限速後降到約 <b>10 秒</b>。</p></li>
-  <li><h3>四條經典賽道 + 任何速度都救得回來</h3><p>加上 Monza、Silverstone、Spa、Monaco（純資料，控制點餵給同一套引擎）：Rettifilo 與 Ascari 連續彎、Maggotts-Becketts S 彎、La Source + Eau Rouge、以及全場最緊的 Loews 髮夾。分段、煞車牌、輪胎牆、小地圖、AI 全部自動跟上。<br>急彎也逼出一個舊 bug：原本的「防卡住」只在時速 7 m/s 以下才啟動，被高速推上護欄的車就<b>真的卡死在那裡</b>（實測卡了 117–274 秒）。改成<b>賽會人員救援</b>：偵測持續在賽道外或前進距離停滯就啟動，用有限速度把車拖回行車線，過程中穿透景物與其他車，真的回到賽道才放手。</p></li>
-  <li><h3>看台離屏快取：近距離不再掉幀</h3><p>每個看台每一幀要畫約 284 個觀眾小方塊，8 座就是 2,300 個——經過主看台時 FPS 直接跳水。改成把靜態部分（階梯、基座、觀眾、鋼構、屋頂）<b>先烘焙到一張離屏畫布</b>，每幀只 blit 一次；旗子和閃光燈仍然即時畫，人群還是活的。<br>但只做一張全解析度快取反而慢了 12 倍（巨大的來源縮到螢幕上一小塊）。所以每座看台再存一條<b>半尺寸的 mip 金字塔</b>（一路降到約 32px），依照它在螢幕上的寬度挑最接近的一層。實測直線段的繪製時間中位數 3.7ms → 2.1ms。</p></li>
-  <li><h3>排位賽決定起跑格</h3><p>賽前排位（選單開關，預設開）：一圈<b>暖胎出場圈</b>加兩圈計時圈，全場同時跑，按 Enter 可以提前結束。結果面板列出全場成績與跟竿位的差距，起跑格照排位時間排（沒跑出時間的排最後）。排位圈不會污染你那條賽道的個人最佳紀錄；按 R 是用同一份起跑格重跑，不會再排一次位。</p></li>
+  <li><h3 data-t="11.2">分段計時 + 進站換胎</h3><p data-t="11.3">HUD 顯示 S1/S2/S3 分段，破紀錄變綠、每次過分段線跳出 ±差距。起跑直線旁生出一條真的<b>維修道</b>（進出彎道、PIT 標誌、黃色停車格），從賽道中心線資料自動長出來。T 鍵改成「預約下次要換的胎」，真正換胎只在停車格內靜止約 <b>2.6 秒</b>時發生；維修道自動限速 90 km/h。第一版一次進站要花 25 秒，對 2–3 圈的比賽太狠，縮短車道並提高限速後降到約 <b>10 秒</b>。</p></li>
+  <li><h3 data-t="11.4">四條經典賽道 + 任何速度都救得回來</h3><p data-t="11.5">加上 Monza、Silverstone、Spa、Monaco（純資料，控制點餵給同一套引擎）：Rettifilo 與 Ascari 連續彎、Maggotts-Becketts S 彎、La Source + Eau Rouge、以及全場最緊的 Loews 髮夾。分段、煞車牌、輪胎牆、小地圖、AI 全部自動跟上。<br>急彎也逼出一個舊 bug：原本的「防卡住」只在時速 7 m/s 以下才啟動，被高速推上護欄的車就<b>真的卡死在那裡</b>（實測卡了 117–274 秒）。改成<b>賽會人員救援</b>：偵測持續在賽道外或前進距離停滯就啟動，用有限速度把車拖回行車線，過程中穿透景物與其他車，真的回到賽道才放手。</p></li>
+  <li><h3 data-t="11.6">看台離屏快取：近距離不再掉幀</h3><p data-t="11.7">每個看台每一幀要畫約 284 個觀眾小方塊，8 座就是 2,300 個——經過主看台時 FPS 直接跳水。改成把靜態部分（階梯、基座、觀眾、鋼構、屋頂）<b>先烘焙到一張離屏畫布</b>，每幀只 blit 一次；旗子和閃光燈仍然即時畫，人群還是活的。<br>但只做一張全解析度快取反而慢了 12 倍（巨大的來源縮到螢幕上一小塊）。所以每座看台再存一條<b>半尺寸的 mip 金字塔</b>（一路降到約 32px），依照它在螢幕上的寬度挑最接近的一層。實測直線段的繪製時間中位數 3.7ms → 2.1ms。</p></li>
+  <li><h3 data-t="11.8">排位賽決定起跑格</h3><p data-t="11.9">賽前排位（選單開關，預設開）：一圈<b>暖胎出場圈</b>加兩圈計時圈，全場同時跑，按 Enter 可以提前結束。結果面板列出全場成績與跟竿位的差距，起跑格照排位時間排（沒跑出時間的排最後）。排位圈不會污染你那條賽道的個人最佳紀錄；按 R 是用同一份起跑格重跑，不會再排一次位。</p></li>
 </ol>
 
-<div class="phase">階段十二 · <span>做了又拿掉：高低起伏的事後檢討</span></div>
+<div data-t="12.1" class="phase">階段十二 · <span>做了又拿掉：高低起伏的事後檢討</span></div>
 <ol start="35" style="counter-reset:step 34">
-  <li><h3>先做出來了：山坡、爬升、盲彎頂</h3><p>賽道控制點多接受一個高度值，插值成每個取樣點的高度，投影公式把它算進去——路面、路緣、景物、看台、圍牆、龍門、對手、胎痕、煙霧全部坐上斜坡。<b>只做視覺、不碰物理</b>：六條平坦賽道逐位元組驗證畫面完全相同，固定步長模擬的行車軌跡也一模一樣。Spa 拿到第一份高度剖面（約 22 公尺落差：Eau Rouge 低點、Raidillon 爬升、Pouhon 後的隆起與俯衝）。還做了盲彎頂遮蔽：由近而遠掃一遍，記錄一條「最高輪廓線」，山頭後面的東西就被切掉或裁切。</p></li>
-  <li><h3>然後 Spa 整條路開始閃</h3><p>Spa 的走線讓一段高處路段在<b>空間上</b>非常靠近 Eau Rouge 的低點——一條「賽道索引很遠、實際卻很近」的路面肋條落在相機近平面上，投影公式的除法奇異點把它的地面高度算成約 -9000，那條輪廓線接著把整幀所有更遠的多邊形和物件全部剃掉。車子動個幾十公分就讓它在近平面來回，於是<b>整條路每幾幀消失一次</b>。修法是只讓距離夠遠（16m 以上）、且不高過視線 6 公尺的肋條參與輪廓線。</p></li>
-  <li><h3>最後決定整個拿掉</h3><p>修好 Spa 之後，盲彎頂附近的對手車還是會偶爾閃爍、路面偶爾整片消失——<b>三輪修補都沒有根治</b>。於是把 index.html 整個回滾到加高度之前的版本，接受「賽道是平的」這個狀態。<br>留下的教訓：一個純視覺的功能，如果它的正確性依賴「距離排序 = 空間距離」這種在迴繞賽道上根本不成立的假設，成本會遠超過它帶來的畫面收益。<b>做得出來，不等於該留著。</b></p></li>
+  <li><h3 data-t="12.2">先做出來了：山坡、爬升、盲彎頂</h3><p data-t="12.3">賽道控制點多接受一個高度值，插值成每個取樣點的高度，投影公式把它算進去——路面、路緣、景物、看台、圍牆、龍門、對手、胎痕、煙霧全部坐上斜坡。<b>只做視覺、不碰物理</b>：六條平坦賽道逐位元組驗證畫面完全相同，固定步長模擬的行車軌跡也一模一樣。Spa 拿到第一份高度剖面（約 22 公尺落差：Eau Rouge 低點、Raidillon 爬升、Pouhon 後的隆起與俯衝）。還做了盲彎頂遮蔽：由近而遠掃一遍，記錄一條「最高輪廓線」，山頭後面的東西就被切掉或裁切。</p></li>
+  <li><h3 data-t="12.4">然後 Spa 整條路開始閃</h3><p data-t="12.5">Spa 的走線讓一段高處路段在<b>空間上</b>非常靠近 Eau Rouge 的低點——一條「賽道索引很遠、實際卻很近」的路面肋條落在相機近平面上，投影公式的除法奇異點把它的地面高度算成約 -9000，那條輪廓線接著把整幀所有更遠的多邊形和物件全部剃掉。車子動個幾十公分就讓它在近平面來回，於是<b>整條路每幾幀消失一次</b>。修法是只讓距離夠遠（16m 以上）、且不高過視線 6 公尺的肋條參與輪廓線。</p></li>
+  <li><h3 data-t="12.6">最後決定整個拿掉</h3><p data-t="12.7">修好 Spa 之後，盲彎頂附近的對手車還是會偶爾閃爍、路面偶爾整片消失——<b>三輪修補都沒有根治</b>。於是把 index.html 整個回滾到加高度之前的版本，接受「賽道是平的」這個狀態。<br>留下的教訓：一個純視覺的功能，如果它的正確性依賴「距離排序 = 空間距離」這種在迴繞賽道上根本不成立的假設，成本會遠超過它帶來的畫面收益。<b>做得出來，不等於該留著。</b></p></li>
 </ol>
 
-<div class="phase">階段十三 · <span>賽季，以及最後一個 bug</span></div>
+<div data-t="13.1" class="phase">階段十三 · <span>賽季，以及最後一個 bug</span></div>
 <ol start="38" style="counter-reset:step 37">
-  <li><h3>AI 也會進站</h3><p>對手車有了自己的進站狀態機：依胎耗決定要不要進、沿維修道路徑前進並限速、在停車格<b>錯開停位</b>（同時進站的車排成一列而不是疊在一起）、車道內免碰撞、上千斤頂時不觸發賽會救援，剩幾圈就選什麼胎（剩 1 圈軟胎衝、剩 3 圈內中性、更長用硬胎）。例行策略進站設定在 6 圈以上才啟動——實測中性胎大約一圈就磨掉一整組，所以目前這些 2–4 圈的短程賽維持原本「不進站、輪胎就這樣衰退」的手感；只有輪胎<b>突然</b>報銷才一定會進場。</p></li>
-  <li><h3>錦標賽：7 站賽季</h3><p>選單多了模式選擇（單場 / 錦標賽）。一個賽季照順序跑完 7 條賽道，名次給分 <b>25/18/15/12/10/8/6/4</b>。每站結束顯示本站得分與累計積分榜（你的那列會反白），第 7 站之後跳出賽季冠軍畫面。進度存在瀏覽器裡（連同難度與對手數），關掉重開會從正確的一站繼續；按 R 重跑不會重複給分。</p></li>
-  <li><h3>卡住的方向盤</h3><p>按鍵狀態原本只靠對應的放開事件清除，只要漏掉一次（切到別的視窗、或衝線瞬間還按著方向又按 Enter），「左轉」就會<b>永遠卡在按下狀態</b>。錦標賽讓它現形——一站接一站直接串下去，卡住的值就這樣被帶進之後每一站。修法：每次比賽開始都先清空所有輸入，再加上失去焦點時自動清除。物理和轉向參數一個都沒動。</p></li>
+  <li><h3 data-t="13.2">AI 也會進站</h3><p data-t="13.3">對手車有了自己的進站狀態機：依胎耗決定要不要進、沿維修道路徑前進並限速、在停車格<b>錯開停位</b>（同時進站的車排成一列而不是疊在一起）、車道內免碰撞、上千斤頂時不觸發賽會救援，剩幾圈就選什麼胎（剩 1 圈軟胎衝、剩 3 圈內中性、更長用硬胎）。例行策略進站設定在 6 圈以上才啟動——實測中性胎大約一圈就磨掉一整組，所以目前這些 2–4 圈的短程賽維持原本「不進站、輪胎就這樣衰退」的手感；只有輪胎<b>突然</b>報銷才一定會進場。</p></li>
+  <li><h3 data-t="13.4">錦標賽：7 站賽季</h3><p data-t="13.5">選單多了模式選擇（單場 / 錦標賽）。一個賽季照順序跑完 7 條賽道，名次給分 <b>25/18/15/12/10/8/6/4</b>。每站結束顯示本站得分與累計積分榜（你的那列會反白），第 7 站之後跳出賽季冠軍畫面。進度存在瀏覽器裡（連同難度與對手數），關掉重開會從正確的一站繼續；按 R 重跑不會重複給分。</p></li>
+  <li><h3 data-t="13.6">卡住的方向盤</h3><p data-t="13.7">按鍵狀態原本只靠對應的放開事件清除，只要漏掉一次（切到別的視窗、或衝線瞬間還按著方向又按 Enter），「左轉」就會<b>永遠卡在按下狀態</b>。錦標賽讓它現形——一站接一站直接串下去，卡住的值就這樣被帶進之後每一站。修法：每次比賽開始都先清空所有輸入，再加上失去焦點時自動清除。物理和轉向參數一個都沒動。</p></li>
 </ol>
 
-<div class="phase">階段十四 · <span>從 2D 到 3D：先做一條賽道試試看</span></div>
+<div data-t="14.1" class="phase">階段十四 · <span>從 2D 到 3D：先做一條賽道試試看</span></div>
 <ol start="41" style="counter-reset:step 40">
-  <li><h3>另開一個檔案做 3D 試作版</h3><p>2D 畫面看久了還是太樸素，決定改用 <b>WebGL（three.js）</b>畫真正的 3D。先在獨立的檔案裡只做一條賽道，已經上線的遊戲完全不動。換掉的只有「畫圖」這一層，規則、物理、AI 都是原本那一套。</p></li>
-  <li><h3>第一版太慢：高畫質只有約 10 fps</h3><p>在實際的電腦（內建顯示晶片 Intel Iris Xe）上根本不能開。於是分出<b>低 / 中 / 高</b>三種畫質，減少貼圖取樣和三角形，繪製呼叫也從約 500 次降到 130 次。</p></li>
-  <li><h3>試開之後改回來的東西</h3><p>仿 F1 方向盤的新儀表板看起來太像電玩，所以換回<b>原本的儀表排列</b>。畫質改成主選單直接選，單圈時間和 logo 移到左上角。</p></li>
-  <li><h3>猜錯一次，改用實測</h3><p>用替代的測試場景估算，以為會變快，放進遊戲卻<b>還是 29 fps</b>。於是在遊戲裡做了測速功能：拿真正的場景，每次拿掉一樣東西再計時，才看出影子、地面和車子最值得省。改用預先畫好的影子和較簡單的材質後，中畫質到了 <b>51 fps</b>，顯示晶片每幀的時間從 24.7 降到 13.7 毫秒（這時解析度自動降到 70%）。<br>這些 fps 都只在第一條 3D 賽道上量過，不代表其他賽道或別台電腦。</p></li>
-  <li><h3>過彎時畫面一直抖</h3><p>原因有兩個：壓路緣和鎖死時的隨機震動，以及賽道每一段之間的高度落差。把地面高度和鏡頭動作都改成平滑變化，就不抖了。</p></li>
+  <li><h3 data-t="14.2">另開一個檔案做 3D 試作版</h3><p data-t="14.3">2D 畫面看久了還是太樸素，決定改用 <b>WebGL（three.js）</b>畫真正的 3D。先在獨立的檔案裡只做一條賽道，已經上線的遊戲完全不動。換掉的只有「畫圖」這一層，規則、物理、AI 都是原本那一套。</p></li>
+  <li><h3 data-t="14.4">第一版太慢：高畫質只有約 10 fps</h3><p data-t="14.5">在實際的電腦（內建顯示晶片 Intel Iris Xe）上根本不能開。於是分出<b>低 / 中 / 高</b>三種畫質，減少貼圖取樣和三角形，繪製呼叫也從約 500 次降到 130 次。</p></li>
+  <li><h3 data-t="14.6">試開之後改回來的東西</h3><p data-t="14.7">仿 F1 方向盤的新儀表板看起來太像電玩，所以換回<b>原本的儀表排列</b>。畫質改成主選單直接選，單圈時間和 logo 移到左上角。</p></li>
+  <li><h3 data-t="14.8">猜錯一次，改用實測</h3><p data-t="14.9">用替代的測試場景估算，以為會變快，放進遊戲卻<b>還是 29 fps</b>。於是在遊戲裡做了測速功能：拿真正的場景，每次拿掉一樣東西再計時，才看出影子、地面和車子最值得省。改用預先畫好的影子和較簡單的材質後，中畫質到了 <b>51 fps</b>，顯示晶片每幀的時間從 24.7 降到 13.7 毫秒（這時解析度自動降到 70%）。<br>這些 fps 都只在第一條 3D 賽道上量過，不代表其他賽道或別台電腦。</p></li>
+  <li><h3 data-t="14.10">過彎時畫面一直抖</h3><p data-t="14.11">原因有兩個：壓路緣和鎖死時的隨機震動，以及賽道每一段之間的高度落差。把地面高度和鏡頭動作都改成平滑變化，就不抖了。</p></li>
 </ol>
 
-<div class="phase">階段十五 · <span>七條賽道，七種風景</span></div>
+<div data-t="15.1" class="phase">階段十五 · <span>七條賽道，七種風景</span></div>
 <ol start="46" style="counter-reset:step 45">
-  <li><h3>其他六條賽道也變成 3D</h3><p>每條都有自己的天空、光線、地形、植物和地標：Monaco 的港口與隧道、Spa 的霧中山丘、Monza 的森林與舊傾斜彎道、Silverstone 的舊機場、Velocity 的麥田與風力發電機、Hairpin Park 的櫻花。賽道邊界原本是看不見的，現在<b>立起護欄</b>，看得出來在哪裡。</p></li>
-  <li><h3>3D 版正式上線</h3><p>3D 版換上去成為正式的 index.html，原本的紀錄都保留；瀏覽器不支援 WebGL 時，會自動退回 2D 畫面。從這一版開始，index.html 改由 <b>src-3d</b> 資料夾產生，不再直接手改。</p></li>
+  <li><h3 data-t="15.2">其他六條賽道也變成 3D</h3><p data-t="15.3">每條都有自己的天空、光線、地形、植物和地標：Monaco 的港口與隧道、Spa 的霧中山丘、Monza 的森林與舊傾斜彎道、Silverstone 的舊機場、Velocity 的麥田與風力發電機、Hairpin Park 的櫻花。賽道邊界原本是看不見的，現在<b>立起護欄</b>，看得出來在哪裡。</p></li>
+  <li><h3 data-t="15.4">3D 版正式上線</h3><p data-t="15.5">3D 版換上去成為正式的 index.html，原本的紀錄都保留；瀏覽器不支援 WebGL 時，會自動退回 2D 畫面。從這一版開始，index.html 改由 <b>src-3d</b> 資料夾產生，不再直接手改。</p></li>
 </ol>
 
-<div class="phase">階段十六 · <span>更精緻的車，真實的賽道</span></div>
+<div data-t="16.1" class="phase">階段十六 · <span>更精緻的車，真實的賽道</span></div>
 <ol start="48" style="counter-reset:step 47">
-  <li><h3>用 Blender 重新做賽車</h3><p>朋友說車子不夠精美，於是改用 Blender 建模再放進遊戲。Halo 會擋住視線，所以還是不裝。</p></li>
-  <li><h3>第一條真實賽道：Sepang 雪邦</h3><p>賽道中線來自公開的賽道資料，看台和建築來自地圖，高低起伏來自衛星高度資料，全部照<b>真實比例</b>重建。</p></li>
-  <li><h3>從七條變成六條</h3><p>檢查後發現，原本的 Monza、Silverstone、Spa、Monaco 只是手工畫的「像」，長度和彎度都不對。四條全部照 Sepang 的做法重做；虛構賽道只留 Apex GP 當練習場，Velocity 和 Hairpin Park 退場。Monaco 的街道太窄，放大了 1.3 倍。</p></li>
+  <li><h3 data-t="16.2">用 Blender 重新做賽車</h3><p data-t="16.3">朋友說車子不夠精美，於是改用 Blender 建模再放進遊戲。Halo 會擋住視線，所以還是不裝。</p></li>
+  <li><h3 data-t="16.4">第一條真實賽道：Sepang 雪邦</h3><p data-t="16.5">賽道中線來自公開的賽道資料，看台和建築來自地圖，高低起伏來自衛星高度資料，全部照<b>真實比例</b>重建。</p></li>
+  <li><h3 data-t="16.6">從七條變成六條</h3><p data-t="16.7">檢查後發現，原本的 Monza、Silverstone、Spa、Monaco 只是手工畫的「像」，長度和彎度都不對。四條全部照 Sepang 的做法重做；虛構賽道只留 Apex GP 當練習場，Velocity 和 Hairpin Park 退場。Monaco 的街道太窄，放大了 1.3 倍。</p></li>
 </ol>
 
-<div class="phase">階段十七 · <span>對照車載影片</span></div>
+<div data-t="17.1" class="phase">階段十七 · <span>對照車載影片</span></div>
 <ol start="51" style="counter-reset:step 50">
-  <li><h3>逐段和影片並排比對</h3><p>從車載影片取了 88 個畫面，用模擬單圈時間換算出遊戲裡的同一個位置，左右並排看。彎道的順序和彎度大致吻合，但<b>路邊完全不像</b>。</p></li>
-  <li><h3>重做路邊的一切</h3><p>各賽道自己的路緣石顏色、連續廣告圍牆（品牌是虛構的）、圍網、彩繪緩衝區、山坡上的觀眾、整片樹林，還有 Monaco 的橘色隧道。</p></li>
+  <li><h3 data-t="17.2">逐段和影片並排比對</h3><p data-t="17.3">從車載影片取了 88 個畫面，用模擬單圈時間換算出遊戲裡的同一個位置，左右並排看。彎道的順序和彎度大致吻合，但<b>路邊完全不像</b>。</p></li>
+  <li><h3 data-t="17.4">重做路邊的一切</h3><p data-t="17.5">各賽道自己的路緣石顏色、連續廣告圍牆（品牌是虛構的）、圍網、彩繪緩衝區、山坡上的觀眾、整片樹林，還有 Monaco 的橘色隧道。</p></li>
 </ol>
 
-<div class="phase">階段十八 · <span>賽道變真實之後，手感也要跟著調</span></div>
+<div data-t="18.1" class="phase">階段十八 · <span>賽道變真實之後，手感也要跟著調</span></div>
 <ol start="53" style="counter-reset:step 52">
-  <li><h3>轉彎的順暢感不見了</h3><p>方向的算法一行都沒改，但真實賽道的彎又長又快，得一直點按方向鍵，車頭就左右擺。改成高速時方向最多收 25%，擺動就回到原本的程度。</p></li>
-  <li><h3>髮夾彎要甩尾才過得去</h3><p>量了才知道是車子的問題：Spa 第一個彎的中心半徑約 15 公尺，時速 60 公里時車子卻要 21 公尺才轉得過去。加強低速抓地和轉向後，正常煞車就能過。</p></li>
-  <li><h3>那不是霧，是自己的輪胎煙</h3><p>高速時畫面偶爾閃白。逐格比對後發現，煞車鎖死的白煙會直接<b>穿過鏡頭</b>。讓煙靠近鏡頭時淡出，就不閃了。</p></li>
-  <li><h3>衝出賽道不再卡住</h3><p>原本圍牆只擋車子的中心點，車頭會插進牆裡。改成整台車都留在牆內、順著牆滑開；五條真實賽道各測了 160 次衝出，全部都開得回來。</p></li>
-  <li><h3>對手的車頭不再晃</h3><p>AI 原本只會「全左」或「全右」打方向，改成按偏離的程度打，車頭穩了，還快了大約 5%。</p></li>
-  <li><h3>方向盤上的手：做了又拿掉</h3><p>第一版的手指像貼在方向盤上，重做成真正握住的樣子之後，最後還是決定<b>整個拿掉</b>，畫面更乾淨。</p></li>
+  <li><h3 data-t="18.2">轉彎的順暢感不見了</h3><p data-t="18.3">方向的算法一行都沒改，但真實賽道的彎又長又快，得一直點按方向鍵，車頭就左右擺。改成高速時方向最多收 25%，擺動就回到原本的程度。</p></li>
+  <li><h3 data-t="18.4">髮夾彎要甩尾才過得去</h3><p data-t="18.5">量了才知道是車子的問題：Spa 第一個彎的中心半徑約 15 公尺，時速 60 公里時車子卻要 21 公尺才轉得過去。加強低速抓地和轉向後，正常煞車就能過。</p></li>
+  <li><h3 data-t="18.6">那不是霧，是自己的輪胎煙</h3><p data-t="18.7">高速時畫面偶爾閃白。逐格比對後發現，煞車鎖死的白煙會直接<b>穿過鏡頭</b>。讓煙靠近鏡頭時淡出，就不閃了。</p></li>
+  <li><h3 data-t="18.8">衝出賽道不再卡住</h3><p data-t="18.9">原本圍牆只擋車子的中心點，車頭會插進牆裡。改成整台車都留在牆內、順著牆滑開；五條真實賽道各測了 160 次衝出，全部都開得回來。</p></li>
+  <li><h3 data-t="18.10">對手的車頭不再晃</h3><p data-t="18.11">AI 原本只會「全左」或「全右」打方向，改成按偏離的程度打，車頭穩了，還快了大約 5%。</p></li>
+  <li><h3 data-t="18.12">方向盤上的手：做了又拿掉</h3><p data-t="18.13">第一版的手指像貼在方向盤上，重做成真正握住的樣子之後，最後還是決定<b>整個拿掉</b>，畫面更乾淨。</p></li>
 </ol>
 
-<div class="note">
+<div data-t="19.1" class="phase">階段十九 · <span>字少一點，語言多一點</span></div>
+<ol start="59" style="counter-reset:step 58">
+  <li><h3 data-t="19.2">簡化開始選單</h3><p data-t="19.3">選單上方原本擠著兩大段中英文說明。介紹縮成一行，操作說明和畫質設定收進需要時才展開的區塊。字數從 967 降到 403，手機不用捲動就能看到整個選單。</p></li>
+  <li><h3 data-t="19.4">一次只顯示一種語言</h3><p data-t="19.5">原本中文和英文並排，現在可以選<b>中文、英文或越南文</b>：第一次依瀏覽器語言決定，之後記住你的選擇。遊戲的所有文字集中在一張表裡，要加語言主要就是補翻譯。提交前的測試還抓到一行漏改的程式，它會讓比賽中的 3D 畫面停住不動。</p></li>
+  <li><h3 data-t="19.6">說明頁也跟著換語言</h3><p data-t="19.7">「賽車的科學」和「開發歷程」現在也有三種語言，並且<b>和遊戲共用同一個語言設定</b>：在一個地方切換，其他地方就跟著換。</p></li>
+</ol>
+
+<div data-t="19.8" class="note">
   玩的時候一直都只有 <b>一個 HTML 檔</b>，不用安裝。前面十三個階段沒有用外部函式庫，也不用編譯；
   改成 3D 之後用了 three.js，並由 src-3d 打包成同一個檔案。
   每一步都先「做出來、實際開一輪驗證」，再進下一步。
 </div>
 
-<footer>
+<footer data-t="19.9">
   Apex GP　·　<a href="index.html">▶ 開始玩</a>　·　<a href="the-science.html">📖 賽車的科學</a>
 </footer>
 
 </div>
+<script>
+// Translations by data-t key ("section.item"). The Chinese text is in the page above. When it changes, change these too.
+const I18N = {
+en: {
+  "title": "Apex GP — The Making Of",
+  "0.1": "Apex GP · The Making Of",
+  "0.2": "How this racing game grew",
+  "0.3": "In the order it was built, step by step: from one moving car<br>to a full 3D race event with qualifying, pit stops and a championship season.",
+  "1.1": "Phase 1 · <span>Foundations: a car you can drive</span>",
+  "1.2": "Car physics + first-person cockpit",
+  "1.3": "Realistic tyre grip and sliding, controllable drifts, walls you can recover from, and a view from inside the cockpit.",
+  "1.4": "Dashboard and engine sound",
+  "1.5": "Speed, gear and rev gauges, with an engine sound that follows gear and revs.",
+  "1.6": "Onto the games page",
+  "1.7": "Apex GP joined the project's home page of games, with a screenshot.",
+  "2.1": "Phase 2 · <span>Like real F1: the car's systems</span>",
+  "2.2": "Tyres, ERS, DRS and fuel",
+  "2.3": "Tyres wear and heat up, ERS adds electric boost, DRS cuts drag for top speed, fuel burns off (a lighter, faster car), and locked wheels smoke.",
+  "3.1": "Phase 3 · <span>Getting the feel right</span>",
+  "3.2": "A big physics tune-up",
+  "3.3": "Acceleration became power-limited (no longer linear), grass became controllable, tyres could reach working temperature, and lifting off no longer slowed the car abruptly. The steering wheel marker got a cleaner design.",
+  "4.1": "Phase 4 · <span>Making room to grow</span>",
+  "4.2": "Refactor: separating data from logic",
+  "4.3": "Tracks became data and the physics was no longer tied to a single car, so the same physics can run any track with any number of cars. This made the later tracks and AI possible.",
+  "5.1": "Phase 5 · <span>Learning and tracks</span>",
+  "5.2": "“The Science” page",
+  "5.3": "The physics and cornering craft behind racing, in words a middle-schooler can follow.",
+  "5.4": "Three styles of track + a start menu",
+  "5.5": "Three handmade tracks (mixed corners, fast and flowing, narrow and technical) to choose from on the start screen.",
+  "6.1": "Phase 6 · <span>Rivals arrive (AI)</span>",
+  "6.2": "An AI brain + rivals on the minimap",
+  "6.3": "The AI looks at the track ahead, works out a safe speed for each corner and decides on throttle, brake and steering. At first, rivals were just dots on the minimap.",
+  "6.4": "Stronger rivals with personalities",
+  "6.5": "Each car has its own driving style (how hard it corners, where it brakes), so some are faster than others.",
+  "6.6": "Rivals drawn in the first-person view",
+  "6.7": "Rivals appear on track in team colours, scaled by distance and drawn from far to near.",
+  "6.8": "Car-to-car collisions",
+  "6.9": "Cars push each other (momentum transfer), and a side hit knocks the nose aside.",
+  "6.10": "Real 2026 F1 team liveries",
+  "6.11": "Rivals took on the colours of McLaren, Ferrari, Red Bull, Mercedes, Aston Martin, Alpine and Audi.",
+  "7.1": "Phase 7 · <span>Becoming a real race</span>",
+  "7.2": "Start lights, results, rival engine sounds, side-hit spins",
+  "7.3": "A 3-second light sequence, finishing positions at the end, the engines of cars around you, and contact that turns the car.",
+  "7.4": "Choose 0–7 rivals",
+  "7.5": "The main menu sets how many rivals race, from a pool of 7 teams.",
+  "7.6": "Easy / Hard",
+  "7.7": "Easy = careful and clean; Hard = aggressive, late on the brakes, at the limit and chasing the fastest lap (sometimes running wide).",
+  "7.8": "A proper starting grid + lap count fix",
+  "7.9": "Cars now line up in grid slots behind the line and cross it when the lights go out. The first crossing is the start; laps count after that.",
+  "8.1": "Phase 8 · <span>Polishing the world, tuning with real data</span>",
+  "8.2": "The world around the track",
+  "8.3": "No more empty grassland: distant mountains that move with your view, rows of trees, stands full of people and sponsor boards by the road.",
+  "8.4": "Things by the road can be hit",
+  "8.5": "Trees and stands act like walls: they scrape off speed and bounce you away. Advertising boards go flying (and stand up again each lap). The AI also learned to run less wide, so it wouldn't keep hitting things.",
+  "8.6": "Telemetry recorder",
+  "8.7": "The game records your position, speed, throttle and brake at every moment; one key exports it to a file so you can study your driving.",
+  "8.8": "Tuning the AI with real data",
+  "8.9": "A recorded human lap showed that the AI only lifted off early and coasted into corners, instead of staying on the throttle and braking late as a person does, and that it cornered too cautiously. So it was taught to <b>stay flat out until the braking point and carry more speed through corners</b>. It also turned out that letting it slide a little was faster overall, so the goal changed from “clean” to “lap time”.",
+  "8.10": "Nankang sponsor livery",
+  "8.11": "The sponsor's logo went onto the cockpit dashboard (on wide screens; it hides on phones, where space is tight).",
+  "9.1": "Phase 9 · <span>First, fixing three old problems</span>",
+  "9.2": "Overlapping HUD text, stuttering stands, holes in the road",
+  "9.3": "All three at once: the telemetry bars moved below the text (they used to cover BEST and the track name); the crowd's seats are now counted by real size rather than screen pixels, so close-up stands no longer draw tens of thousands of blocks per frame (one frame once took 740 ms); and road polygons are now <b>clipped at the near plane</b> rather than thrown away whole when one corner goes behind the camera, so the flashes of green ground in corners are gone.",
+  "9.4": "The race ends when the leader finishes",
+  "9.5": "Originally only the <b>player</b> crossing the line ended the race, so if you sat still on the grid your lap count never rose and the AI circled forever. Now <b>the first car to finish the last lap</b>, whether you or a rival, brings out the chequered flag, and you are placed by distance covered.",
+  "10.1": "Phase 10 · <span>Golden hour: lighting up the world</span>",
+  "10.2": "Cockpit shake + speed lines",
+  "10.3": "Screen shake had been calculated all along but never used (dead code). Once connected, running over grass or kerbs, locking up or crashing shakes the world by a few pixels while the wheel and HUD stay still, so it feels like the cockpit is vibrating. Above about <b>170 km/h</b>, pale speed lines stream out from the vanishing point.",
+  "10.4": "Sunset sky, distance haze, mown grass",
+  "10.5": "Everything moved to a golden-hour palette: a layered gradient sky, a low sun that shifts with your view, bands of cloud and hazy purple hills. Distant road and scenery <b>fade into the haze</b> instead of popping up. Added too: mown stripes in the grass, a racing line darkened by rubber, and 50 m / 100 m braking boards before corners (chosen by how tight each track's corners are).",
+  "10.6": "Shift lights, grandstand structure, start gantry",
+  "10.7": "The top of the dashboard gained <b>15 shift lights</b> like an F1 steering wheel's (5 green / 5 red / 5 purple), lighting from left to right with the revs and all flashing at the limit. The old lights had been drawn off-screen all along (the wheel hub sits below the picture), so no wonder they looked like decoration. The stands gained concrete bases, roof posts and steel ends.",
+  "10.8": "Long shadows and a living crowd",
+  "10.9": "Every object (trees, boards, signs, stands, gantry posts) and every rival casts a <b>long sunset shadow</b>; road and grass have three levels of light depending on how they face the sun; stretches heading into the sun glow warmly. People in the stands began waving team flags, with camera flashes going off here and there.",
+  "10.10": "Your own front wheels + pit wall and tyre barriers",
+  "10.11": "Your <b>two front wheels</b> now show at the bottom left and right. They turn with your steering and have suspension arms and a sidewall ring in the tyre compound's colour. (A Halo and mirrors were tried and both dropped: the Halo's post sat right on the racing line, and the mirrors were too cluttered.) A rival's upper body shifts with its relative angle, so you can see from afar that it is turning in. A pit wall beside the start straight and tyre barriers outside the tightest corners were added too.",
+  "10.12": "A makeover for rival cars",
+  "10.13": "From a flat trapezoid to a car with a waist: sidepods bulging at the floor, narrowing at the cockpit and tapering to the engine cover, plus a helmet, a Halo ring and an air intake. The front wheels stand outside the body and swing wider than it in corners, <b>the clearest sign from afar that a car is turning</b>. The rear wing has two layers, and with DRS open the flap visibly flattens and brightens.",
+  "11.1": "Phase 11 · <span>From one race to a race weekend</span>",
+  "11.2": "Sector times + pit stops for tyres",
+  "11.3": "The HUD shows S1/S2/S3, turning green for a record, with a ± gap at each sector line. A real <b>pit lane</b> grew beside the start straight (entry and exit curves, PIT sign, yellow box), generated from the track's centreline. T now picks the tyre for the next stop, and the change happens only after about <b>2.6 seconds</b> stationary in the box; the pit lane limits you to 90 km/h. The first version cost 25 seconds a stop, too harsh for a 2–3 lap race. A shorter lane and a higher limit brought it down to about <b>10 seconds</b>.",
+  "11.4": "Four classic circuits + rescue at any speed",
+  "11.5": "Monza, Silverstone, Spa and Monaco were added (pure data: control points fed to the same engine): the Rettifilo and Ascari chicanes, the Maggotts-Becketts esses, La Source + Eau Rouge, and Loews, the tightest hairpin of all. Sectors, braking boards, tyre barriers, minimap and AI all followed automatically.<br>Tight corners also exposed an old bug: the anti-stuck help only worked below 7 m/s, so a car pushed onto the barrier at speed was <b>truly stuck there</b> (for 117–274 seconds in tests). It became a <b>marshal rescue</b>: if a car stays off track or stops making progress, it is towed back to the racing line at a limited speed, passing through scenery and other cars, and released only once it is really back on track.",
+  "11.6": "Off-screen cache for the stands: no more frame drops up close",
+  "11.7": "Each stand drew about 284 little spectators per frame, 2,300 for 8 stands, and the frame rate plunged near the main stand. Now the static parts (steps, base, crowd, steelwork, roof) are <b>baked onto an off-screen canvas first</b> and copied once per frame; flags and flashes are still live, so the crowd stays alive.<br>But a single full-resolution cache was 12 times slower (a huge source shrunk to a tiny patch). So each stand also keeps a <b>mip pyramid of half-size steps</b> (down to about 32px) and uses the level closest to its width on screen. Median drawing time on the straight went from 3.7 ms to 2.1 ms.",
+  "11.8": "Qualifying sets the grid",
+  "11.9": "Qualifying before the race (a menu switch, on by default): one <b>warm-up out lap</b> plus two timed laps, everyone at once, and Enter ends it early. The results show every time and the gap to pole, and the grid follows them (no time means last). Qualifying laps never touch your personal best for the track; R restarts with the same grid instead of qualifying again.",
+  "12.1": "Phase 12 · <span>Built, then removed: a look back at hills</span>",
+  "12.2": "First it worked: slopes, climbs, blind crests",
+  "12.3": "Track control points took a height as well, interpolated to every sample and fed into the projection, so road, kerbs, scenery, stands, walls, gantry, rivals, skid marks and smoke all sat on the slope. <b>Visual only, no physics</b>: the six flat tracks were checked byte for byte as identical, and fixed-step simulated driving lines matched exactly. Spa got the first height profile (about 22 metres: the Eau Rouge low point, the Raidillon climb, the rise and plunge after Pouhon). Blind crests hid things too: sweeping from near to far, a “highest skyline” was kept and anything behind a hilltop was cut or clipped.",
+  "12.4": "Then the whole road at Spa began to flicker",
+  "12.5": "Spa's layout brings a stretch of high road very close <b>in space</b> to the Eau Rouge low point. A strip of road far away by track index but actually nearby landed on the camera's near plane, where a division in the projection blew up and put its ground height at about -9000. That skyline then shaved off every more distant polygon and object in the frame. Moving a few dozen centimetres pushed it back and forth across the near plane, so <b>the whole road vanished every few frames</b>. The fix let only strips far enough away (over 16 m) and no more than 6 metres above eye level shape the skyline.",
+  "12.6": "In the end, all of it came out",
+  "12.7": "With Spa fixed, rivals near blind crests still flickered now and then and the road sometimes vanished: <b>three rounds of fixes never cured it</b>. So index.html was rolled back to before heights were added, accepting that the tracks were flat.<br>The lesson: if a purely visual feature is only correct when “order along the track = distance in space”, which simply isn't true on a track that loops back, it will cost far more than it gives. <b>Being able to build it doesn't mean it should stay.</b>",
+  "13.1": "Phase 13 · <span>The season, and one last bug</span>",
+  "13.2": "The AI makes pit stops too",
+  "13.3": "Rivals got their own pit logic: they decide by tyre wear, follow the pit lane at the limit, stop in <b>staggered spots</b> (cars in at the same time queue up instead of overlapping), don't collide in the lane, don't trigger a marshal rescue while on the jacks, and choose tyres by laps left (softs with 1 to go, mediums up to 3, hards beyond). Routine strategy stops start only at 6 laps or more. In tests a set of mediums wore out in about one lap, so these short 2–4 lap races keep their original feel of no stops and fading tyres; only a <b>sudden</b> tyre failure forces a stop.",
+  "13.4": "Championship: a 7-round season",
+  "13.5": "The menu gained a mode choice (single race / championship). A season runs through all 7 tracks in order, scoring <b>25/18/15/12/10/8/6/4</b>. After each round you see its points and the running table (your row highlighted), and after round 7 the season champion. Progress is saved in the browser (with difficulty and rival count), so reopening continues at the right round; restarting with R never awards points twice.",
+  "13.6": "The stuck steering wheel",
+  "13.7": "Key states were cleared only by the matching key release. Miss one (by switching windows, or holding a direction while crossing the line and pressing Enter) and “left” stayed <b>pressed forever</b>. The championship exposed it: rounds run back to back, so the stuck value carried into every later round. The fix: clear all input at the start of each race, and again whenever the window loses focus. No physics or steering setting was touched.",
+  "14.1": "Phase 14 · <span>From 2D to 3D: trying one track first</span>",
+  "14.2": "A separate file for the 3D prototype",
+  "14.3": "The 2D picture still felt too plain, so it was time for real 3D with <b>WebGL (three.js)</b>. It began as one track in a separate file, leaving the live game untouched. Only the drawing layer changed; rules, physics and AI stayed as they were.",
+  "14.4": "The first version was too slow: about 10 fps on high",
+  "14.5": "On a real computer (with built-in Intel Iris Xe graphics) it was undriveable. So it was split into <b>low / mid / high</b> quality, with fewer texture samples and triangles, and draw calls went from about 500 to 130.",
+  "14.6": "What changed back after a test drive",
+  "14.7": "A new F1-style wheel display looked too much like an arcade game, so <b>the original gauge layout</b> came back. Quality moved to the main menu, and the lap time and logo moved to the top left.",
+  "14.8": "One wrong guess, then real measurements",
+  "14.9": "Estimates from a stand-in test scene promised a speed-up, but in the game it was <b>still 29 fps</b>. So a speed test was built into the game: it times the real scene with one thing removed at a time, which showed that shadows, ground and cars were the most worth saving. With pre-drawn shadows and simpler materials, mid quality reached <b>51 fps</b>, and graphics time per frame fell from 24.7 to 13.7 ms (with the resolution automatically down to 70%).<br>These figures were measured only on the first 3D track and don't speak for other tracks or computers.",
+  "14.10": "The picture kept shaking in corners",
+  "14.11": "Two causes: random shake from kerbs and locked wheels, and height steps between sections of track. Making the ground height and camera movement change smoothly stopped the shaking.",
+  "15.1": "Phase 15 · <span>Seven tracks, seven landscapes</span>",
+  "15.2": "The other six tracks go 3D",
+  "15.3": "Each has its own sky, light, terrain, plants and landmarks: Monaco's harbour and tunnel, Spa's misty hills, Monza's forest and old banked curve, Silverstone's former airfield, Velocity's wheat fields and wind turbines, Hairpin Park's cherry blossom. The track limits used to be invisible; now <b>barriers stand there</b>, so you can see them.",
+  "15.4": "The 3D version goes live",
+  "15.5": "The 3D version became the real index.html, keeping all existing records. Browsers without WebGL fall back to the 2D picture. From this version on, index.html is generated from the <b>src-3d</b> folder instead of being edited by hand.",
+  "16.1": "Phase 16 · <span>A finer car, real circuits</span>",
+  "16.2": "The car, rebuilt in Blender",
+  "16.3": "A friend said the car wasn't refined enough, so it was modelled in Blender and brought into the game. A Halo would block the view, so there still isn't one.",
+  "16.4": "The first real circuit: Sepang",
+  "16.5": "The centreline comes from public track data, the stands and buildings from maps, and the hills from satellite elevation data, all rebuilt at <b>true scale</b>.",
+  "16.6": "From seven tracks to six",
+  "16.7": "A check showed that the old Monza, Silverstone, Spa and Monaco were only hand-drawn lookalikes, wrong in both length and corners. All four were rebuilt the way Sepang was. Of the made-up tracks, only Apex GP stayed, for practice; Velocity and Hairpin Park retired. Monaco's streets were too narrow, so it is enlarged 1.3 times.",
+  "17.1": "Phase 17 · <span>Checked against onboard video</span>",
+  "17.2": "Comparing with video, section by section",
+  "17.3": "88 frames were taken from onboard videos, matched to the same spot in the game using simulated lap times, and viewed side by side. The order and shape of the corners broadly matched, but <b>the trackside looked nothing alike</b>.",
+  "17.4": "Rebuilding everything beside the track",
+  "17.5": "Each circuit's own kerb colours, continuous advertising walls (with made-up brands), fences, painted run-off areas, crowds on the hillsides, whole woods, and Monaco's orange tunnel.",
+  "18.1": "Phase 18 · <span>Real tracks need a new feel</span>",
+  "18.2": "Corners no longer flowed",
+  "18.3": "Not one line of the steering code had changed, but real circuits have long, fast corners, so you had to keep tapping the arrow keys and the nose weaved from side to side. Reducing steering by up to 25% at high speed brought the weaving back to its old level.",
+  "18.4": "Hairpins needed a drift to get round",
+  "18.5": "Measuring showed the car was at fault: the first corner at Spa has a radius of about 15 metres at its centre, but at 60 km/h the car needed 21. With more low-speed grip and steering, normal braking is enough.",
+  "18.6": "That wasn't fog, it was our own tyre smoke",
+  "18.7": "The picture sometimes flashed white at speed. Going frame by frame showed that white smoke from locked brakes passed <b>straight through the camera</b>. Fading smoke out near the camera stopped it.",
+  "18.8": "Leaving the track no longer gets you stuck",
+  "18.9": "Walls used to stop only the car's centre point, so the nose could poke into them. Now the whole car stays inside and slides along the wall. Each of the five real circuits was tested with 160 run-offs, and the car could drive back every time.",
+  "18.10": "Rivals' noses stop wobbling",
+  "18.11": "The AI could only steer full left or full right. Now it steers in proportion to how far off it is: the nose is steady, and it is about 5% faster too.",
+  "18.12": "Hands on the wheel: built, then removed",
+  "18.13": "In the first version the fingers looked stuck onto the wheel. They were remade to grip it properly, but in the end they were <b>removed altogether</b> for a cleaner picture.",
+  "19.1": "Phase 19 · <span>Fewer words, more languages</span>",
+  "19.2": "A simpler start menu",
+  "19.3": "The top of the menu was crowded with long bilingual text. The introduction became one line, and the controls and graphics settings folded into sections you open when needed. The text went from 967 characters to 403, and the whole menu fits on a phone without scrolling.",
+  "19.4": "One language at a time",
+  "19.5": "Chinese and English used to sit side by side. Now you choose <b>Chinese, English or Vietnamese</b>: the first visit follows your browser, and after that your choice is remembered. All the game's text lives in one table, so adding a language mostly means adding translations. Tests before the change was saved caught a missed line that froze the 3D picture during a race.",
+  "19.6": "These pages switch language too",
+  "19.7": "“The Science” and “The Making Of” are now in all three languages and <b>share the game's language setting</b>: change it in one place and the others follow.",
+  "19.8": "To play, it has always been just <b>one HTML file</b>, with nothing to install. The first thirteen phases used no outside libraries and no build step; since the move to 3D it uses three.js, packed into the same single file by src-3d. Every step was built and actually driven before moving on to the next.",
+  "19.9": "Apex GP　·　<a href=\"index.html\">▶ Play</a>　·　<a href=\"the-science.html\">📖 The Science</a>",
+},
+vi: {
+  "title": "Apex GP — Quá trình phát triển",
+  "0.1": "Apex GP · Quá trình phát triển",
+  "0.2": "Trò chơi đua xe này đã lớn lên thế nào",
+  "0.3": "Theo đúng thứ tự phát triển, từng bước một: từ một chiếc xe biết chạy<br>đến giải đua 3D hoàn chỉnh có phân hạng, vào pit và mùa giải vô địch.",
+  "1.1": "Giai đoạn 1 · <span>Nền móng: một chiếc xe lái được</span>",
+  "1.2": "Vật lý xe + buồng lái góc nhìn thứ nhất",
+  "1.3": "Độ bám và độ trượt lốp chân thực, drift kiểm soát được, đâm tường vẫn lái trở lại được, và góc nhìn từ trong buồng lái.",
+  "1.4": "Bảng đồng hồ và tiếng động cơ",
+  "1.5": "Thêm đồng hồ tốc độ/số/vòng tua; tiếng động cơ thay đổi theo số và vòng tua.",
+  "1.6": "Lên trang danh sách trò chơi",
+  "1.7": "Apex GP được đưa vào trang chủ của dự án, kèm ảnh chụp màn hình.",
+  "2.1": "Giai đoạn 2 · <span>Giống F1 thật: các hệ thống của xe</span>",
+  "2.2": "Lốp, ERS, DRS, xăng",
+  "2.3": "Lốp mòn và nóng lên, ERS tăng tốc bằng điện, DRS giảm cản để đạt tốc độ tối đa, xăng vơi dần (xe nhẹ và nhanh hơn), bó cứng bánh còn bốc khói.",
+  "3.1": "Giai đoạn 3 · <span>Chỉnh cảm giác lái cho đúng</span>",
+  "3.2": "Đại tu vật lý",
+  "3.3": "Tăng tốc chuyển sang “giới hạn công suất” (không còn tuyến tính), chạy trên cỏ kiểm soát được, lốp đạt được nhiệt độ làm việc, nhả ga không còn chậm đột ngột; dấu trên vô lăng được thiết kế gọn gàng hơn.",
+  "4.1": "Giai đoạn 4 · <span>Dọn đường để mở rộng</span>",
+  "4.2": "Tái cấu trúc: tách dữ liệu khỏi logic",
+  "4.3": "Đường đua trở thành “dữ liệu”, vật lý không còn gắn với một chiếc xe duy nhất, nên cùng một bộ vật lý chạy được mọi đường đua với số xe bất kỳ. Đây là chìa khóa để sau này thêm đường đua và AI.",
+  "5.1": "Giai đoạn 5 · <span>Học hỏi và đường đua</span>",
+  "5.2": "Trang “Khoa học đua xe”",
+  "5.3": "Giải thích vật lý và kỹ thuật vào cua bằng lời mà học sinh cấp hai cũng hiểu.",
+  "5.4": "Ba kiểu đường đua + menu bắt đầu",
+  "5.5": "Ba đường đua làm thủ công (cua hỗn hợp, nhanh và mượt, hẹp và kỹ thuật), chọn được ở màn hình bắt đầu.",
+  "6.1": "Giai đoạn 6 · <span>Đối thủ xuất hiện (AI)</span>",
+  "6.2": "Bộ não AI + đối thủ trên bản đồ nhỏ",
+  "6.3": "AI nhìn đường phía trước, tính tốc độ an toàn cho từng khúc cua rồi quyết định ga/phanh/lái; ban đầu chỉ hiện thành chấm tròn trên bản đồ nhỏ.",
+  "6.4": "Đối thủ mạnh hơn, mỗi xe một cá tính",
+  "6.5": "Mỗi xe có phong cách lái riêng (vào cua gắt đến đâu, phanh ở điểm nào), nên có xe nhanh xe chậm.",
+  "6.6": "Đưa đối thủ vào góc nhìn thứ nhất",
+  "6.7": "Đối thủ mang màu đội, to nhỏ theo khoảng cách, được vẽ lên đường đua từ xa đến gần.",
+  "6.8": "Va chạm giữa các xe",
+  "6.9": "Các xe đẩy nhau (truyền động lượng), va bên hông còn làm lệch mũi xe.",
+  "6.10": "Màu xe của các đội F1 2026 thật",
+  "6.11": "Đối thủ khoác màu McLaren, Ferrari, Red Bull, Mercedes, Aston Martin, Alpine và Audi.",
+  "7.1": "Giai đoạn 7 · <span>Thành một cuộc đua thật sự</span>",
+  "7.2": "Đèn xuất phát, kết quả về đích, tiếng động cơ đối thủ, xoay khi va bên hông",
+  "7.3": "Đèn tắt sau 3 giây là xuất phát, chạy xong hiện thứ hạng, nghe được động cơ xe bên cạnh, va quẹt sẽ làm xe xoay.",
+  "7.4": "Chọn 0–7 đối thủ",
+  "7.5": "Chọn số đối thủ trong menu chính, từ nhóm 7 đội.",
+  "7.6": "Độ khó Dễ / Khó",
+  "7.7": "Dễ = thận trọng, sạch sẽ; Khó = hung hăng, phanh muộn, sát giới hạn, nhắm vòng nhanh nhất (đôi khi chạy rộng).",
+  "7.8": "Ô xuất phát chuẩn + sửa cách đếm vòng",
+  "7.9": "Các xe xếp vào ô phía sau vạch xuất phát, đèn tắt thì lao qua vạch; lần qua vạch đầu tiên là xuất phát, sau đó mới tính vòng hoàn thành.",
+  "8.1": "Giai đoạn 8 · <span>Trau chuốt thế giới, tinh chỉnh bằng dữ liệu thật</span>",
+  "8.2": "Thế giới xung quanh",
+  "8.3": "Bên đường không còn là đồng cỏ trống: có núi xa dịch chuyển theo góc nhìn, hàng cây, khán đài đầy khán giả và biển tài trợ.",
+  "8.4": "Vật bên đường cũng va được",
+  "8.5": "Đâm vào cây hay khán đài giống như đâm tường: bị cạo tốc độ và bật ra; biển quảng cáo thì bị hất bay (mỗi vòng dựng lại). AI cũng vì thế mà bớt chạy rộng để khỏi đâm vào vật bên đường.",
+  "8.6": "Máy ghi dữ liệu đo từ xa",
+  "8.7": "Trò chơi ghi lại vị trí, tốc độ, ga/phanh của bạn ở mọi khoảnh khắc; nhấn một phím là xuất ra tệp để phân tích cách lái.",
+  "8.8": "Chỉnh AI bằng dữ liệu thật",
+  "8.9": "Ghi lại một vòng chạy của người thật mới thấy: AI chỉ biết nhả ga sớm rồi thả trôi vào cua, chứ không giữ ga đến sát cua mới phanh mạnh như người, và vào cua cũng quá dè dặt. Vì vậy AI được dạy <b>giữ hết ga đến điểm phanh và mang tốc độ cao hơn vào cua</b>. Còn phát hiện ra rằng “cho nó trượt một chút thì tổng thể lại nhanh hơn”, nên mục tiêu đổi từ “sạch sẽ” sang “thời gian vòng”.",
+  "8.10": "Logo tài trợ Nankang",
+  "8.11": "Dán logo nhà tài trợ lên bảng đồng hồ buồng lái (hiện trên màn hình rộng, tự ẩn trên điện thoại vì chật).",
+  "9.1": "Giai đoạn 9 · <span>Trước hết, sửa dứt ba lỗi cũ</span>",
+  "9.2": "Chữ HUD chồng nhau, khán đài giật, lỗ thủng mặt đường trong cua",
+  "9.3": "Xử lý cả ba cùng lúc: thanh dữ liệu chuyển xuống dưới phần chữ (trước đây che mất BEST và tên đường đua); số ghế khán giả tính theo “kích thước thật” thay vì “điểm ảnh màn hình”, nên lại gần không còn vẽ hàng chục nghìn ô mỗi khung hình (có khung từng lên đến 740 mili giây); đa giác mặt đường được <b>cắt theo mặt phẳng gần</b>, không còn bị bỏ cả mảng chỉ vì một góc nằm sau máy quay, nên những lỗ nháy ra nền cỏ xanh khi vào cua đã biến mất.",
+  "9.4": "Xe dẫn đầu về đích là cuộc đua kết thúc",
+  "9.5": "Trước đây chỉ khi “người chơi” qua vạch mới tính là xong, nên nếu bạn đứng yên ở ô xuất phát, số vòng của bạn không bao giờ tăng và AI cứ chạy mãi. Nay <b>xe đầu tiên chạy xong vòng cuối</b> (dù là bạn hay đối thủ) sẽ hạ cờ ca-rô, còn người chơi được xếp hạng theo quãng đường đã chạy.",
+  "10.1": "Giai đoạn 10 · <span>Giờ vàng: thắp sáng cả thế giới</span>",
+  "10.2": "Rung buồng lái + vệt tốc độ",
+  "10.3": "Độ rung màn hình thật ra vẫn được tính từ trước nhưng chưa bao giờ được dùng (mã chết). Nối vào rồi thì khi cán cỏ, cán lề, bó bánh hay va chạm, cả thế giới rung vài điểm ảnh, còn vô lăng và HUD đứng yên, tạo cảm giác buồng lái đang rung. Ngoài ra từ khoảng <b>170 km/h</b>, những vệt tốc độ trắng nhạt tỏa ra từ điểm tụ.",
+  "10.4": "Bầu trời hoàng hôn, sương mù xa, cỏ được cắt",
+  "10.5": "Thống nhất tông màu giờ vàng: bầu trời chuyển màu nhiều lớp, mặt trời thấp dịch theo góc nhìn, dải mây, đồi tím mờ. Đường và cảnh ở xa <b>nhạt dần vào sương</b> thay vì đột ngột hiện ra. Thêm cỏ có vệt máy cắt, đường chạy sẫm màu cao su, và biển báo phanh 50m / 100m trước các khúc cua (tính theo độ gấp của từng đường đua).",
+  "10.6": "Đèn sang số, kết cấu khán đài, cổng xuất phát",
+  "10.7": "Phía trên bảng đồng hồ là <b>15 đèn sang số</b> kiểu vô lăng F1 (5 xanh / 5 đỏ / 5 tím), sáng từ trái sang phải theo vòng tua và nháy tất cả khi quá tua. Đèn cũ thật ra vẫn luôn được vẽ ở ngoài màn hình (trục vô lăng nằm dưới khung hình), thảo nào trông như đồ trang trí. Khán đài có thêm đế bê tông, cột mái và khung thép hai đầu.",
+  "10.8": "Bóng dài và khán giả sống động",
+  "10.9": "Mọi vật (cây, biển, bảng hiệu, khán đài, cột cổng) và xe đối thủ đều đổ <b>bóng dài dưới nắng chiều</b>; mặt đường và cỏ có ba mức sáng tối tùy hướng về mặt trời; đoạn chạy về phía mặt trời ánh lên sắc ấm. Trên khán đài bắt đầu có người vẫy cờ đội, đèn flash lóe lên khắp nơi.",
+  "10.10": "Thấy được bánh trước của mình + tường pit và tường lốp",
+  "10.11": "Góc dưới trái và phải có thêm <b>hai bánh trước của chính bạn</b>, xoay theo tay lái, có thanh treo và vòng màu theo loại lốp. (Cũng đã thử Halo và gương chiếu hậu rồi bỏ cả hai: cột Halo chắn đúng đường chạy, còn gương thì quá rối.) Phần thân trên của xe đối thủ lệch đi theo góc tương đối, từ xa đã thấy họ đang vào cua; thêm cả tường pit cạnh đường thẳng xuất phát và tường lốp phía ngoài các khúc cua gấp nhất.",
+  "10.12": "Lột xác xe đối thủ",
+  "10.13": "Từ một hình thang phẳng thành thân xe có eo: hông phình ở sàn, thắt lại ở buồng lái và thon dần về nắp động cơ; có mũ bảo hiểm, vòng Halo và cửa hút gió. Bánh trước lộ ra ngoài thân, khi vào cua xoay rộng hơn cả thân xe, là <b>dấu hiệu rõ nhất từ xa cho biết “xe đó đang rẽ”</b>. Cánh gió sau có hai lớp, khi mở DRS cánh phụ nằm phẳng và sáng lên rõ rệt.",
+  "11.1": "Giai đoạn 11 · <span>Từ “một cuộc đua” thành “một cuối tuần đua”</span>",
+  "11.2": "Thời gian từng chặng + vào pit thay lốp",
+  "11.3": "HUD hiện các chặng S1/S2/S3, phá kỷ lục thì chuyển xanh, qua mỗi vạch chặng hiện chênh lệch ±. Bên đường thẳng xuất phát mọc ra một <b>làn pit</b> thật (đường vào ra, biển PIT, ô dừng màu vàng), tự sinh từ dữ liệu đường tâm. Phím T đổi thành “chọn trước lốp cho lần tới”, lốp chỉ thay thật khi đứng yên khoảng <b>2,6 giây</b> trong ô; làn pit tự giới hạn 90 km/h. Bản đầu tiên mỗi lần vào pit mất 25 giây, quá nặng với cuộc đua 2–3 vòng; rút ngắn làn và nâng giới hạn tốc độ thì còn khoảng <b>10 giây</b>.",
+  "11.4": "Bốn đường đua kinh điển + cứu được ở mọi tốc độ",
+  "11.5": "Thêm Monza, Silverstone, Spa, Monaco (thuần dữ liệu, đưa điểm điều khiển vào cùng một engine): các cua liên tiếp Rettifilo và Ascari, cua chữ S Maggotts-Becketts, La Source + Eau Rouge, và Loews, cua kẹp tóc gấp nhất. Chặng, biển phanh, tường lốp, bản đồ nhỏ và AI đều tự khớp theo.<br>Cua gấp cũng làm lộ một lỗi cũ: cơ chế “chống kẹt” chỉ hoạt động dưới 7 m/s, nên xe bị đẩy lên rào ở tốc độ cao <b>kẹt cứng ở đó thật</b> (đo được 117–274 giây). Đổi thành <b>nhân viên cứu hộ</b>: phát hiện xe ở ngoài đường quá lâu hoặc không tiến thêm thì kéo xe về đường chạy với tốc độ giới hạn, xuyên qua cảnh vật và xe khác, về hẳn đường đua mới thả ra.",
+  "11.6": "Bộ đệm ngoài màn hình cho khán đài: lại gần không còn tụt khung hình",
+  "11.7": "Mỗi khán đài phải vẽ khoảng 284 ô khán giả mỗi khung hình, 8 khán đài là 2.300 ô, đi qua khán đài chính là FPS rơi thẳng. Nay phần tĩnh (bậc, đế, khán giả, khung thép, mái) được <b>vẽ sẵn lên một canvas ngoài màn hình</b>, mỗi khung hình chỉ chép một lần; cờ và đèn flash vẫn vẽ trực tiếp nên đám đông vẫn sống động.<br>Nhưng chỉ có một bộ đệm độ phân giải đầy đủ lại chậm hơn 12 lần (nguồn khổng lồ thu về một góc nhỏ). Vì vậy mỗi khán đài lưu thêm một <b>kim tự tháp mip giảm dần một nửa</b> (xuống đến khoảng 32px) và chọn lớp gần nhất với bề rộng trên màn hình. Trung vị thời gian vẽ trên đường thẳng giảm từ 3,7ms còn 2,1ms.",
+  "11.8": "Phân hạng quyết định ô xuất phát",
+  "11.9": "Phân hạng trước cuộc đua (bật/tắt trong menu, mặc định bật): một <b>vòng ra làm nóng lốp</b> cộng hai vòng tính giờ, tất cả chạy cùng lúc, nhấn Enter để kết thúc sớm. Bảng kết quả liệt kê thành tích mọi xe và khoảng cách với pole; ô xuất phát xếp theo đó (không có thời gian thì đứng cuối). Vòng phân hạng không ảnh hưởng kỷ lục cá nhân của bạn; nhấn R là chạy lại với cùng thứ tự xuất phát, không phân hạng lại.",
+  "12.1": "Giai đoạn 12 · <span>Làm xong rồi gỡ bỏ: nhìn lại chuyện đường nhấp nhô</span>",
+  "12.2": "Ban đầu đã làm được: sườn dốc, đoạn leo, đỉnh khuất",
+  "12.3": "Điểm điều khiển nhận thêm giá trị độ cao, nội suy ra từng điểm mẫu rồi đưa vào công thức chiếu: mặt đường, lề, cảnh vật, khán đài, tường, cổng, đối thủ, vệt lốp, khói đều nằm trên dốc. <b>Chỉ là hình ảnh, không động đến vật lý</b>: sáu đường đua phẳng được kiểm tra từng byte là giống hệt, đường chạy mô phỏng bước cố định cũng y như cũ. Spa có hồ sơ độ cao đầu tiên (chênh khoảng 22 mét: điểm thấp Eau Rouge, đoạn leo Raidillon, chỗ gồ lên rồi lao xuống sau Pouhon). Còn làm cả che khuất sau đỉnh dốc: quét từ gần đến xa, ghi lại một “đường chân trời cao nhất”, thứ gì sau đỉnh dốc thì bị bỏ hoặc cắt.",
+  "12.4": "Rồi cả con đường ở Spa bắt đầu nháy",
+  "12.5": "Đường chạy của Spa khiến một đoạn cao nằm rất gần điểm thấp Eau Rouge <b>trong không gian</b>. Một dải đường “xa theo chỉ số nhưng thật ra rất gần” rơi đúng vào mặt phẳng gần của máy quay, phép chia trong công thức chiếu bùng nổ và tính độ cao mặt đất của nó thành khoảng -9000; đường chân trời đó liền gạt sạch mọi đa giác và vật thể xa hơn trong khung hình. Xe chỉ nhích vài chục xăng-ti-mét là nó qua lại mặt phẳng gần, nên <b>cả con đường cứ vài khung hình lại biến mất một lần</b>. Cách sửa: chỉ cho những dải đủ xa (trên 16m) và không cao quá tầm mắt 6 mét tham gia vào đường chân trời.",
+  "12.6": "Cuối cùng quyết định gỡ bỏ tất cả",
+  "12.7": "Sửa xong Spa, xe đối thủ gần đỉnh khuất vẫn thỉnh thoảng nháy, mặt đường đôi lúc biến mất cả mảng: <b>ba lượt vá đều không trị dứt</b>. Vì vậy index.html được quay về bản trước khi thêm độ cao, chấp nhận “đường đua phẳng”.<br>Bài học: một tính năng thuần hình ảnh mà tính đúng đắn lại dựa vào giả định “thứ tự trên đường đua = khoảng cách trong không gian”, vốn không đúng với đường đua vòng ngược lại chính nó, thì cái giá sẽ vượt xa lợi ích về hình ảnh. <b>Làm được không có nghĩa là nên giữ lại.</b>",
+  "13.1": "Giai đoạn 13 · <span>Mùa giải, và lỗi cuối cùng</span>",
+  "13.2": "AI cũng vào pit",
+  "13.3": "Xe đối thủ có cơ chế vào pit riêng: dựa vào độ mòn lốp để quyết định, chạy theo làn pit đúng giới hạn tốc độ, <b>dừng lệch vị trí</b> trong ô (các xe vào cùng lúc xếp thành hàng thay vì chồng lên nhau), không va chạm trong làn, không kích hoạt cứu hộ khi đang kê kích, và chọn lốp theo số vòng còn lại (còn 1 vòng thì lốp mềm, tối đa 3 vòng thì trung bình, dài hơn thì lốp cứng). Vào pit theo chiến thuật chỉ bật từ 6 vòng trở lên. Đo thực tế, lốp trung bình mòn hết một bộ sau khoảng một vòng, nên các cuộc đua ngắn 2–4 vòng vẫn giữ cảm giác ban đầu là không vào pit và lốp cứ yếu dần; chỉ khi lốp <b>đột ngột</b> hỏng mới bắt buộc vào.",
+  "13.4": "Giải vô địch: mùa giải 7 chặng",
+  "13.5": "Menu có thêm lựa chọn chế độ (đua đơn / giải vô địch). Một mùa giải chạy lần lượt cả 7 đường đua, điểm theo thứ hạng là <b>25/18/15/12/10/8/6/4</b>. Sau mỗi chặng hiện điểm của chặng và bảng tổng (hàng của bạn được làm nổi), sau chặng 7 hiện nhà vô địch mùa giải. Tiến độ lưu trong trình duyệt (cùng độ khó và số đối thủ), đóng rồi mở lại sẽ tiếp tục đúng chặng; nhấn R chạy lại không bị cộng điểm hai lần.",
+  "13.6": "Vô lăng bị kẹt",
+  "13.7": "Trước đây trạng thái phím chỉ được xóa khi nhận sự kiện nhả phím tương ứng; chỉ cần lỡ một lần (chuyển sang cửa sổ khác, hoặc vẫn giữ phím hướng lúc qua vạch rồi nhấn Enter) là “rẽ trái” sẽ <b>kẹt ở trạng thái nhấn mãi mãi</b>. Giải vô địch làm lỗi lộ ra: chặng nối chặng nên giá trị bị kẹt được mang sang mọi chặng sau. Cách sửa: mỗi lần bắt đầu đua đều xóa sạch thao tác, và tự xóa khi cửa sổ mất tiêu điểm. Không thay đổi thông số vật lý hay lái nào.",
+  "14.1": "Giai đoạn 14 · <span>Từ 2D sang 3D: thử một đường đua trước</span>",
+  "14.2": "Tách riêng một tệp cho bản thử 3D",
+  "14.3": "Hình 2D nhìn lâu vẫn thấy quá đơn giản, nên quyết định dùng <b>WebGL (three.js)</b> để vẽ 3D thật. Trước tiên chỉ làm một đường đua trong tệp riêng, trò chơi đang chạy không bị đụng đến. Chỉ thay lớp “vẽ hình”; luật chơi, vật lý, AI vẫn như cũ.",
+  "14.4": "Bản đầu quá chậm: đồ họa cao chỉ khoảng 10 fps",
+  "14.5": "Trên máy tính thật (chip đồ họa tích hợp Intel Iris Xe) thì không thể lái nổi. Vì vậy chia thành ba mức <b>thấp / vừa / cao</b>, giảm lấy mẫu họa tiết và số tam giác, số lệnh vẽ cũng giảm từ khoảng 500 xuống 130.",
+  "14.6": "Những thứ đổi lại sau khi lái thử",
+  "14.7": "Bảng đồng hồ mới phỏng theo vô lăng F1 trông quá giống trò chơi điện tử, nên đổi về <b>cách bố trí ban đầu</b>. Chất lượng đồ họa chọn thẳng ở menu chính, thời gian vòng và logo chuyển lên góc trên bên trái.",
+  "14.8": "Đoán sai một lần, chuyển sang đo thật",
+  "14.9": "Ước tính bằng một cảnh thử thay thế thì tưởng sẽ nhanh hơn, đưa vào trò chơi lại <b>vẫn 29 fps</b>. Vì vậy trò chơi có thêm chức năng đo tốc độ: lấy cảnh thật, mỗi lần bỏ một thứ rồi đo lại, nhờ đó biết bóng đổ, mặt đất và xe là đáng tiết kiệm nhất. Dùng bóng vẽ sẵn và vật liệu đơn giản hơn, mức vừa đạt <b>51 fps</b>, thời gian chip đồ họa mỗi khung giảm từ 24,7 xuống 13,7 mili giây (lúc này độ phân giải tự giảm còn 70%).<br>Các số fps này chỉ đo trên đường đua 3D đầu tiên, không đại diện cho đường đua hay máy tính khác.",
+  "14.10": "Hình ảnh cứ rung khi vào cua",
+  "14.11": "Có hai nguyên nhân: rung ngẫu nhiên khi cán lề và bó bánh, và chênh lệch độ cao giữa các đoạn đường. Cho độ cao mặt đất và chuyển động máy quay thay đổi mượt mà thì hết rung.",
+  "15.1": "Giai đoạn 15 · <span>Bảy đường đua, bảy phong cảnh</span>",
+  "15.2": "Sáu đường đua còn lại cũng thành 3D",
+  "15.3": "Mỗi đường có bầu trời, ánh sáng, địa hình, cây cối và địa danh riêng: bến cảng và đường hầm của Monaco, đồi sương của Spa, rừng và khúc cua nghiêng cũ của Monza, sân bay cũ của Silverstone, đồng lúa mì và tua-bin gió của Velocity, hoa anh đào của Hairpin Park. Ranh giới đường đua vốn vô hình, nay đã <b>dựng rào chắn</b> để nhìn thấy được.",
+  "15.4": "Bản 3D chính thức lên mạng",
+  "15.5": "Bản 3D trở thành index.html chính thức, giữ nguyên các kỷ lục cũ; trình duyệt không hỗ trợ WebGL sẽ tự quay về hình 2D. Từ bản này, index.html được tạo ra từ thư mục <b>src-3d</b>, không sửa tay trực tiếp nữa.",
+  "16.1": "Giai đoạn 16 · <span>Xe tinh xảo hơn, đường đua thật</span>",
+  "16.2": "Làm lại xe bằng Blender",
+  "16.3": "Bạn bè nói xe chưa đủ đẹp, nên xe được dựng lại bằng Blender rồi đưa vào trò chơi. Halo sẽ che tầm nhìn nên vẫn không lắp.",
+  "16.4": "Đường đua thật đầu tiên: Sepang",
+  "16.5": "Đường tâm lấy từ dữ liệu đường đua công khai, khán đài và công trình lấy từ bản đồ, độ cao lấy từ dữ liệu vệ tinh, tất cả dựng lại theo <b>tỷ lệ thật</b>.",
+  "16.6": "Từ bảy đường còn sáu",
+  "16.7": "Kiểm tra mới thấy Monza, Silverstone, Spa, Monaco trước đây chỉ là vẽ tay cho “giống”, cả chiều dài lẫn độ cong đều sai. Cả bốn được làm lại theo cách của Sepang; trong các đường đua hư cấu chỉ giữ Apex GP để tập luyện, Velocity và Hairpin Park được cho nghỉ. Đường phố Monaco quá hẹp nên phóng to 1,3 lần.",
+  "17.1": "Giai đoạn 17 · <span>Đối chiếu với video trên xe</span>",
+  "17.2": "So từng đoạn cạnh video",
+  "17.3": "Lấy 88 khung hình từ video quay trên xe, dùng thời gian vòng mô phỏng để tìm đúng vị trí đó trong trò chơi rồi đặt cạnh nhau. Thứ tự và độ cong của các khúc cua nhìn chung khớp, nhưng <b>hai bên đường thì hoàn toàn không giống</b>.",
+  "17.4": "Làm lại mọi thứ bên đường",
+  "17.5": "Màu lề đường riêng của từng đường đua, tường quảng cáo liên tục (thương hiệu hư cấu), lưới chắn, vùng thoát hiểm sơn màu, khán giả trên sườn đồi, cả những cánh rừng, và đường hầm màu cam của Monaco.",
+  "18.1": "Giai đoạn 18 · <span>Đường đua thật thì cảm giác lái cũng phải chỉnh theo</span>",
+  "18.2": "Vào cua không còn mượt",
+  "18.3": "Không sửa dòng nào trong cách tính lái, nhưng cua của đường đua thật vừa dài vừa nhanh, phải nhấp phím hướng liên tục khiến mũi xe lắc qua lắc lại. Khi giảm góc lái tối đa 25% ở tốc độ cao, độ lắc trở về như trước.",
+  "18.4": "Cua kẹp tóc phải drift mới qua được",
+  "18.5": "Đo mới biết là do xe: khúc cua đầu ở Spa có bán kính tâm khoảng 15 mét, nhưng ở 60 km/h xe cần đến 21 mét mới quay được. Tăng độ bám và khả năng lái ở tốc độ thấp thì phanh bình thường là qua.",
+  "18.6": "Đó không phải sương mà là khói lốp của chính mình",
+  "18.7": "Ở tốc độ cao màn hình thỉnh thoảng lóe trắng. So từng khung hình mới thấy khói trắng do bó phanh <b>bay xuyên thẳng qua máy quay</b>. Cho khói mờ đi khi đến gần máy quay thì hết lóe.",
+  "18.8": "Lao ra ngoài đường không còn bị kẹt",
+  "18.9": "Trước đây tường chỉ chặn điểm tâm của xe nên mũi xe cắm vào tường. Nay cả chiếc xe đều ở phía trong tường và trượt dọc theo tường; mỗi đường đua thật trong năm đường được thử lao ra 160 lần, lần nào cũng lái trở lại được.",
+  "18.10": "Mũi xe đối thủ không còn lắc",
+  "18.11": "AI trước đây chỉ biết đánh lái “hết trái” hoặc “hết phải”; nay đánh lái theo mức độ lệch, mũi xe ổn định và còn nhanh hơn khoảng 5%.",
+  "18.12": "Đôi tay trên vô lăng: làm rồi lại gỡ",
+  "18.13": "Ở bản đầu, ngón tay trông như dán lên vô lăng; làm lại cho ra dáng nắm thật, nhưng cuối cùng vẫn quyết định <b>gỡ bỏ hẳn</b> cho hình ảnh gọn hơn.",
+  "19.1": "Giai đoạn 19 · <span>Ít chữ hơn, nhiều ngôn ngữ hơn</span>",
+  "19.2": "Menu bắt đầu gọn hơn",
+  "19.3": "Phần trên của menu chật kín những đoạn chữ song ngữ dài. Lời giới thiệu rút còn một dòng, phần điều khiển và cài đặt đồ họa được gấp lại, cần mới mở. Số ký tự giảm từ 967 còn 403, trên điện thoại thấy trọn menu mà không phải cuộn.",
+  "19.4": "Mỗi lúc chỉ hiện một ngôn ngữ",
+  "19.5": "Trước đây tiếng Trung và tiếng Anh nằm cạnh nhau. Nay chọn <b>tiếng Trung, tiếng Anh hoặc tiếng Việt</b>: lần đầu theo ngôn ngữ trình duyệt, sau đó ghi nhớ lựa chọn của bạn. Mọi chữ trong trò chơi nằm trong một bảng, nên thêm ngôn ngữ chủ yếu là thêm bản dịch. Bài kiểm tra trước khi lưu thay đổi đã bắt được một dòng bị sót khiến hình 3D đứng yên trong cuộc đua.",
+  "19.6": "Các trang giải thích cũng đổi ngôn ngữ theo",
+  "19.7": "“Khoa học đua xe” và “Quá trình phát triển” nay có đủ ba ngôn ngữ và <b>dùng chung cài đặt ngôn ngữ với trò chơi</b>: đổi ở một nơi, những nơi khác đổi theo.",
+  "19.8": "Khi chơi, từ trước đến nay luôn chỉ có <b>một tệp HTML</b>, không cần cài đặt. Mười ba giai đoạn đầu không dùng thư viện ngoài và không cần biên dịch; sau khi chuyển sang 3D thì dùng three.js, được src-3d đóng gói vào cùng một tệp. Mỗi bước đều “làm ra, lái thử thật” rồi mới sang bước tiếp theo.",
+  "19.9": "Apex GP　·　<a href=\"index.html\">▶ Chơi ngay</a>　·　<a href=\"the-science.html\">📖 Khoa học đua xe</a>",
+},
+};
+</script>
+<script src="lang.js"></script>
 </body>
 </html>
