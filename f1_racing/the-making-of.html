@@ -193,6 +193,12 @@
   <li><h3 data-t="20.6">沒有 Enter 也能繼續</h3><p data-t="20.7">成績畫面原本要按 Enter 才能繼續，但手機沒有這個鍵，錦標賽會卡在兩站之間。觸控裝置上現在有<b>可以點的按鈕</b>，例如「開始正賽」和「下一站」；橫拿時表格也會自動縮小，不會超出畫面。</p></li>
 </ol>
 
+<div data-t="21.1" class="phase">階段二十一 · <span>換賽道不再卡住</span></div>
+<ol start="65" style="counter-reset:step 64">
+  <li><h3 data-t="21.2">點下去立刻有反應</h3><p data-t="21.3">在選單換賽道時，遊戲要當場重建整條賽道，整頁會停住 0.6 到 3.5 秒，看起來像沒點到。現在按鈕會<b>立刻亮起並轉圈</b>，舊畫面淡出，新賽道準備好才淡入；鏡頭也直接對準新方向，不再一格一格跳。</p></li>
+  <li><h3 data-t="21.4">找出時間花在哪裡</h3><p data-t="21.5">量過才知道，約四分之三的時間花在重新編譯著色器，也就是畫出光影和霧氣的小程式，因為每條賽道的天色都不同。現在大部分<b>改在背景編譯</b>，頁面卡住的時間變短了；總等待時間仍差不多，低、中畫質約 1 秒，高畫質約 1.5 到 3 秒。</p></li>
+</ol>
+
 <div data-t="19.8" class="note">
   玩的時候一直都只有 <b>一個 HTML 檔</b>，不用安裝。前面十三個階段沒有用外部函式庫，也不用編譯；
   改成 3D 之後用了 three.js，並由 src-3d 打包成同一個檔案。
@@ -362,6 +368,11 @@ en: {
   "20.5": "The top buttons used to cover the race information and the minimap, and a second set of gauges sat behind the lower buttons. On small screens the top buttons are now <b>icons only, moved to free space</b>. The cockpit view keeps only the gauges on the steering wheel, and in the outside view the gauges stay clear of the buttons.",
   "20.6": "Carrying on without an Enter key",
   "20.7": "The result screens asked for Enter, a key phones do not have, so a championship got stuck between rounds. Touch devices now show <b>a button to tap</b>, such as “Start the race” or “Next round”. Held sideways, the tables also shrink to stay on the screen.",
+  "21.1": "Phase 21 · <span>Switching circuits without the freeze</span>",
+  "21.2": "An answer the moment you tap",
+  "21.3": "Picking a circuit in the menu makes the game rebuild the whole track, and the page used to stop for 0.6 to 3.5 seconds, as if the tap had been missed. Now the button <b>lights up at once with a spinner</b>, the old view fades out, and the new one fades in when it is ready. The camera also starts on the new heading instead of jerking round to it.",
+  "21.4": "Finding where the time went",
+  "21.5": "Measuring showed that about three quarters of the time went into recompiling shaders, the small programs that draw light and haze, because every circuit has its own sky. Most of that now <b>happens in the background</b>, so the page freezes for less time. The total wait is still about the same: around 1 second on low and medium graphics, and 1.5 to 3 seconds on high.",
 },
 vi: {
   "title": "Apex GP — Quá trình phát triển",
@@ -518,6 +529,11 @@ vi: {
   "20.5": "Các nút phía trên từng che thông tin cuộc đua và bản đồ nhỏ, còn phía sau các nút bên dưới lại có thêm một cụm đồng hồ trùng lặp. Trên màn hình nhỏ, các nút phía trên nay <b>chỉ hiện biểu tượng và dời sang chỗ trống</b>. Góc nhìn trong xe chỉ giữ đồng hồ trên vô lăng; ở góc nhìn ngoài xe, đồng hồ tránh các nút.",
   "20.6": "Không có phím Enter vẫn đi tiếp được",
   "20.7": "Màn hình kết quả yêu cầu nhấn Enter, nhưng điện thoại không có phím này nên giải vô địch bị kẹt giữa hai chặng. Trên thiết bị cảm ứng nay có <b>nút để chạm</b>, như “Vào đua” hay “Chặng tiếp”. Khi cầm ngang, bảng cũng tự thu nhỏ để không tràn khỏi màn hình.",
+  "21.1": "Giai đoạn 21 · <span>Đổi đường đua không còn bị khựng</span>",
+  "21.2": "Chạm vào là có phản hồi ngay",
+  "21.3": "Khi chọn đường đua trong menu, trò chơi phải dựng lại toàn bộ đường đua, và trang từng đứng yên 0,6 đến 3,5 giây như thể chưa chạm trúng. Nay nút <b>sáng lên ngay kèm vòng xoay</b>, hình cũ mờ dần, hình mới hiện dần khi đã sẵn sàng. Camera cũng hướng đúng ngay từ đầu, không còn giật từng nấc.",
+  "21.4": "Tìm xem thời gian mất ở đâu",
+  "21.5": "Đo mới biết khoảng ba phần tư thời gian là để biên dịch lại shader, những chương trình nhỏ vẽ ánh sáng và sương mù, vì mỗi đường đua có bầu trời riêng. Nay phần lớn việc đó <b>chạy ở chế độ nền</b> nên trang bị khựng ngắn hơn. Tổng thời gian chờ vẫn gần như cũ: khoảng 1 giây ở đồ họa thấp và vừa, 1,5 đến 3 giây ở mức cao.",
 },
 };
 </script>
