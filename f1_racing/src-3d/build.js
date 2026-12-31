@@ -2,13 +2,8 @@ const fs = require('fs'), D = __dirname + '/base/', REL = process.argv[2] === 'r
 let s = fs.readFileSync(D + 'index-2d.html', 'utf8').replace(/\r\n/g, '\n');
 const rep = (a, b, all) => { const n = s.split(a).length - 1; if (!n || (n > 1 && !all)) throw Error('patch ' + n + ': ' + a.slice(0, 60)); s = s.split(a).join(b); };
 // Real circuits: centrelines and measured heights given point by point. Only one made-up circuit is kept, for practice.
-const RC = JSON.parse(fs.readFileSync(D + 'circuits.json', 'utf8')), INFO = { Spa: ['Spa', '比利時 Belgium'], Sepang: ['Sepang', '馬來西亞 Malaysia'], Monza: ['Monza', '義大利 Italy'], Silverstone: ['Silverstone', '英國 Great Britain'], Monaco: ['Monaco', '蔚藍海岸 Riviera'] };
-{ const i = s.indexOf("  { name: 'Velocity'"), j = s.indexOf('\n];\n', i); if (i < 0 || j < 0) throw Error('track list'); s = s.slice(0, i) + Object.entries(INFO).map(([k, [n, t]]) => `  { name: '${n}', laps: 2, blurb: '${t}', open: true, h: ${JSON.stringify(RC[k].h)},\n    line: ${JSON.stringify(RC[k].line)} },`).join('\n') + s.slice(j); }
-rep("blurb: '混合彎道 · 入門'", "blurb: '虛構練習 Practice'");
-// every circuit is shown as English + Chinese; `name` stays the internal key for saves and scenery
-rep("let trackIndex = ", "const TITLES = { 'Apex GP': 'Apex GP 頂點', Spa: 'Spa 斯帕', Sepang: 'Sepang 雪邦', Monza: 'Monza 蒙札', Silverstone: 'Silverstone 銀石', Monaco: 'Monaco 摩納哥' }, titleOf = t => TITLES[t.name] || t.name;\nlet trackIndex = ");
-rep("fillText(track.name + ' · ", "fillText(titleOf(track) + ' · ", true);
-rep("(track.name || '')", "titleOf(track)"); rep('${TRACKS[r].name}</span>', '${titleOf(TRACKS[r])}</span>'); rep('${t.name}<small>', '${titleOf(t)}<small>');
+const RC = JSON.parse(fs.readFileSync(D + 'circuits.json', 'utf8')), REAL = ['Spa', 'Sepang', 'Monza', 'Silverstone', 'Monaco'];   // shown names and countries are in I18N (base/index-2d.html)
+{ const i = s.indexOf("  { name: 'Velocity'"), j = s.indexOf('\n];\n', i); if (i < 0 || j < 0) throw Error('track list'); s = s.slice(0, i) + REAL.map(k => `  { name: '${k}', laps: 2, open: true, h: ${JSON.stringify(RC[k].h)},\n    line: ${JSON.stringify(RC[k].line)} },`).join('\n') + s.slice(j); }
 rep("let trackIndex = +(localStorage.getItem('apexgp-track') ?? 1);   // default circuit: Velocity (index 1)", "let trackIndex = Math.min(TRACKS.length - 1, +(localStorage.getItem('apexgp-track') ?? 0) || 0);");
 rep("loadTrack(+(localStorage.getItem('apexgp-track') ?? 1));", "loadTrack(trackIndex);");
 rep("'apexgp-best:' + TRACKS[i].name", "'apexgp-best:' + TRACKS[i].name + (TRACKS[i].line ? ':real' : '')");   // lap records of the old, shorter versions no longer apply
@@ -24,9 +19,8 @@ rep("('apexgp3d-quali') ?? 'on')", "('apexgp3d-quali') ?? 'off')");
 rep('<title>Apex GP — Racing Sim</title>', '<title>Apex GP 3D 試作版</title>');
 rep('<h1>Apex GP</h1>', '<h1>Apex GP 3D</h1>');
 }
-rep('<button id="bPause">', '<button id="bView">🎥 視角 View</button>\n    <button id="bPause">');
-rep('        <span><kbd>R</kbd>', '        <span><kbd>V</kbd> 切換視角 View</span>\n        <span><kbd>R</kbd>');
-rep('第一人稱賽車模擬 First-person racing sim', '第一人稱 3D 賽車模擬 First-person 3D racing sim');
+rep('<button id="bPause"', '<button id="bView" data-t="btnView"></button>\n    <button id="bPause"');
+rep('        <span><kbd>R</kbd>', '        <span><kbd>V</kbd> <span data-t="kView"></span></span>\n        <span><kbd>R</kbd>');
 rep("window.devicePixelRatio || 1, 2)", "window.devicePixelRatio || 1, 1.25)");
 // when frames are slow, take more physics steps instead of running the race in slow motion
 rep("dt = Math.min(dt, 0.033);", "dt = Math.min(dt, 0.12);");
@@ -48,7 +42,7 @@ rep("        c.vx *= 0.78; c.vy *= 0.78; c.av *= 0.6; ", "        const rub = c.
 rep("  if (lim.surf === 'pit' || (car._pitState && inPitZone)) {", "  if ((lim.surf === 'pit' && car.ai) || (car._pitState && inPitZone)) {");
 rep("const sub = 2;", "const sub = Math.max(2, Math.ceil(dt / 0.0167 - 0.05));");
 // graphics settings fold away next to the controls; the speed-test box stays outside so folding never hides a running test
-rep('      </details>\n    </div>', '      </details>\n      <details id="gfxMore">\n        <summary>⚙️ 畫質設定 Graphics</summary>\n        <div id="gfxPick"></div>\n        <p class="keys" id="gfxInfo"></p>\n        <p class="keys"><button class="tchip" id="gfxRun" type="button">⏱ 測速（約 15 秒）</button></p>\n      </details>\n    </div>\n    <p class="keys" id="gfxTest"></p>');
+rep('      </details>\n    </div>', '      </details>\n      <details id="gfxMore">\n        <summary data-t="gfx"></summary>\n        <div id="gfxPick"></div>\n        <p class="keys" id="gfxInfo"></p>\n        <p class="keys"><button class="tchip" id="gfxRun" type="button" data-t="speed"></button></p>\n      </details>\n    </div>\n    <p class="keys" id="gfxTest"></p>');
 rep('#qualiPick, #modePick, #champBar {', '#qualiPick, #gfxPick, #modePick, #champBar {'); rep('#qualiPick .picklabel,', '#qualiPick .picklabel, #gfxPick .picklabel,');
 rep('</style>', '  #bar button, #overlay { backdrop-filter: none !important; }\n  #overlay #gfxTest { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); width: min(620px, 92vw); margin: 0; padding: 14px 18px; border-radius: 12px; background: #0b0f18; border: 1px solid #46e0a0; color: #eaf0ff; font-size: 15px; line-height: 1.8; z-index: 9; box-sizing: border-box; }\n  #overlay #gfxTest:empty { display: none; }\n  @media (min-width: 900px) { #overlay { gap: 11px; padding: 14px; } #overlay p { max-width: 860px; } #trackPick { max-width: 1000px; } }\n  @media (hover: hover) and (pointer: fine) { #pad { display: none; } }\n</style>');
 rep("logoImg.src = 'Nankang.png'", "logoImg.src = 'data:image/png;base64," + fs.readFileSync(__dirname + '/../Nankang.png').toString('base64') + "'");
@@ -56,7 +50,7 @@ rep("logoImg.src = 'Nankang.png'", "logoImg.src = 'data:image/png;base64," + fs.
 rep("function drawHud() {\n", "function drawHud() {\n  ctx.save(); ctx.translate(0, window.hudTop ? hudTop() : 0);\n");
 rep("  drawTelemetry();\n  drawDash();", "  drawTelemetry(); ctx.restore();\n  drawDash();");
 rep("ctx.fillText(gear === 0 ? 'N' : gear, x0 + pw * 0.18, baseY);", "const big = window.hudTop && hudTop() > 0, gx = x0 + pw * (big ? 0.28 : 0.18), sx = big ? x0 + pw * 0.64 : cxp;\n  ctx.fillText(gear === 0 ? 'N' : gear, gx, baseY);");
-rep("ctx.fillText('GEAR 檔', x0 + pw * 0.18,", "ctx.fillText('GEAR 檔', gx,");
+rep("ctx.fillText(tr('gear'), x0 + pw * 0.18,", "ctx.fillText(tr('gear'), gx,");
 rep("ctx.fillText(kmh, cxp, baseY + 3);", "ctx.fillText(kmh, sx, baseY + 3);"); rep("ctx.fillText('KM/H', cxp,", "ctx.fillText('KM/H', sx,");
 rep("  ctx.fillStyle = '#eef2fb'; ctx.font = '700 18px system-ui, sans-serif'; ctx.fillText(fmt(lapNow)", "  if (big) return;\n  ctx.fillStyle = '#eef2fb'; ctx.font = '700 18px system-ui, sans-serif'; ctx.fillText(fmt(lapNow)");
 const js = require('esbuild').buildSync({ entryPoints: [__dirname + '/src/main.js'], bundle: true, minify: true, format: 'iife', legalComments: 'none', write: false }).outputFiles[0].text.replace(/<\/script/gi, '<\\/script');

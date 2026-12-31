@@ -25,6 +25,8 @@ explained in plain language. 第一次玩?先看 **[`the-science.html`](the-scie
 
 ## 🕹️ From the main menu 主選單可選
 
+- **Language 語言** — 中文, English or Tiếng Việt (top right). The first visit follows your browser's language;
+  your pick is remembered. 右上角可切換中文、英文、越南文;第一次會依瀏覽器語言自動選擇,之後記住你的選擇。
 - **Mode 模式** — a **single race**, or a **6-round championship** with points for each
   round; your progress is saved, so you can stop and carry on later. 單場比賽,或六站**錦標賽**:每站依名次積分,進度會自動儲存,可以下次再繼續。
 - **Circuit 賽道** — six tracks to choose from (see below). 六條賽道任選(見下表)。

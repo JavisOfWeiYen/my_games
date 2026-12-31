@@ -66,6 +66,8 @@
     color: #cdd6ea; width: 30px; height: 30px; font-family: inherit; font-size: 13px; font-weight: 700;
     letter-spacing: 0; text-transform: none; cursor: pointer; padding: 0; }
   #overlay .nchip.on { border-color: #46e0a0; background: rgba(70,224,160,.16); color: #eaf0ff; }
+  #langPick { position: absolute; top: 12px; right: 12px; border: 1px solid rgba(120,135,165,.4); border-radius: 10px; background: #141a28; color: #cdd6ea; padding: 7px 10px; font-family: inherit; font-size: 13px; cursor: pointer; }
+  @media (max-width: 899px) { #overlay { padding-top: 56px; } }   /* keep the title clear of the language menu */
   /* secondary info stays folded so the menu itself is just the choices and the start button */
   #overlay .more { width: min(560px, 100%); flex-shrink: 0; display: flex; gap: 8px 18px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
   #overlay details[open] { flex: 0 0 100%; min-width: 0; }
@@ -84,58 +86,63 @@
   <canvas id="view"></canvas>
 
   <div id="bar">
-    <button id="bReset">↺ Reset 回起點</button>
-    <button id="bTelem">📊 數據 Export</button>
-    <button id="bPause">⏸ Pause</button>
+    <button id="bReset" data-t="btnReset"></button>
+    <button id="bTelem" data-t="btnExport"></button>
+    <button id="bPause" data-t="btnPause"></button>
   </div>
 
   <div id="pad">
     <div class="grp aux">
       <button class="ers" id="bErs">ERS ⚡</button>
       <button class="drs" id="bDrs">DRS</button>
-      <button class="tyre" id="bTyre">胎 TYRE</button>
+      <button class="tyre" id="bTyre" data-t="padTyre"></button>
     </div>
     <div class="grp left">
       <button id="bLeft">◀</button>
       <button id="bRight">▶</button>
     </div>
     <div class="grp right">
-      <button class="hand" id="bHand"><span>手煞</span></button>
+      <button class="hand" id="bHand"><span data-t="padHand"></span></button>
       <button class="brake" id="bBrake">▼</button>
       <button class="gas" id="bGas">▲</button>
     </div>
   </div>
 
   <div id="overlay">
+    <select id="langPick" aria-label="Language">
+      <option value="zh" lang="zh-Hant">🌐 中文</option>
+      <option value="en" lang="en">🌐 English</option>
+      <option value="vi" lang="vi">🌐 Tiếng Việt</option>
+    </select>
     <h1>Apex GP</h1>
-    <p>第一人稱賽車模擬 First-person racing sim</p>
+    <p id="ovText"></p>
     <div id="modePick"></div>
     <div id="trackPick"></div>
     <div id="champBar"></div>
     <div id="oppPick"></div>
     <div id="diffPick"></div>
     <div id="qualiPick"></div>
-    <button id="ovBtn">▶ Drive 開始</button>
+    <button id="ovBtn"></button>
     <div class="more">
       <details>
-        <summary>🎮 操作說明 Controls</summary>
+        <summary data-t="controls"></summary>
         <div class="keys">
-        <span><kbd>W ↑</kbd> 油門 Throttle</span>
-        <span><kbd>S ↓</kbd> 煞車 Brake</span>
-        <span><kbd>A D ← →</kbd> 轉向 Steer</span>
-        <span><kbd>Space</kbd> 手煞車 Handbrake</span>
-        <span><kbd>Shift</kbd> ERS 加速 Boost</span>
-        <span><kbd>F</kbd> DRS</span>
-        <span><kbd>T</kbd> 選進站胎 Pit tyre</span>
-        <span><kbd>R</kbd> 重新開始 Restart</span>
-        <span><kbd>P</kbd> 暫停 Pause</span>
+        <span><kbd>W ↑</kbd> <span data-t="kGas"></span></span>
+        <span><kbd>S ↓</kbd> <span data-t="kBrake"></span></span>
+        <span><kbd>A D ← →</kbd> <span data-t="kSteer"></span></span>
+        <span><kbd>Space</kbd> <span data-t="kHand"></span></span>
+        <span><kbd>Shift</kbd> <span data-t="kErs"></span></span>
+        <span><kbd>F</kbd> <span data-t="kDrs"></span></span>
+        <span><kbd>T</kbd> <span data-t="kTyre"></span></span>
+        <span><kbd>R</kbd> <span data-t="kReset"></span></span>
+        <span><kbd>P</kbd> <span data-t="kPause"></span></span>
         </div>
-        <p class="keys">🔧 在 PIT 停妥即換胎 Stop in the pit box for new tyres</p>
+        <p class="keys" data-t="pitTip"></p>
       </details>
     </div>
     <div class="links">
-      <a href="the-science.html">📖 賽車的科學 The Science</a>
-      <a href="the-making-of.html">🛠️ 開發歷程 The Making Of</a>
+      <a href="the-science.html" data-t="science"></a>
+      <a href="the-making-of.html" data-t="making"></a>
     </div>
   </div>
 </div>
@@ -152,6 +159,131 @@
 // ============================================================
 const $ = s => document.querySelector(s);
 const view = $('#view'), ctx = view.getContext('2d');
+
+// ===== 0. LANGUAGE =====
+// One language on screen at a time. To add one: append it to LANGS, add a column to I18N and an <option> to #langPick.
+const LANGS = ['zh', 'en', 'vi'], HTML_LANG = { zh: 'zh-Hant', en: 'en', vi: 'vi' };
+const I18N = {   // key: [中文, English, Tiếng Việt]
+  tagline: ['第一人稱 3D 賽車模擬', 'First-person 3D racing sim', 'Mô phỏng đua xe 3D góc nhìn thứ nhất'],
+  paused: ['暫停', 'Paused', 'Tạm dừng'],
+  breather: ['休息一下', 'Take a breather', 'Nghỉ một chút nhé'],
+  btnReset: ['↺ 回起點', '↺ Reset', '↺ Về\u00a0vạch'],
+  btnExport: ['📊 匯出數據', '📊 Export', '📊 Xuất'],
+  btnView: ['🎥 視角', '🎥 View', '🎥 Góc\u00a0nhìn'],
+  btnPause: ['⏸ 暫停', '⏸ Pause', '⏸ Dừng'],
+  padTyre: ['輪胎', 'TYRE', 'LỐP'],
+  padHand: ['手煞', 'HAND', 'Phanh tay'],
+  controls: ['🎮 操作說明', '🎮 Controls', '🎮 Điều khiển'],
+  kGas: ['油門', 'Throttle', 'Ga'],
+  kBrake: ['煞車', 'Brake', 'Phanh'],
+  kSteer: ['轉向', 'Steer', 'Lái'],
+  kHand: ['手煞車', 'Handbrake', 'Phanh tay'],
+  kErs: ['ERS 加速', 'ERS boost', 'Tăng tốc ERS'],
+  kDrs: ['DRS 減阻', 'DRS', 'DRS giảm cản'],
+  kTyre: ['選進站輪胎', 'Pit tyre', 'Chọn lốp thay'],
+  kView: ['切換視角', 'Change view', 'Đổi góc nhìn'],
+  kReset: ['重新開始', 'Restart', 'Chạy lại'],
+  kPause: ['暫停', 'Pause', 'Tạm dừng'],
+  pitTip: ['🔧 在維修區停妥就會換胎', '🔧 Stop in the pit box for new tyres', '🔧 Dừng đúng ô pit để thay lốp'],
+  science: ['📖 賽車的科學', '📖 The Science', '📖 Khoa học đua xe'],
+  making: ['🛠️ 開發歷程', '🛠️ The Making Of', '🛠️ Quá trình phát triển'],
+  mode: ['模式', 'MODE', 'CHẾ ĐỘ'],
+  single: ['單場', 'Single Race', 'Đua đơn'],
+  champ: ['錦標賽', 'Championship', 'Giải vô địch'],
+  rivals: ['對手', 'RIVALS', 'ĐỐI THỦ'],
+  level: ['難度', 'LEVEL', 'ĐỘ KHÓ'],
+  easy: ['容易', 'Easy', 'Dễ'],
+  hard: ['困難', 'Hard', 'Khó'],
+  quali: ['排位賽', 'QUALIFYING', 'PHÂN HẠNG'],
+  on: ['開', 'On', 'Bật'],
+  off: ['關', 'Off', 'Tắt'],
+  goQuali: ['🏁 開始排位', '🏁 Qualify', '🏁 Chạy phân hạng'],
+  goRace: ['▶ 開始', '▶ Drive', '▶ Bắt đầu'],
+  goChamp: ['🏆 開始錦標賽', '🏆 Start Championship', '🏆 Bắt đầu giải'],
+  goOn: ['▶ 繼續錦標賽 {0}', '▶ Continue: Round {0}', '▶ Tiếp tục: Chặng {0}'],
+  resume: ['▶ 繼續', '▶ Resume', '▶ Tiếp tục'],
+  round: ['第 {0} 站', 'Round {0}', 'Chặng {0}'],
+  newSeason: ['🆕 新賽季', '🆕 New Season', '🆕 Mùa giải mới'],
+  ready: ['準備', 'GET READY', 'CHUẨN BỊ'],
+  finish: ['🏁 完賽', '🏁 FINISH', '🏁 VỀ ĐÍCH'],
+  laps: ['{0} 圈', '{0} laps', '{0} vòng'],
+  you: ['你', 'YOU', 'BẠN'],
+  bestLap: ['最佳單圈 {0}', 'BEST LAP {0}', 'VÒNG NHANH NHẤT {0}'],
+  again: ['按 R 再比一場', 'Press R to race again', 'Nhấn R để đua lại'],
+  roundDone: ['🏁 完賽 第 {0} 站', '🏁 FINISH · Round {0}', '🏁 VỀ ĐÍCH · Chặng {0}'],
+  roundPts: ['本站積分', 'points this round', 'điểm chặng này'],
+  table: ['🏆 錦標賽積分榜', '🏆 CHAMPIONSHIP', '🏆 BẢNG ĐIỂM GIẢI'],
+  pts: ['{0} 分', '{0} pts', '{0} điểm'],
+  toChampion: ['按 Enter 看賽季冠軍', 'Press Enter for the champion', 'Nhấn Enter để xem nhà vô địch'],
+  toNext: ['按 Enter 下一站', 'Press Enter for the next round', 'Nhấn Enter sang chặng tiếp'],
+  champion: ['🏆 賽季冠軍', '🏆 CHAMPION', '🏆 NHÀ VÔ ĐỊCH'],
+  season: ['{0} 站賽季', '{0}-round season', 'mùa giải {0} chặng'],
+  toMenu: ['按 Enter 回主選單', 'Press Enter for the menu', 'Nhấn Enter về menu'],
+  qResult: ['⏱️ 排位結果', '⏱️ QUALIFYING', '⏱️ PHÂN HẠNG'],
+  grid: ['起跑順位', 'starting grid', 'thứ tự xuất phát'],
+  noTime: ['無時間', 'no time', 'không có'],
+  toRace: ['按 Enter 開始正賽', 'Press Enter to race', 'Nhấn Enter để vào đua'],
+  gear: ['檔位', 'GEAR', 'SỐ'],
+  lapN: ['第 {0} 圈', 'LAP {0}', 'VÒNG {0}'],
+  lapTime: ['本圈時間', 'LAP TIME', 'THỜI GIAN VÒNG'],
+  fuel: ['油量', 'FUEL', 'XĂNG'],
+  tyre: ['輪胎', 'TYRE', 'LỐP'],
+  pitTyre: ['進站胎', 'NEXT', 'LỐP PIT'],
+  qSession: ['排位賽', 'QUALI', 'PHÂN HẠNG'],
+  outLap: ['出場圈', 'OUT LAP', 'VÒNG RA'],
+  best: ['最佳 {0}', 'BEST {0}', 'NHANH NHẤT {0}'],
+  pitLimit: ['維修道 · 限速 90', 'PIT LANE · LIMIT 90', 'LÀN PIT · TỐI ĐA 90'],
+  gfx: ['⚙️ 畫質設定', '⚙️ Graphics', '⚙️ Đồ họa'],
+  auto: ['自動', 'Auto', 'Tự động'],
+  low: ['低', 'Low', 'Thấp'],
+  mid: ['中', 'Mid', 'Vừa'],
+  high: ['高', 'High', 'Cao'],
+  gpu: ['顯示晶片：{0}', 'Graphics chip: {0}', 'Chip đồ họa: {0}'],
+  noGpu: [' ⚠️ 瀏覽器沒有使用顯示卡，請開啟瀏覽器設定裡的「硬體加速」', ' ⚠️ The browser is not using your graphics card. Turn on hardware acceleration in its settings.', ' ⚠️ Trình duyệt không dùng card đồ họa. Hãy bật tăng tốc phần cứng trong phần cài đặt.'],
+  gfxSaved: ['已儲存。重新整理頁面後套用，目前的比賽會結束。', 'Saved. Reload the page to apply it; this will end the current race.', 'Đã lưu. Tải lại trang để áp dụng; cuộc đua hiện tại sẽ kết thúc.'],
+  speed: ['⏱ 測速（約 15 秒）', '⏱ Speed test (about 15 s)', '⏱ Đo tốc độ (khoảng 15 giây)'],
+  noTimer: ['這個瀏覽器不提供顯示晶片計時，無法測速。', 'This browser has no graphics timer, so the speed test cannot run.', 'Trình duyệt này không hỗ trợ đo thời gian đồ họa nên không thể đo tốc độ.'],
+  testing: ['測速中 {0}%，請不要切換視窗…', 'Testing {0}%, please keep this window in front…', 'Đang đo {0}%, vui lòng không chuyển cửa sổ…'],
+  testDone: ['測速結果（{0}，{1}，毫秒，越小越好）', 'Speed test ({0}, {1}, milliseconds, lower is better)', 'Kết quả đo ({0}, {1}, mili giây, càng nhỏ càng tốt)'],
+  testFail: ['測速失敗：{0}', 'Speed test failed: {0}', 'Đo tốc độ thất bại: {0}'],
+  pAll: ['全部', 'Everything', 'Tất cả'],
+  pSh: ['不畫影子', 'No shadows', 'Không bóng đổ'],
+  pTree: ['不畫樹', 'No trees', 'Không cây'],
+  pGrass: ['不畫草叢', 'No grass', 'Không cỏ'],
+  pCar: ['不畫車', 'No cars', 'Không xe'],
+  pGround: ['不畫地面', 'No ground', 'Không mặt đất'],
+  pStand: ['不畫看台雜物', 'No stands or props', 'Không khán đài'],
+  pSky: ['不畫天空', 'No sky', 'Không bầu trời'],
+  pAA: ['不做邊緣平滑', 'No edge smoothing', 'Không khử răng cưa'],
+  pHalf: ['解析度減半', 'Half resolution', 'Nửa độ phân giải'],
+  pAgain: ['全部（再測）', 'Everything (again)', 'Tất cả (đo lại)'],
+  'name:Apex GP': ['Apex GP', 'Apex GP', 'Apex GP'],
+  'name:Spa': ['斯帕', 'Spa', 'Spa'],
+  'name:Sepang': ['雪邦', 'Sepang', 'Sepang'],
+  'name:Monza': ['蒙札', 'Monza', 'Monza'],
+  'name:Silverstone': ['銀石', 'Silverstone', 'Silverstone'],
+  'name:Monaco': ['摩納哥', 'Monaco', 'Monaco'],
+  'sub:Apex GP': ['虛構練習', 'Practice', 'Tập luyện'],
+  'sub:Spa': ['比利時', 'Belgium', 'Bỉ'],
+  'sub:Sepang': ['馬來西亞', 'Malaysia', 'Malaysia'],
+  'sub:Monza': ['義大利', 'Italy', 'Ý'],
+  'sub:Silverstone': ['英國', 'Great Britain', 'Anh'],
+  'sub:Monaco': ['蔚藍海岸', 'Riviera', 'Riviera'],
+};
+let lang = (() => {
+  let saved = null; try { saved = localStorage.getItem('apexgp-lang'); } catch (e) {}
+  if (LANGS.includes(saved)) return saved;
+  for (const l of navigator.languages || [navigator.language || '']) { const c = l.slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
+  return 'en';
+})();
+const tr = (key, ...args) => I18N[key][LANGS.indexOf(lang)].replace(/\{(\d)\}/g, (m, i) => args[i]);
+const titleOf = t => I18N['name:' + t.name] ? tr('name:' + t.name) : t.name;      // `name` stays the internal key for saves and scenery
+const blurbOf = t => I18N['sub:' + t.name] ? tr('sub:' + t.name) : t.blurb || '';
+function applyLang() {
+  document.documentElement.lang = HTML_LANG[lang]; $('#langPick').value = lang;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = tr(el.dataset.t);
+}
+
 
 // sponsor logo, drawn as a decal on the cockpit dash (left of the instrument binnacle)
 const logoImg = new Image(); let logoReady = false;
@@ -1103,11 +1235,11 @@ function drawStartLights() {
   ctx.fillText(num, cx, cy + R * 1.4);
   // "GET READY" on a dark pill so it stays readable over the bright chequer/checker zone
   ctx.font = '700 ' + Math.round(R * 0.6) + 'px system-ui, sans-serif';
-  const gw = ctx.measureText('GET READY 準備').width;
+  const gw = ctx.measureText(tr('ready')).width;
   ctx.fillStyle = 'rgba(6,9,15,.78)';
   rrectP(cx - gw / 2 - R * 0.5, cy + R * 2.75, gw + R, R * 0.95, R * 0.24); ctx.fill();
   ctx.fillStyle = '#ffd24a';
-  ctx.fillText('GET READY 準備', cx, cy + R * 3.24);
+  ctx.fillText(tr('ready'), cx, cy + R * 3.24);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
 }
 function drawGo() {
@@ -1121,8 +1253,8 @@ function drawResults() {
   ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H);
   const cx = W / 2; let y = Math.max(60, H * 0.16);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText('🏁 完賽 FINISH', cx, y);
-  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(track.name + ' · ' + track.laps + ' 圈 laps', cx, y + 24);
+  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText(tr('finish'), cx, y);
+  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(titleOf(track) + ' · ' + tr('laps', track.laps), cx, y + 24);
   y += 58;
   const rowH = 40, w = Math.min(440, W * 0.86), x0 = cx - w / 2;
   (standings || []).forEach((c, i) => {
@@ -1133,13 +1265,13 @@ function drawResults() {
     ctx.fillText('P' + (i + 1), x0 + 16, y + 24);
     ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(x0 + 64, y + 17, 7, 0, 7); ctx.fill();
     ctx.fillStyle = isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 16px system-ui, sans-serif';
-    ctx.fillText(isP ? 'YOU 你' : c.name, x0 + 80, y + 23);
+    ctx.fillText(isP ? tr('you') : c.name, x0 + 80, y + 23);
     y += rowH;
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif';
-  ctx.fillText('BEST 最佳單圈 ' + fmt(best), cx, y + 18);
+  ctx.fillText(tr('bestLap', fmt(best)), cx, y + 18);
   ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText('按 R 再比一場　·　R to race again', cx, y + 42);
+  ctx.fillText(tr('again'), cx, y + 42);
   ctx.textAlign = 'left';
 }
 // championship results panel: this round's finishing order + points gained, then the cumulative
@@ -1149,9 +1281,9 @@ function drawChampResults() {
   const cx = W / 2; let y = Math.max(66, H * 0.1);   // clear the top button bar
   ctx.textAlign = 'center';
   ctx.fillStyle = '#eaf0ff'; ctx.font = '900 26px system-ui, sans-serif';
-  ctx.fillText('🏁 完賽 Round ' + champ.round + '/' + TRACKS.length, cx, y);   // champ.round = the round just completed
+  ctx.fillText(tr('roundDone', champ.round + '/' + TRACKS.length), cx, y);   // champ.round = the round just completed
   ctx.fillStyle = '#9fb0cf'; ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText(track.name + ' · 本站積分 points this round', cx, y + 20);
+  ctx.fillText(titleOf(track) + ' · ' + tr('roundPts'), cx, y + 20);
   y += 42;
   const w = Math.min(460, W * 0.9), x0 = cx - w / 2;
   const n = (standings || []).length;
@@ -1164,14 +1296,14 @@ function drawChampResults() {
     ctx.fillText('P' + (i + 1), x0 + 12, y + rh / 2 + 2);
     ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(x0 + 50, y + rh / 2 - 2, 5, 0, 7); ctx.fill();
     ctx.fillStyle = isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 13px system-ui, sans-serif';
-    ctx.fillText(isP ? 'YOU 你' : c.name, x0 + 62, y + rh / 2 + 2);
+    ctx.fillText(isP ? tr('you') : c.name, x0 + 62, y + rh / 2 + 2);
     ctx.textAlign = 'right'; ctx.fillStyle = gain ? '#ffd24a' : '#6f80a0'; ctx.font = '800 13px system-ui, sans-serif';
     ctx.fillText(gain ? ('+' + gain) : '—', x0 + w - 12, y + rh / 2 + 2);
     y += rh;
   });
   y += 16;
   ctx.textAlign = 'center'; ctx.fillStyle = '#9fb0cf'; ctx.font = '700 13px system-ui, sans-serif';
-  ctx.fillText('🏆 錦標賽積分榜 CHAMPIONSHIP', cx, y); y += 18;
+  ctx.fillText(tr('table'), cx, y); y += 18;
   const table = champTable();
   const rh2 = Math.min(26, Math.max(17, (H * 0.28) / Math.max(1, table.length)));
   table.forEach((r, i) => {
@@ -1181,14 +1313,14 @@ function drawChampResults() {
     ctx.fillText((i + 1) + '.', x0 + 12, y + rh2 / 2 + 2);
     ctx.fillStyle = r.col; ctx.beginPath(); ctx.arc(x0 + 42, y + rh2 / 2 - 2, 5, 0, 7); ctx.fill();
     ctx.fillStyle = r.isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 12px system-ui, sans-serif';
-    ctx.fillText(r.isP ? 'YOU 你' : r.name, x0 + 54, y + rh2 / 2 + 2);
+    ctx.fillText(r.isP ? tr('you') : r.name, x0 + 54, y + rh2 / 2 + 2);
     ctx.textAlign = 'right'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#cdd6ea'; ctx.font = '800 12px system-ui, sans-serif';
-    ctx.fillText(r.pts + ' pts', x0 + w - 12, y + rh2 / 2 + 2);
+    ctx.fillText(tr('pts', r.pts), x0 + w - 12, y + rh2 / 2 + 2);
     y += rh2;
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 12px system-ui, sans-serif';
-  const nextTxt = (champ.round >= TRACKS.length) ? '按 Enter 看賽季冠軍　·　ENTER for champion'
-                                                  : '按 Enter 下一站　·　ENTER Next Round';
+  const nextTxt = (champ.round >= TRACKS.length) ? tr('toChampion')
+                                                  : tr('toNext');
   ctx.fillText(nextTxt, cx, y + 20);
   ctx.textAlign = 'left';
 }
@@ -1199,12 +1331,12 @@ function drawChampScreen() {
   const table = champTable(), champion = table[0];
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd24a'; ctx.font = '900 30px system-ui, sans-serif';
-  ctx.fillText('🏆 賽季冠軍 CHAMPION', cx, y); y += 40;
+  ctx.fillText(tr('champion'), cx, y); y += 40;
   ctx.fillStyle = champion.col; ctx.beginPath(); ctx.arc(cx, y - 2, 12, 0, 7); ctx.fill(); y += 30;
   ctx.fillStyle = '#eaf0ff'; ctx.font = '900 26px system-ui, sans-serif';
-  ctx.fillText(champion.isP ? 'YOU 你！' : champion.name, cx, y); y += 22;
+  ctx.fillText(champion.isP ? tr('you') : champion.name, cx, y); y += 22;
   ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif';
-  ctx.fillText(champion.pts + ' pts · ' + TRACKS.length + ' 站賽季 season', cx, y); y += 32;
+  ctx.fillText(tr('pts', champion.pts) + ' · ' + tr('season', TRACKS.length), cx, y); y += 32;
   const w = Math.min(440, W * 0.86), x0 = cx - w / 2;
   const rh = Math.min(32, Math.max(20, (H * 0.44) / Math.max(1, table.length)));
   table.forEach((r, i) => {
@@ -1214,13 +1346,13 @@ function drawChampScreen() {
     ctx.fillText((i + 1) + '.', x0 + 14, y + rh / 2 + 2);
     ctx.fillStyle = r.col; ctx.beginPath(); ctx.arc(x0 + 48, y + rh / 2 - 2, 6, 0, 7); ctx.fill();
     ctx.fillStyle = r.isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 14px system-ui, sans-serif';
-    ctx.fillText(r.isP ? 'YOU 你' : r.name, x0 + 62, y + rh / 2 + 2);
+    ctx.fillText(r.isP ? tr('you') : r.name, x0 + 62, y + rh / 2 + 2);
     ctx.textAlign = 'right'; ctx.fillStyle = i === 0 ? '#ffd24a' : '#cdd6ea'; ctx.font = '800 14px system-ui, sans-serif';
-    ctx.fillText(r.pts + ' pts', x0 + w - 14, y + rh / 2 + 2);
+    ctx.fillText(tr('pts', r.pts), x0 + w - 14, y + rh / 2 + 2);
     y += rh;
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText('按 Enter 回主選單　·　ENTER for menu', cx, y + 22);
+  ctx.fillText(tr('toMenu'), cx, y + 22);
   ctx.textAlign = 'left';
 }
 // qualifying classification panel: every car's best quali lap and the grid slot it earned.
@@ -1228,8 +1360,8 @@ function drawQualiResults() {
   ctx.fillStyle = 'rgba(6,9,15,.80)'; ctx.fillRect(0, 0, W, H);
   const cx = W / 2; let y = Math.max(56, H * 0.13);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText('⏱️ 排位結果 QUALIFYING', cx, y);
-  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(track.name + ' · 起跑順位 starting grid', cx, y + 24);
+  ctx.fillStyle = '#eaf0ff'; ctx.font = '900 32px system-ui, sans-serif'; ctx.fillText(tr('qResult'), cx, y);
+  ctx.fillStyle = '#9fb0cf'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(titleOf(track) + ' · ' + tr('grid'), cx, y + 24);
   y += 54;
   const rows = qualiClass || [], rowH = Math.min(36, Math.max(24, (H * 0.62) / Math.max(1, rows.length)));
   const w = Math.min(460, W * 0.88), x0 = cx - w / 2;
@@ -1242,18 +1374,18 @@ function drawQualiResults() {
     ctx.fillText('P' + (i + 1), x0 + 14, y + rowH / 2 + 2);
     ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(x0 + 60, y + rowH / 2 - 3, 6, 0, 7); ctx.fill();
     ctx.fillStyle = isP ? '#46e0a0' : '#dbe3f2'; ctx.font = '700 15px system-ui, sans-serif';
-    ctx.fillText(isP ? 'YOU 你' : c.name, x0 + 74, y + rowH / 2 + 2);
+    ctx.fillText(isP ? tr('you') : c.name, x0 + 74, y + rowH / 2 + 2);
     // right-aligned: best quali lap, or a gap to pole, or "無時間 no time"
     ctx.textAlign = 'right'; ctx.font = '700 14px system-ui, sans-serif';
     if (c.qBest) {
       ctx.fillStyle = i === 0 ? '#ffd24a' : '#cdd6ea';
       const label = (i === 0 || !pole) ? fmt(c.qBest) : ('+' + ((c.qBest - pole) / 1000).toFixed(3));
       ctx.fillText(label, x0 + w - 14, y + rowH / 2 + 2);
-    } else { ctx.fillStyle = '#6f80a0'; ctx.fillText('無時間 no time', x0 + w - 14, y + rowH / 2 + 2); }
+    } else { ctx.fillStyle = '#6f80a0'; ctx.fillText(tr('noTime'), x0 + w - 14, y + rowH / 2 + 2); }
     y += rowH;
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#7f8ba6'; ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText('按 Enter 開始正賽　·　ENTER to race', cx, y + 26);
+  ctx.fillText(tr('toRace'), cx, y + 26);
   ctx.textAlign = 'left';
 }
 // interpolated road cross-section ("rib") at parameter t in [0,1] between pts[i] and pts[i+1]
@@ -2006,11 +2138,11 @@ function drawDash() {
   ctx.textAlign = 'center';
   ctx.fillStyle = rpm > 0.93 ? '#ff5a5f' : '#46e0a0'; ctx.font = '800 38px system-ui, sans-serif';
   ctx.fillText(gear === 0 ? 'N' : gear, x0 + pw * 0.18, baseY);
-  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 9px system-ui, sans-serif'; ctx.fillText('GEAR 檔', x0 + pw * 0.18, y0 + ph - 10);
+  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 9px system-ui, sans-serif'; ctx.fillText(tr('gear'), x0 + pw * 0.18, y0 + ph - 10);
   ctx.fillStyle = '#eef2fb'; ctx.font = '800 44px system-ui, sans-serif'; ctx.fillText(kmh, cxp, baseY + 3);
   ctx.fillStyle = '#7f8ba6'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText('KM/H', cxp, y0 + ph - 10);
   ctx.fillStyle = '#eef2fb'; ctx.font = '700 18px system-ui, sans-serif'; ctx.fillText(fmt(lapNow), x0 + pw * 0.82, baseY - 8);
-  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 9px system-ui, sans-serif'; ctx.fillText('本圈 LAP ' + lap, x0 + pw * 0.82, y0 + ph - 10);
+  ctx.fillStyle = '#7f8ba6'; ctx.font = '600 9px system-ui, sans-serif'; ctx.fillText(tr('lapN', lap), x0 + pw * 0.82, y0 + ph - 10);
 }
 // telemetry bars (top-left): ERS battery, fuel, tyre compound/wear/temp, DRS
 function drawTelemetry() {
@@ -2024,10 +2156,10 @@ function drawTelemetry() {
     y += 24;
   };
   row('ERS', car.ers, car.ersOn ? '#7af0ff' : '#3aa6d6', Math.round(car.ers * 100) + '%', car.ersOn);
-  row('FUEL 油', car.fuel, car.fuel < 0.12 ? '#ff5a5f' : '#9be88a', Math.round(car.fuel * 100) + '%', false);
+  row(tr('fuel'), car.fuel, car.fuel < 0.12 ? '#ff5a5f' : '#9be88a', Math.round(car.fuel * 100) + '%', false);
   // tyre: compound chip + remaining-life bar + temperature
   const comp = COMPOUNDS[car.tyre.compound], tw = car.tyre;
-  ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cf'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText('TYRE 胎', x, y - 2);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cf'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText(tr('tyre'), x, y - 2);
   const dT = Math.abs(tw.temp - comp.opt), tcol = dT < 12 ? '#9be88a' : dT < 28 ? '#ffd24a' : '#ff5a5f';
   ctx.textAlign = 'right'; ctx.fillStyle = tcol; ctx.fillText(Math.round(tw.temp) + '°C', x + w, y - 2); ctx.textAlign = 'left';
   ctx.fillStyle = comp.col; ctx.beginPath(); ctx.arc(x + 7, y + 3, 7, 0, 7); ctx.fill();
@@ -2041,7 +2173,7 @@ function drawTelemetry() {
   ctx.fillStyle = car.drs ? '#06210f' : '#8595b2'; ctx.font = '800 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('DRS', x + 23, y + 11); ctx.textAlign = 'left';
   const nc = COMPOUNDS[nextCompound];
   ctx.fillStyle = 'rgba(120,135,165,.18)'; rrectP(x + 52, y, 74, 15, 4); ctx.fill();
-  ctx.fillStyle = '#8595b2'; ctx.font = '700 9px system-ui, sans-serif'; ctx.fillText('PIT 胎', x + 58, y + 11);
+  ctx.fillStyle = '#8595b2'; ctx.font = '700 9px system-ui, sans-serif'; ctx.fillText(tr('pitTyre'), x + 58, y + 11);
   ctx.fillStyle = nc.col; ctx.beginPath(); ctx.arc(x + 112, y + 7.5, 6, 0, 7); ctx.fill();
   ctx.fillStyle = '#10131a'; ctx.font = '800 8px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(nc.key, x + 112, y + 10.5); ctx.textAlign = 'left';
 }
@@ -2049,14 +2181,14 @@ function drawHud() {
   // top-left: lap count + best lap (the live lap time lives on the dash)
   ctx.textAlign = 'left';
   if (qualifying) {                                    // quali: position is meaningless — show the session state
-    ctx.fillStyle = '#ffd24a'; ctx.font = '800 16px system-ui, sans-serif'; ctx.fillText('QUALI 排位', 16, 30);
+    ctx.fillStyle = '#ffd24a'; ctx.font = '800 16px system-ui, sans-serif'; ctx.fillText(tr('qSession'), 16, 30);
     ctx.fillStyle = '#9fb0cf'; ctx.font = '600 12px system-ui, sans-serif';
-    ctx.fillText(lap < 1 ? 'OUT LAP 出圈' : ('LAP 圈 ' + Math.min(lap, 2) + ' / 2'), 16, 50);
-    ctx.fillStyle = '#6f80a0'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText('BEST 最佳 ' + fmt(car.qBest), 16, 70);
+    ctx.fillText(lap < 1 ? tr('outLap') : tr('lapN', Math.min(lap, 2) + ' / 2'), 16, 50);
+    ctx.fillStyle = '#6f80a0'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText(tr('best', fmt(car.qBest)), 16, 70);
   } else {
     ctx.fillStyle = '#eaf0ff'; ctx.font = '800 16px system-ui, sans-serif'; ctx.fillText('P' + racePosition() + ' / ' + allCars.length, 16, 30);
-    ctx.fillStyle = '#9fb0cf'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText('LAP 圈 ' + Math.max(1, lap) + (track.laps ? ' / ' + track.laps : ''), 16, 50);
-    ctx.fillStyle = '#6f80a0'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText('BEST 最佳 ' + fmt(best), 16, 70);
+    ctx.fillStyle = '#9fb0cf'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText(tr('lapN', Math.max(1, lap) + (track.laps ? ' / ' + track.laps : '')), 16, 50);
+    ctx.fillStyle = '#6f80a0'; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText(tr('best', fmt(best)), 16, 70);
   }
   // sector splits: this lap's completed sectors, green when they're the session best
   ctx.font = '600 11px system-ui, sans-serif';
@@ -2071,7 +2203,7 @@ function drawHud() {
     ctx.fillStyle = d <= 0 ? '#46e0a0' : '#ff5a5f'; ctx.font = '800 12px system-ui, sans-serif';
     ctx.fillText((d <= 0 ? '' : '+') + d.toFixed(2), 16 + 3 * 58, 88);
   }
-  ctx.fillStyle = '#5a6a88'; ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText('🏁 ' + (track.name || ''), 16, 106);
+  ctx.fillStyle = '#5a6a88'; ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText('🏁 ' + titleOf(track), 16, 106);
   drawTelemetry();
   drawDash();
   drawLogo();
@@ -2087,7 +2219,7 @@ function drawHud() {
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,210,74,.92)'; rrectP(W / 2 - 92, 14, 184, 26, 8); ctx.fill();
     ctx.fillStyle = '#14171d'; ctx.font = '800 13px system-ui, sans-serif';
-    ctx.fillText('PIT LANE · 限速 90', W / 2, 32);
+    ctx.fillText(tr('pitLimit'), W / 2, 32);
     ctx.textAlign = 'left';
   }
 }
@@ -2474,7 +2606,7 @@ function loadTrack(i, persist = true) {
 const trackPick = $('#trackPick');
 function renderTrackPicker() {
   trackPick.innerHTML = TRACKS.map((t, i) =>
-    `<button class="tchip${i === trackIndex ? ' on' : ''}" data-i="${i}">${t.name}<small>${t.blurb || ''}</small></button>`).join('');
+    `<button class="tchip${i === trackIndex ? ' on' : ''}" data-i="${i}">${titleOf(t)}<small>${blurbOf(t)}</small></button>`).join('');
 }
 trackPick.addEventListener('click', e => {
   const btn = e.target.closest('.tchip'); if (!btn) return;
@@ -2482,7 +2614,7 @@ trackPick.addEventListener('click', e => {
 });
 const oppPick = $('#oppPick');
 function renderOppPicker() {
-  oppPick.innerHTML = '<span class="picklabel">對手 RIVALS</span>' +
+  oppPick.innerHTML = `<span class="picklabel">${tr('rivals')}</span>` +
     Array.from({ length: ALL_RIVALS.length + 1 }, (_, n) =>
       `<button class="nchip${n === numRivals ? ' on' : ''}" data-n="${n}">${n}</button>`).join('');
 }
@@ -2492,8 +2624,8 @@ oppPick.addEventListener('click', e => {
 });
 const diffPick = $('#diffPick');
 function renderDiffPicker() {
-  diffPick.innerHTML = '<span class="picklabel">難度 LEVEL</span>' +
-    [['easy', '容易 Easy'], ['hard', '困難 Hard']].map(([d, label]) =>
+  diffPick.innerHTML = `<span class="picklabel">${tr('level')}</span>` +
+    [['easy', tr('easy')], ['hard', tr('hard')]].map(([d, label]) =>
       `<button class="tchip${d === difficulty ? ' on' : ''}" data-d="${d}">${label}</button>`).join('');
 }
 diffPick.addEventListener('click', e => {
@@ -2502,19 +2634,22 @@ diffPick.addEventListener('click', e => {
 });
 const qualiPick = $('#qualiPick');
 function renderQualiPicker() {
-  qualiPick.innerHTML = '<span class="picklabel">排位賽 QUALIFYING</span>' +
-    [[true, '開 ON'], [false, '關 OFF']].map(([v, label]) =>
+  qualiPick.innerHTML = `<span class="picklabel">${tr('quali')}</span>` +
+    [[true, tr('on')], [false, tr('off')]].map(([v, label]) =>
       `<button class="tchip${v === qualiOn ? ' on' : ''}" data-q="${v ? 1 : 0}">${label}</button>`).join('');
 }
-// the start button: single race reads QUALIFY / Drive; championship reads 繼續 / 開始 with the round.
+// title, tagline and the big button: paused reads Resume; single race Qualify / Drive; championship start / continue with the round.
+const GAME_TITLE = $('#overlay h1').textContent;
 function updateStartLabel() {
   const b = $('#ovBtn'); if (!b) return;
-  if (champMode) {
+  $('#overlay h1').textContent = paused ? tr('paused') : GAME_TITLE; $('#ovText').textContent = tr(paused ? 'breather' : 'tagline');
+  if (paused) b.textContent = tr('resume');
+  else if (champMode) {
     const r = (champ && champ.round < TRACKS.length) ? champ.round : 0;
     b.textContent = (champ && champ.round > 0 && champ.round < TRACKS.length)
-      ? ('繼續錦標賽 Round ' + (r + 1) + '/' + TRACKS.length)
-      : '🏆 開始錦標賽 Championship';
-  } else b.textContent = qualiOn ? '🏁 開始排位 QUALIFY' : '▶ Drive 開始';
+      ? tr('goOn', (r + 1) + '/' + TRACKS.length)
+      : tr('goChamp');
+  } else b.textContent = tr(qualiOn ? 'goQuali' : 'goRace');
 }
 qualiPick.addEventListener('click', e => {
   const btn = e.target.closest('.tchip'); if (!btn) return;
@@ -2524,8 +2659,8 @@ qualiPick.addEventListener('click', e => {
 // (the round locks the track) and shows the season bar instead; see renderChampBar.
 const modePick = $('#modePick'), champBar = $('#champBar');
 function renderModePicker() {
-  modePick.innerHTML = '<span class="picklabel">模式 MODE</span>' +
-    [[false, '單場 Single Race'], [true, '錦標賽 Championship']].map(([v, label]) =>
+  modePick.innerHTML = `<span class="picklabel">${tr('mode')}</span>` +
+    [[false, tr('single')], [true, tr('champ')]].map(([v, label]) =>
       `<button class="tchip${v === champMode ? ' on' : ''}" data-m="${v ? 1 : 0}">${label}</button>`).join('');
 }
 // the season bar (championship only): the round to play + a secondary New Season button once a season is under way.
@@ -2535,8 +2670,8 @@ function renderChampBar() {
   const r = (champ && champ.round < TRACKS.length) ? champ.round : 0;
   const inProg = champ && champ.round > 0 && champ.round < TRACKS.length;
   champBar.innerHTML =
-    `<span class="picklabel">🏆 Round ${r + 1}/${TRACKS.length} · ${TRACKS[r].name}</span>` +
-    (inProg ? `<button class="tchip" id="champNew">🆕 新賽季 New Season</button>` : '');
+    `<span class="picklabel">🏆 ${tr('round', (r + 1) + '/' + TRACKS.length)} · ${titleOf(TRACKS[r])}</span>` +
+    (inProg ? `<button class="tchip" id="champNew">${tr('newSeason')}</button>` : '');
 }
 modePick.addEventListener('click', e => {
   const btn = e.target.closest('.tchip'); if (!btn) return;
@@ -2612,7 +2747,7 @@ function startRaceFromQuali() {
 function resetToStart() { if (champScreen) return; qualiClass = null; qualifying = false; beginRace(qualiOrder); running = true; paused = false; }
 function togglePause() {
   if (!started || !running) return; paused = !paused; const ov = $('#overlay');
-  if (paused) { ov.querySelector('h1').textContent = 'Paused'; ov.querySelector('p').innerHTML = 'Take a breather. 暫停中'; ov.querySelector('#ovBtn').textContent = '▶ Resume 繼續'; ov.classList.remove('hidden'); }
+  if (paused) { updateStartLabel(); ov.classList.remove('hidden'); }
   else ov.classList.add('hidden');
 }
 $('#ovBtn').addEventListener('click', () => { if (paused) togglePause(); else startFromMenu(); });
@@ -2667,8 +2802,13 @@ if (champ && champ.round < TRACKS.length) {
 }
 applyDifficulty();
 loadTrack(champMode ? champ.round : trackIndex, !champMode);   // championship: preview the round track (don't clobber the single pick)
-renderTrackPicker(); renderOppPicker(); renderDiffPicker(); renderQualiPicker();
-renderModePicker(); renderChampBar(); updateStartLabel(); resize(); requestAnimationFrame(loop);
+function renderMenu() { applyLang(); renderTrackPicker(); renderOppPicker(); renderDiffPicker(); renderQualiPicker(); renderModePicker(); renderChampBar(); updateStartLabel(); }
+$('#langPick').addEventListener('change', e => {
+  lang = e.target.value; try { localStorage.setItem('apexgp-lang', lang); } catch (x) {}
+  renderMenu(); e.target.blur(); dispatchEvent(new Event('langchange'));   // the canvas picks the new language up on its next frame
+});
+$('#langPick').addEventListener('keydown', e => e.stopPropagation());   // arrows and Enter belong to the menu here, not to the car
+renderMenu(); resize(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
