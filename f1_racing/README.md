@@ -3,12 +3,12 @@
 A first-person **3D** racing **simulator** (not an arcade game): real tyre grip and slip,
 weight transfer, lock-ups and catchable slides — you really *drive* it, from the
 cockpit with a steering wheel, **racing up to 7 AI rivals** styled after real 2026
-F1 teams, on seven circuits that each have their own scenery.
+F1 teams, on five real circuits rebuilt at true scale and one practice track.
 
 第一人稱 **3D** 賽車**模擬**(不是街機):真實的輪胎抓地與滑移、配重轉移、煞車鎖死與可控甩尾
-— 你是真的在「開」車,從座艙裡握著方向盤,跟**最多 7 台 AI 對手**(取材自 2026 真實 F1 車隊)同場競速,七條賽道各有不同的風景。
+— 你是真的在「開」車,從座艙裡握著方向盤,跟**最多 7 台 AI 對手**(取材自 2026 真實 F1 車隊)同場競速,五條依真實比例重建的賽道,加一條練習賽道。
 
-![Apex GP — Monaco, cockpit view 摩納哥座艙視角](screenshot.png)
+![Apex GP — Spa, cockpit view 斯帕座艙視角](screenshot.png)
 
 ## ▶️ Play 開始玩
 
@@ -25,9 +25,9 @@ explained in plain language. 第一次玩?先看 **[`the-science.html`](the-scie
 
 ## 🕹️ From the main menu 主選單可選
 
-- **Mode 模式** — a **single race**, or a **7-round championship** with points for each
-  round; your progress is saved, so you can stop and carry on later. 單場比賽,或七站**錦標賽**:每站依名次積分,進度會自動儲存,可以下次再繼續。
-- **Circuit 賽道** — seven tracks to choose from (see below). 七條賽道任選(見下表)。
+- **Mode 模式** — a **single race**, or a **6-round championship** with points for each
+  round; your progress is saved, so you can stop and carry on later. 單場比賽,或六站**錦標賽**:每站依名次積分,進度會自動儲存,可以下次再繼續。
+- **Circuit 賽道** — six tracks to choose from (see below). 六條賽道任選(見下表)。
 - **Rivals 對手** — race **0 to 7** opponents (default 5). 同場對手 0–7 台(預設 5 台)。
 - **Difficulty 難度** — **Easy 容易** (clean, careful AI) or **Hard 困難** (aggressive,
   fastest-lap AI that brakes late and runs to — sometimes past — the limit). 容易(乾淨保守)或困難(積極、晚煞車、逼極限、偶爾跑寬)。
@@ -43,13 +43,19 @@ explained in plain language. 第一次玩?先看 **[`the-science.html`](the-scie
 
 | Circuit 賽道 | Laps 圈數 | Scenery 風景 |
 |---|---|---|
-| **Apex GP** | 3 | Golden hour, with a Ferris wheel 黃昏的摩天輪 |
-| **Velocity** | 3 | Wheat fields and wind turbines 麥田與風力發電機 |
-| **Hairpin Park** | 2 | Cherry trees and a pond 櫻花與池塘 |
-| **Monza** | 4 | Dense woods and the old banking 濃密森林與舊的傾斜彎道 |
-| **Silverstone** | 3 | An old airfield under a grey sky 灰色天空下的舊機場 |
-| **Spa** | 3 | Misty hills and conifers 霧中的山丘與針葉林 |
-| **Monaco** | 3 | Harbour, hillside town and a seaside tunnel 港口、山坡小鎮與海邊隧道 |
+| **Apex GP 頂點** | 3 | Fictional practice track at golden hour 虛構的練習賽道,黃昏時分 |
+| **Spa 斯帕** | 2 | Misty Ardennes hills, Eau Rouge and Raidillon 霧中的山丘、紅水彎與 Raidillon |
+| **Sepang 雪邦** | 2 | Leaf-shaped stand roofs, palms, teal kerbs 葉片造型看台、棕櫚樹、藍綠色路緣石 |
+| **Monza 蒙札** | 2 | Dense woods and long straights 濃密森林與長直線 |
+| **Silverstone 銀石** | 2 | An old airfield with fast S-bends 舊機場與高速 S 彎 |
+| **Monaco 摩納哥** | 2 | Walls close to the road, harbour and tunnel 貼近路面的圍牆、港口與隧道 |
+
+The five real circuits follow the real centreline and hills at true scale; the kerbs, walls and
+stands were checked against onboard laps. A few things differ on purpose: the road is wider than in
+real life so there is room to race, Monaco is enlarged 1.3×, and the sponsors are made up.
+Credits for the map data are [at the end](#-map-data-賽道資料來源).
+五條真實賽道依實際中線與高低起伏、以真實比例重建,路緣石、圍牆和看台對照過車載影片。有幾處是刻意不同:
+路面比實際寬(才有空間超車)、Monaco 放大 1.3 倍、廣告品牌都是虛構的。地圖資料的來源列在[文末](#-map-data-賽道資料來源)。
 
 ## 🚦 A race 一場比賽
 
@@ -97,6 +103,8 @@ choose the compound for your next stop, then dive into the **pit lane**
 
 - **Brake before the corner, not in it. 進彎前先煞車,別在彎中才煞。** Braking and turning
   at the same time uses up all the grip and pushes you wide. 邊煞邊轉會用光抓地力而推頭跑寬。
+- **Hairpins 髮夾彎**: brake down to about 60 km/h in a straight line, then turn — no handbrake needed.
+  先直線煞到時速約 60 公里再轉,不必用手煞甩尾。
 - Hit the **apex** (clip the inside kerb) and feed the throttle back in on the way out.
   切 **Apex**(貼著內側路肩),出彎再慢慢補油。
 - Run onto the grass and you'll slow right down — lift off and steer back onto the
@@ -114,8 +122,8 @@ One self-contained **HTML** file, drawn in 3D with **WebGL** through
 - **Physics** — a two-axle (bicycle) model with per-tyre slip angles and a
   friction-circle grip limit; power-limited engine, rolling + aero drag, weight
   transfer, tyre temperature/wear, ERS & DRS.
-- **Tracks as data** — each circuit is just a list of control points splined into a
-  Catmull-Rom centreline; the same physics & renderer drive any track,
+- **Tracks as data** — a circuit is a centreline: a few control points splined together for
+  the practice track, measured points and heights for the real ones; the same physics & renderer drive any track,
   and each circuit adds its own sky, light, plants and landmarks.
 - **AI rivals** — every car (player and AI) runs the *same* `step()` physics; an AI
   driver reads the track ahead, computes a safe corner speed and decides
@@ -124,7 +132,7 @@ One self-contained **HTML** file, drawn in 3D with **WebGL** through
   Canvas 2D. The original 2D view is still inside as the fallback.
 
 單一 **HTML** 檔,用 **WebGL** 畫 3D,three.js r188(MIT 授權)已經打包在裡面。重點:雙軸(自行車)物理模型+每輪滑移角
-與抓地力圓、功率受限引擎、配重轉移、輪胎溫度磨耗、ERS/DRS;賽道資料化(Catmull-Rom 中線),每條賽道另有自己的天空、光線、植物與地標;
+與抓地力圓、功率受限引擎、配重轉移、輪胎溫度磨耗、ERS/DRS;賽道資料化(練習賽道用控制點,真實賽道用實測中線與高度),每條賽道另有自己的天空、光線、植物與地標;
 所有車共用同一套物理,AI 看前方算安全速度再決定油門煞車轉向,並有動量碰撞與側撞偏轉;
 3D 場景有座艙與追車兩種視角,儀表資訊用 Canvas 2D 疊在上面,原本的 2D 畫面保留作為備用。
 
@@ -135,3 +143,16 @@ One self-contained **HTML** file, drawn in 3D with **WebGL** through
 See the **[development log](the-making-of.html)** for how it was built, step by step,
 and [`SPEC.md`](SPEC.md) for the original design spec. 逐步開發歷程見
 **[開發歷程](the-making-of.html)**,原始設計規格見 [`SPEC.md`](SPEC.md)。
+
+## 🌍 Map data 賽道資料來源
+
+- **Centrelines 賽道中線** (Spa, Sepang, Monza, Silverstone): [TUMFTM racetrack-database](https://github.com/TUMFTM/racetrack-database), LGPL-3.0,
+  derived from OpenStreetMap. Monaco was traced along the streets in OpenStreetMap / Overture Maps. Monaco 沿街道描繪而成。
+- **Buildings, stands, land use, water, streets 建築、看台、用地、水域、街道**: [Overture Maps Foundation](https://overturemaps.org)
+  and © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+- **Land cover 地表**: contains modified Copernicus Sentinel-2 data.
+- **Heights 高度**: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under
+  COPERNICUS by the European Union and ESA; all rights reserved. Adjusted by hand along the lap. 沿賽道以手動修正。
+
+This is a fan project with no connection to Formula 1, the teams or the circuits.
+這是愛好者作品,與 Formula 1、各車隊及賽道沒有任何關係。

@@ -2,6 +2,8 @@
 import { THREE, Q, noiseTexture, clamp01, lerp } from './util.js';
 import { makeSky, sunDir, patchFog, setTheme, TH } from './sky.js';
 import { buildWorld, setLeafSun } from './world.js';
+import { limits } from './side.js';
+window.sideLim = (track, i, s) => { const l = limits(track); return l ? l[s][i] : 21.5; };
 import { initCarMats, setCarSky, buildCar, buildCockpit, glowTex } from './car.js';
 // quality: a saved choice, else the tier measured on the last visit, else medium until measured below
 const LV = ['low', 'mid', 'high'], store = k => { try { return localStorage.getItem('apexgp3d-' + k); } catch (e) { return null; } }, save = (k, v) => { try { localStorage.setItem('apexgp3d-' + k, v); } catch (e) {} };
@@ -66,10 +68,10 @@ try {
     else if (R3D.auto && (HI || !gpuT.ms) && ++hot > 90 && avg > 22) { if (!HI && step === 0) { step = 1; for (const c of world.chunks) c.userData.off = true; } else if (scale > FLOOR) scale = Math.max(FLOOR, scale * .9); else if (light.castShadow) light.castShadow = false; hot = 0; } }
     const pr = Math.min(window.devicePixelRatio || 1, cap) * scale, key = W + 'x' + H + '@' + pr; if (key !== size) { size = key; rd.setPixelRatio(pr); rd.setSize(W, H, false); cam.aspect = W / H; }
     if (built !== track) rebuild();
-    for (const [c, r] of cars) if (!allCars.includes(c)) r.g.visible = false; let me; for (const c of allCars) { const r = place(c, dt); if (c === car) me = r; }
+    for (const [c, r] of cars) if (!allCars.includes(c)) r.g.visible = false; let me; for (const c of allCars) { const r = place(c, dt); if (c === car) me = r; else r.detail(cam.position.distanceTo(r.g.position)); }
     const spd = Math.hypot(car.vx, car.vy), ch = R3D.view === 'chase', sh = Math.min(shake, 7); if (yaw === null || ch !== chaseA) yaw = car.a; chaseA = ch;
     acc += ((spd - pv) / Math.max(dt, .004) - acc) * Math.min(1, dt * 5); pv = spd;
-    cockpit.root.visible = !ch; cockpit.turn(Math.max(-2, Math.min(2, car.steer * 1.75)));
+    cockpit.root.visible = !ch; cars.get(car).view(ch); cockpit.turn(Math.max(-2, Math.min(2, car.steer * 1.75)));
     me.g.updateMatrixWorld(true);
     if (ch) { yaw += wrap(car.a - yaw) * Math.min(1, dt * 5.5); const bx = car.x - Math.cos(yaw) * 6.6, by = car.y - Math.sin(yaw) * 6.6, y = me.g.position.y; cam.position.set(bx, Math.max(y + 2.25, world.ground(bx, by, car.nearIdx) + 1.2), by); Lk.set(car.x + Math.cos(yaw) * 9, y + .75, car.y + Math.sin(yaw) * 9); }
     else { yaw += wrap(car.a + car.steer * .22 - yaw) * Math.min(1, dt * 9); let d = wrap(yaw - car.a); d = Math.max(-.13, Math.min(.13, d)); yaw = car.a + d; V.set(-.20 - Math.max(-.02, Math.min(.03, acc * .0012)), 1.045, 0).applyMatrix4(me.body.matrixWorld); cam.position.copy(V); const p0 = Math.atan2(world.ground(car.x + Math.cos(car.a) * 9, car.y + Math.sin(car.a) * 9, car.nearIdx) - me.g.position.y, 9); if (tilt === null || Math.abs(p0 - tilt) > .3) tilt = p0; const p = tilt += (p0 - tilt) * Math.min(1, dt * 6); Lk.set(V.x + Math.cos(yaw), V.y + Math.tan(p * .85 - .075), V.z + Math.sin(yaw)); }
@@ -80,7 +82,7 @@ try {
     const tx = 2 * SR / SM_, fx = car.x + Math.cos(car.a) * SR * .68, fy = car.y + Math.sin(car.a) * SR * .68; { light.target.position.set(Math.round(fx / tx) * tx, me.g.position.y, Math.round(fy / tx) * tx); light.position.copy(light.target.position).addScaledVector(sun, 230); }
     for (const [o, g] of world.breakables) g.visible = !o.down && (o.x - car.x) ** 2 + (o.y - car.y) ** 2 < (o.t === 'board' ? 360000 : 62500); world.cullTrees(cam); const num = countdown > 0 ? Math.min(5, Math.ceil((3.2 - countdown) / 3.2 * 5 + .01)) : 0; world.lamps.forEach((l, i) => l.material.color.set(i < num ? '#ff2a1c' : '#240504')); for (const c of world.chunks) c.visible = !c.userData.off && Math.hypot(c.userData.x - car.x, c.userData.y - car.y) < 95; for (const [m, w] of world.spins) m.rotation.z = perf * w;
     const mk = marks[marks.length - 1]; if (mk !== lastMark || skid.geometry.drawRange.count === Infinity) { lastMark = mk; const P = mg.attributes.position.array; let n = 0; for (let i = 0; i + 2 < marks.length && n < MK; i++) { const a = marks[i], b = marks[i + 2], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < .02 || d > 4) continue; const ox = -dy / d * .15, oy = dx / d * .15; a.h ??= world.ground(a.x, a.y, car.nearIdx) + .012; b.h ??= world.ground(b.x, b.y, car.nearIdx) + .012; P.set([a.x + ox, a.h, a.y + oy, a.x - ox, a.h, a.y - oy, b.x + ox, b.h, b.y + oy, a.x - ox, a.h, a.y - oy, b.x - ox, b.h, b.y - oy, b.x + ox, b.h, b.y + oy], n++ * 18); } mg.setDrawRange(0, n * 6); mg.attributes.position.needsUpdate = true; }
-    for (let i = 0; i < puff.length; i++) { const s = smoke[i], p = puff[i]; p.visible = !!s; if (s) { s.h ??= world.ground(s.x, s.y, car.nearIdx); p.position.set(s.x, s.h + .25 + (1 - s.life) * 1.5, s.y); p.scale.setScalar(s.sz * 1.15); p.material.opacity = s.life * .13; } }
+    for (let i = 0; i < puff.length; i++) { const s = smoke[i], p = puff[i]; p.visible = !!s; if (s) { s.h ??= world.ground(s.x, s.y, car.nearIdx); p.position.set(s.x, s.h + .25 + (1 - s.life) * 1.5, s.y); p.scale.setScalar(s.sz * 1.15); const near = Math.hypot(s.x - car.x, s.y - car.y); p.material.opacity = s.life * .13 * clamp01((near - 5) / 9); p.visible = near > 5; } }
     if (perf - lcdT > 66) { lcdT = perf; lcd(); }
     gpuT.run('begin'); rd.render(scene, cam); gpuT.run('end'); cpu += (performance.now() - t0 - cpu) * .06; R3D.stats = { calls: rd.info.render.calls, tris: rd.info.render.triangles, scale, level: Q.level };
     if (perf - hudT < (HI ? 30 : 46)) return; hudT = perf;
