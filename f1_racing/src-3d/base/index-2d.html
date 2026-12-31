@@ -305,12 +305,13 @@ const I18N = {   // key: [中文, English, Tiếng Việt]
   'sub:Silverstone': ['英國', 'Great Britain', 'Anh'],
   'sub:Monaco': ['蔚藍海岸', 'Riviera', 'Riviera'],
 };
-let lang = (() => {
+const readLang = () => {
   let saved = null; try { saved = localStorage.getItem('apexgp-lang'); } catch (e) {}
   if (LANGS.includes(saved)) return saved;
   for (const l of navigator.languages || [navigator.language || '']) { const c = l.slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
   return 'en';
-})();
+};
+let lang = readLang();
 const tr = (key, ...args) => I18N[key][LANGS.indexOf(lang)].replace(/\{(\d)\}/g, (m, i) => args[i]);
 const titleOf = t => I18N['name:' + t.name] ? tr('name:' + t.name) : t.name;      // `name` stays the internal key for saves and scenery
 const blurbOf = t => I18N['sub:' + t.name] ? tr('sub:' + t.name) : t.blurb || '';
@@ -2867,9 +2868,13 @@ applyDifficulty();
 loadTrack(champMode ? champ.round : trackIndex, !champMode);   // championship: preview the round track (don't clobber the single pick)
 function renderMenu() { applyLang(); renderTrackPicker(); renderOppPicker(); renderDiffPicker(); renderQualiPicker(); renderModePicker(); renderChampBar(); updateStartLabel(); }
 $('#langPick').addEventListener('change', e => {
-  lang = e.target.value; try { localStorage.setItem('apexgp-lang', lang); } catch (x) {}
-  renderMenu(); e.target.blur(); dispatchEvent(new Event('langchange'));   // the canvas picks the new language up on its next frame
+  try { localStorage.setItem('apexgp-lang', e.target.value); } catch (x) {}
+  showLang(e.target.value); e.target.blur();
 });
+function showLang(l) { if (l === lang) return; lang = l; renderMenu(); dispatchEvent(new Event('langchange')); }   // the canvas picks the new language up on its next frame
+// The explainer pages (lang.js) store the choice under the same key: follow them, in another tab or after the Back button.
+addEventListener('storage', e => { if (e.key === 'apexgp-lang') showLang(readLang()); });
+addEventListener('pageshow', e => { if (e.persisted) showLang(readLang()); });
 $('#langPick').addEventListener('keydown', e => e.stopPropagation());   // arrows and Enter belong to the menu here, not to the car
 renderMenu(); resize(); requestAnimationFrame(loop);
 </script>
