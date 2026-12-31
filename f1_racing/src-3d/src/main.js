@@ -100,8 +100,9 @@ try {
   // measure this machine once, with the real scene, and pick the tier (and starting resolution) from that
   function bench() { const gl = rd.getContext(), px = new Uint8Array(4), run = () => { const t = performance.now(); rd.render(scene, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; }; run(); run(); const a = [run(), run(), run()].sort((x, y) => x - y)[1]; R3D.bench = a; return a; }
   const TIER = { auto: '自動', low: '低 Low', mid: '中 Mid', high: '高 High' }, NOW = { low: '低', mid: '中', high: '高' }, pick = document.getElementById('gfxPick'), info = document.getElementById('gfxInfo'); let sel = choice;
-  const drawPick = () => { pick.innerHTML = '<span class="picklabel">畫質 GRAPHICS</span>' + ['auto', ...LV].map(q => `<button class="tchip${q === sel ? ' on' : ''}" data-g="${q}">${TIER[q]}${q === 'auto' && choice === 'auto' ? '（' + NOW[Q.level] + '）' : ''}</button>`).join(''); };
+  const drawPick = () => { pick.innerHTML = ['auto', ...LV].map(q => `<button class="tchip${q === sel ? ' on' : ''}" data-g="${q}">${TIER[q]}${q === 'auto' && choice === 'auto' ? '（' + NOW[Q.level] + '）' : ''}</button>`).join(''); };
   drawPick(); info.textContent = '顯示晶片：' + gpu + (software ? ' ⚠️ 瀏覽器沒有使用顯示卡，請開啟瀏覽器設定裡的「硬體加速」' : '');
+  if (software) document.getElementById('gfxMore').open = true;   // the no-graphics-card warning must not stay folded away
   // applying needs a fresh page, so never do it under a race in progress
   pick.addEventListener('click', e => { const b = e.target.closest('.tchip'); if (!b || b.dataset.g === sel) return; sel = b.dataset.g; save('gfx', sel); drawPick(); if (!started) location.replace(location.pathname); else info.textContent = '已儲存。重新整理頁面後套用，目前的比賽會結束。'; });
   // speed test: times the real scene with one ingredient removed at a time, to show where this graphics chip spends its time

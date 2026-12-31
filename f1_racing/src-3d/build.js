@@ -25,7 +25,8 @@ rep('<title>Apex GP — Racing Sim</title>', '<title>Apex GP 3D 試作版</title
 rep('<h1>Apex GP</h1>', '<h1>Apex GP 3D</h1>');
 }
 rep('<button id="bPause">', '<button id="bView">🎥 視角 View</button>\n    <button id="bPause">');
-rep(' · R reset · P pause<br>', ' · <b>V 切換視角 view</b> · R reset · P pause<br>');
+rep('        <span><kbd>R</kbd>', '        <span><kbd>V</kbd> 切換視角 View</span>\n        <span><kbd>R</kbd>');
+rep('第一人稱賽車模擬 First-person racing sim', '第一人稱 3D 賽車模擬 First-person 3D racing sim');
 rep("window.devicePixelRatio || 1, 2)", "window.devicePixelRatio || 1, 1.25)");
 // when frames are slow, take more physics steps instead of running the race in slow motion
 rep("dt = Math.min(dt, 0.033);", "dt = Math.min(dt, 0.12);");
@@ -46,8 +47,8 @@ rep("  car.av *= (1 - Math.min(0.92, dt * 3.0));", "  car.av *= (1 - Math.min(0.
 rep("        c.vx *= 0.78; c.vy *= 0.78; c.av *= 0.6; ", "        const rub = c.ai ? .22 : clamp(-vn * .02 - .01, 0, .22); c.vx *= 1 - rub; c.vy *= 1 - rub; c.av *= 1 - rub * 1.8; ");
 rep("  if (lim.surf === 'pit' || (car._pitState && inPitZone)) {", "  if ((lim.surf === 'pit' && car.ai) || (car._pitState && inPitZone)) {");
 rep("const sub = 2;", "const sub = Math.max(2, Math.ceil(dt / 0.0167 - 0.05));");
-rep('    <button id="ovBtn">', '    <div id="gfxPick"></div>\n    <button id="ovBtn">');
-rep("    <div class=\"links\">", "    <p class=\"keys\" id=\"gfxInfo\"></p>\n    <p class=\"keys\"><button class=\"tchip\" id=\"gfxRun\" type=\"button\">⏱ 測速（約 15 秒）</button></p>\n    <p class=\"keys\" id=\"gfxTest\" ></p>\n    <div class=\"links\">");
+// graphics settings fold away next to the controls; the speed-test box stays outside so folding never hides a running test
+rep('      </details>\n    </div>', '      </details>\n      <details id="gfxMore">\n        <summary>⚙️ 畫質設定 Graphics</summary>\n        <div id="gfxPick"></div>\n        <p class="keys" id="gfxInfo"></p>\n        <p class="keys"><button class="tchip" id="gfxRun" type="button">⏱ 測速（約 15 秒）</button></p>\n      </details>\n    </div>\n    <p class="keys" id="gfxTest"></p>');
 rep('#qualiPick, #modePick, #champBar {', '#qualiPick, #gfxPick, #modePick, #champBar {'); rep('#qualiPick .picklabel,', '#qualiPick .picklabel, #gfxPick .picklabel,');
 rep('</style>', '  #bar button, #overlay { backdrop-filter: none !important; }\n  #overlay #gfxTest { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); width: min(620px, 92vw); margin: 0; padding: 14px 18px; border-radius: 12px; background: #0b0f18; border: 1px solid #46e0a0; color: #eaf0ff; font-size: 15px; line-height: 1.8; z-index: 9; box-sizing: border-box; }\n  #overlay #gfxTest:empty { display: none; }\n  @media (min-width: 900px) { #overlay { gap: 11px; padding: 14px; } #overlay p { max-width: 860px; } #trackPick { max-width: 1000px; } }\n  @media (hover: hover) and (pointer: fine) { #pad { display: none; } }\n</style>');
 rep("logoImg.src = 'Nankang.png'", "logoImg.src = 'data:image/png;base64," + fs.readFileSync(__dirname + '/../Nankang.png').toString('base64') + "'");

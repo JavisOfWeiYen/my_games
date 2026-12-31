@@ -66,6 +66,14 @@
     color: #cdd6ea; width: 30px; height: 30px; font-family: inherit; font-size: 13px; font-weight: 700;
     letter-spacing: 0; text-transform: none; cursor: pointer; padding: 0; }
   #overlay .nchip.on { border-color: #46e0a0; background: rgba(70,224,160,.16); color: #eaf0ff; }
+  /* secondary info stays folded so the menu itself is just the choices and the start button */
+  #overlay .more { width: min(560px, 100%); flex-shrink: 0; display: flex; gap: 8px 18px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  #overlay details[open] { flex: 0 0 100%; min-width: 0; }
+  #overlay summary { cursor: pointer; color: #9fb0cf; font-size: 13px; padding: 6px 4px; }
+  #overlay summary:hover { color: #eaf0ff; }
+  #overlay details > * + * { margin: 8px auto 0; }
+  #overlay div.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px 14px; max-width: 520px; text-align: left; color: #9fb0cf; }
+  #overlay kbd { font: inherit; font-weight: 700; color: #eaf0ff; background: rgba(120,135,165,.22); border-radius: 5px; padding: 1px 6px; }
   #overlay .links { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 4px 0 auto; }
   #overlay .links a { color: #9fb0cf; font-size: 13px; text-decoration: none; border-bottom: 1px dotted rgba(159,176,207,.5); }
   #overlay .links a:hover { color: #eaf0ff; border-bottom-color: #eaf0ff; }
@@ -100,8 +108,7 @@
 
   <div id="overlay">
     <h1>Apex GP</h1>
-    <p>A first-person racing <b>simulator</b> — real grip, weight transfer and slides, with tyres that wear and heat up, ERS boost, DRS and a draining fuel load. Brake early, hit the apex, feed the throttle out of the corner. 第一人稱賽車模擬：真實抓地與配重，輪胎會磨耗升溫、ERS 加速、DRS、油量遞減。抓煞車點、切 Apex、出彎補油。</p>
-    <p class="keys">⌨️ W/↑ throttle · S/↓ brake · A/D ←/→ steer · Space handbrake · <b>Shift ERS</b> · <b>F DRS</b> · <b>T 選進站胎 pit tyre</b> · R reset · P pause<br>📱 on-screen buttons (incl. ERS / DRS / 胎) · 🔧 進 PIT 停妥即換胎 stop in the pit box to change tyres</p>
+    <p>第一人稱賽車模擬 First-person racing sim</p>
     <div id="modePick"></div>
     <div id="trackPick"></div>
     <div id="champBar"></div>
@@ -109,6 +116,23 @@
     <div id="diffPick"></div>
     <div id="qualiPick"></div>
     <button id="ovBtn">▶ Drive 開始</button>
+    <div class="more">
+      <details>
+        <summary>🎮 操作說明 Controls</summary>
+        <div class="keys">
+        <span><kbd>W ↑</kbd> 油門 Throttle</span>
+        <span><kbd>S ↓</kbd> 煞車 Brake</span>
+        <span><kbd>A D ← →</kbd> 轉向 Steer</span>
+        <span><kbd>Space</kbd> 手煞車 Handbrake</span>
+        <span><kbd>Shift</kbd> ERS 加速 Boost</span>
+        <span><kbd>F</kbd> DRS</span>
+        <span><kbd>T</kbd> 選進站胎 Pit tyre</span>
+        <span><kbd>R</kbd> 重新開始 Restart</span>
+        <span><kbd>P</kbd> 暫停 Pause</span>
+        </div>
+        <p class="keys">🔧 在 PIT 停妥即換胎 Stop in the pit box for new tyres</p>
+      </details>
+    </div>
     <div class="links">
       <a href="the-science.html">📖 賽車的科學 The Science</a>
       <a href="the-making-of.html">🛠️ 開發歷程 The Making Of</a>
