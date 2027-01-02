@@ -1,0 +1,113 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; background: #0a0e16; color: #eaf0ff; }
+#game { position: fixed; inset: 0; }
+#view { display: block; width: 100%; height: 100%; }
+
+#bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 6; }
+#bar button {
+  border: 1px solid rgba(255,255,255,.12); border-radius: 11px; padding: 8px 13px;
+  font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .03em; color: #eaf0ff;
+  background: rgba(16,22,36,.72); cursor: pointer;
+}
+#bar button:active { transform: scale(.95); }
+/* small screens (the same limits as compactHud): icons only, clear of the info block and the minimap */
+@media (max-width: 699px), (max-height: 519px) {
+  #bar { gap: 6px; } #bar .lb { display: none; }
+  #bar button { width: 42px; height: 42px; padding: 0; font-size: 17px; }
+}
+@media (max-height: 519px) { #bar { left: calc(50% + 22px); } }                 /* halfway between the block and the minimap */
+@media (max-width: 699px) and (min-height: 520px) {                              /* upright: a row under the minimap */
+  #game:not(.results) #bar { left: auto; right: 14px; top: 152px; transform: none; }
+}
+@media (max-width: 389px) and (min-height: 520px) { #game:not(.results) #bar { width: 90px; flex-wrap: wrap; } }
+
+/* touch controls */
+#pad { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+#pad .grp { position: absolute; bottom: 22px; display: flex; gap: 13px; }
+#pad .left { left: 18px; } #pad .right { right: 18px; }
+#pad button {
+  pointer-events: auto; width: 74px; height: 74px; border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.12); font-size: 24px; color: #eaf0ff; cursor: pointer;
+  background: rgba(16,22,36,.5); display: flex; align-items: center; justify-content: center; touch-action: none;
+}
+#pad button:active { transform: scale(.94); background: rgba(40,52,78,.72); }
+#pad .gas { background: rgba(64,210,150,.32); border-color: rgba(64,210,150,.5); }
+#pad .brake { background: rgba(255,92,110,.32); border-color: rgba(255,92,110,.5); }
+#pad .hand { width: 60px; height: 60px; font-size: 12px; background: rgba(255,179,71,.30); border-color: rgba(255,179,71,.5); }
+#pad .aux { left: 18px; bottom: 110px; flex-direction: column; gap: 10px; }
+#pad .aux button { width: 62px; height: 44px; font-size: 12px; font-weight: 700; }
+#pad .ers { background: rgba(90,224,255,.26); border-color: rgba(90,224,255,.55); }
+#pad .drs { background: rgba(55,210,122,.24); border-color: rgba(55,210,122,.55); }
+#pad .tyre { background: rgba(205,214,235,.16); }
+/* portrait phones: five buttons do not fit in one row, so the handbrake sits above the brake */
+@media (max-width: 480px) { #pad .hand { position: absolute; left: 7px; bottom: 87px; } }
+/* phones held sideways: ERS / DRS / tyre go in a row, below the info block instead of on top of it */
+@media (max-height: 519px) { #pad .aux { bottom: 106px; flex-direction: row; gap: 8px; } }
+@media (max-width: 374px), (max-width: 600px) and (max-height: 519px) {
+  #pad .grp { gap: 8px; } #pad .left, #pad .aux { left: 12px; } #pad .right { right: 12px; }
+  #pad .left button, #pad .brake, #pad .gas { width: 62px; }
+}
+@media (max-width: 374px) { #pad .hand { left: 1px; } }
+
+/* result tables: a button carries on where the keyboard has Enter / R, and the driving buttons make room */
+#bNext { display: none; position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); min-height: 46px; padding: 8px 24px; border: none; border-radius: 12px;
+  font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; color: #07101f; background: linear-gradient(90deg,#46e0a0,#5db8ff); cursor: pointer; touch-action: manipulation; }
+#game.results.touch #bNext { display: block; } #game.results #pad { visibility: hidden; }
+@media (max-height: 519px) {                                                     /* held sideways: one on each side of the table */
+  #game.results #bar { left: 14px; transform: none; flex-direction: column; }
+  #game.results #bNext { left: auto; right: 10px; top: auto !important; bottom: 14px; transform: none; width: 92px; padding: 8px 6px; font-size: 14px; }
+}
+
+#overlay {
+  position: absolute; inset: 0; z-index: 9; background: rgba(8,11,18,.86);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 24px;
+  overflow-y: auto;   /* the menu outgrew short viewports — scroll instead of clipping the bottom links */
+}
+#overlay.hidden { display: none; }
+#overlay h1 { margin: auto 0 0; font-size: 34px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  background: linear-gradient(90deg,#46e0a0,#5db8ff,#c39bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#overlay p { margin: 0; font-size: 14px; line-height: 1.7; color: #9fb0cf; max-width: 460px; }
+#overlay .keys { font-size: 12px; color: #6f80a0; }
+#overlay button {
+  border: none; border-radius: 12px; padding: 13px 30px; font-family: inherit; font-size: 16px; font-weight: 700;
+  letter-spacing: .05em; color: #07101f; background: linear-gradient(90deg,#46e0a0,#5db8ff); cursor: pointer;
+}
+#overlay button:active { transform: scale(.96); }
+#trackPick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 480px; }
+#overlay .tchip { border: 1px solid rgba(120,135,165,.4); border-radius: 10px; background: rgba(20,26,40,.6);
+  color: #cdd6ea; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0;
+  text-transform: none; line-height: 1.25; cursor: pointer; }
+#overlay .tchip small { display: block; color: #7d8db0; font-weight: 400; font-size: 11px; margin-top: 2px; }
+#overlay .tchip.busy { position: relative; }   /* loading: only transform / opacity move, so it keeps moving while the page is busy building */
+#overlay .tchip.busy::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid rgba(70,224,160,.3); border-top-color: #46e0a0; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#fade { position: absolute; inset: 0; z-index: 8; background: #0a0e16; opacity: 0; pointer-events: none; transition: opacity .35s; will-change: opacity; }
+#fade.on { opacity: 1; transition-duration: .15s; }
+#overlay .tchip.on { border-color: #46e0a0; background: rgba(70,224,160,.14); color: #eaf0ff; }
+#oppPick, #diffPick, #qualiPick, #gfxPick, #modePick, #champBar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+#champBar:empty { display: none; }
+#oppPick .picklabel, #diffPick .picklabel, #qualiPick .picklabel, #gfxPick .picklabel, #modePick .picklabel, #champBar .picklabel { color: #7d8db0; font-size: 12px; margin-right: 4px; letter-spacing: .04em; }
+#overlay .nchip { border: 1px solid rgba(120,135,165,.4); border-radius: 8px; background: rgba(20,26,40,.6);
+  color: #cdd6ea; width: 30px; height: 30px; font-family: inherit; font-size: 13px; font-weight: 700;
+  letter-spacing: 0; text-transform: none; cursor: pointer; padding: 0; }
+#overlay .nchip.on { border-color: #46e0a0; background: rgba(70,224,160,.16); color: #eaf0ff; }
+#langPick { position: absolute; top: 12px; right: 12px; border: 1px solid rgba(120,135,165,.4); border-radius: 10px; background: #141a28; color: #cdd6ea; padding: 7px 10px; font-family: inherit; font-size: 13px; cursor: pointer; }
+@media (max-width: 899px) { #overlay { padding-top: 56px; } }   /* keep the title clear of the language menu */
+/* secondary info stays folded so the menu itself is just the choices and the start button */
+#overlay .more { width: min(560px, 100%); flex-shrink: 0; display: flex; gap: 8px 18px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+#overlay details[open] { flex: 0 0 100%; min-width: 0; }
+#overlay summary { cursor: pointer; color: #9fb0cf; font-size: 13px; padding: 6px 4px; }
+#overlay summary:hover { color: #eaf0ff; }
+#overlay details > * + * { margin: 8px auto 0; }
+#overlay div.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px 14px; max-width: 520px; text-align: left; color: #9fb0cf; }
+#overlay kbd { font: inherit; font-weight: 700; color: #eaf0ff; background: rgba(120,135,165,.22); border-radius: 5px; padding: 1px 6px; }
+#overlay .links { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 4px 0 auto; }
+#overlay .links a { color: #9fb0cf; font-size: 13px; text-decoration: none; border-bottom: 1px dotted rgba(159,176,207,.5); }
+#overlay .links a:hover { color: #eaf0ff; border-bottom-color: #eaf0ff; }
+#overlay button:disabled { opacity: .45; cursor: default; }                       /* paused: the race's settings are fixed */
+/* the speed-test result stays outside the folded settings, so folding never hides a running test */
+#overlay #gfxTest { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); width: min(620px, 92vw); margin: 0; padding: 14px 18px; border-radius: 12px; background: #0b0f18; border: 1px solid #46e0a0; color: #eaf0ff; font-size: 15px; line-height: 1.8; z-index: 9; box-sizing: border-box; }
+#overlay #gfxTest:empty { display: none; }
+@media (min-width: 900px) { #overlay { gap: 11px; padding: 14px; } #overlay p { max-width: 860px; } #trackPick { max-width: 1000px; } }
+@media (hover: hover) and (pointer: fine) { #pad { display: none; } }

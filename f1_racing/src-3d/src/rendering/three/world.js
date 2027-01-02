@@ -2,7 +2,8 @@ import { TH, haze, lightFn, fogK, v3 } from './sky.js';
 import { decorate, waterMat } from './decor.js';
 import { THREE, Q, SM, merge, box, rod, tinted, canvasTex, smooth, lerp, rng, clamp01} from './util.js';
 import { SEP, useLand } from './lands.js';
-import { SIDE, trackside, limits, styleAt } from './side.js';
+import { trackside } from './side.js';
+import { SIDE, limits, styleAt } from '../../tracks/sides.js';
 // land cover seen from orbit: gravel traps, paved areas, painted run-off (blue) and the red mall paving
 const landC = {}; const land = () => { let landT = landC[TH.id]; if (!landT) { landT = landC[TH.id] = new THREE.TextureLoader().load(SEP.mask.src); landT.flipY = false; landT.minFilter = THREE.LinearMipmapLinearFilter; } return landT; };
 const LAND = () => TH.land ? `{ vec2 lu=(vW.xz-vec2(${SEP.mask.x.toFixed(2)},${SEP.mask.y.toFixed(2)}))/vec2(${SEP.mask.w.toFixed(1)},${SEP.mask.h.toFixed(1)}); vec3 ld=texture2D(uL,lu).rgb; vec2 le=step(vec2(0.),lu)*step(lu,vec2(1.)); ld*=le.x*le.y; float jg=(nA.g-.5)*.25;

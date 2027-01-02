@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{TITLE}}</title>
+<style>
+{{STYLE}}</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="view"></canvas>
+
+  <div id="bar">
+    <button id="bReset" data-t="btnReset"></button>
+    <button id="bTelem" data-t="btnExport"></button>
+    <button id="bView" data-t="btnView"></button>
+    <button id="bPause" data-t="btnPause"></button>
+  </div>
+
+  <div id="pad">
+    <div class="grp aux">
+      <button class="ers" id="bErs">ERS ⚡</button>
+      <button class="drs" id="bDrs">DRS</button>
+      <button class="tyre" id="bTyre" data-t="padTyre"></button>
+    </div>
+    <div class="grp left">
+      <button id="bLeft">◀</button>
+      <button id="bRight">▶</button>
+    </div>
+    <div class="grp right">
+      <button class="hand" id="bHand"><span data-t="padHand"></span></button>
+      <button class="brake" id="bBrake">▼</button>
+      <button class="gas" id="bGas">▲</button>
+    </div>
+  </div>
+
+  <button id="bNext"></button>
+
+  <div id="fade"></div>
+
+  <div id="overlay">
+    <select id="langPick" aria-label="Language">
+      <option value="zh" lang="zh-Hant">🌐 中文</option>
+      <option value="en" lang="en">🌐 English</option>
+      <option value="vi" lang="vi">🌐 Tiếng Việt</option>
+    </select>
+    <h1>{{HEADING}}</h1>
+    <p id="ovText"></p>
+    <div id="modePick"></div>
+    <div id="trackPick"></div>
+    <div id="champBar"></div>
+    <div id="oppPick"></div>
+    <div id="diffPick"></div>
+    <div id="qualiPick"></div>
+    <button id="ovBtn"></button>
+    <button id="bMenu" class="tchip" type="button"></button>
+    <div class="more">
+      <details>
+        <summary data-t="controls"></summary>
+        <div class="keys">
+        <span><kbd>W ↑</kbd> <span data-t="kGas"></span></span>
+        <span><kbd>S ↓</kbd> <span data-t="kBrake"></span></span>
+        <span><kbd>A D ← →</kbd> <span data-t="kSteer"></span></span>
+        <span><kbd>Space</kbd> <span data-t="kHand"></span></span>
+        <span><kbd>Shift</kbd> <span data-t="kErs"></span></span>
+        <span><kbd>F</kbd> <span data-t="kDrs"></span></span>
+        <span><kbd>T</kbd> <span data-t="kTyre"></span></span>
+        <span><kbd>V</kbd> <span data-t="kView"></span></span>
+        <span><kbd>R</kbd> <span data-t="kReset"></span></span>
+        <span><kbd>P</kbd> <span data-t="kPause"></span></span>
+        </div>
+        <p class="keys" data-t="pitTip"></p>
+      </details>
+      <details id="gfxMore">
+        <summary data-t="gfx"></summary>
+        <div id="gfxPick"></div>
+        <p class="keys" id="gfxInfo"></p>
+        <p class="keys"><button class="tchip" id="gfxRun" type="button" data-t="speed"></button></p>
+      </details>
+    </div>
+    <p class="keys" id="gfxTest"></p>
+    <div class="links">
+      <a href="the-science.html" data-t="science"></a>
+      <a href="the-making-of.html" data-t="making"></a>
+    </div>
+  </div>
+</div>
+
+<script>
+{{SCRIPT}}</script>
+</body>
+</html>
