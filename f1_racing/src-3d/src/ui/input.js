@@ -31,8 +31,8 @@ function keydown(e) {
 }
 function enter(e) {
   if (e.repeat) return e.preventDefault();
-  const el = e.target.closest?.('a, summary, button');
-  if (el && (el.id !== 'ovBtn' || game.state.paused)) return;                     // a focused control does its own thing
+  // links and fold-outs keep their own Enter, and so do the pause screen's buttons; in the menu Enter always starts (Space presses a button)
+  if (e.target.closest?.(game.state.paused ? 'a, summary, button' : 'a, summary')) return;
   e.preventDefault();
   if (game.state.inMenu) startGame();
   else if (game.state.qualifying) game.endQualifying();

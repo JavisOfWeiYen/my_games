@@ -68,6 +68,10 @@ the **first car** completes the last one, and a **standings screen** shows the f
 order (your row highlighted) and your best lap. Press **R** to race again; in qualifying
 and the championship, **Enter** continues. 3 秒燈滅起跑 → 跑設定圈數 → **第一台車**跑完最後一圈時比賽結束,顯示**名次結算畫面**(你的列會highlight)+最佳單圈。按 **R** 再比一場;排位賽和錦標賽按 **Enter** 繼續。
 
+A lap counts only when you have driven all the way round; crossing the line back and forth does not count. While the
+game is paused the clock stands still and the race settings are locked: choose **Main menu** on the pause screen to change them.
+要完整繞一圈才算一圈,在終點線來回不算。暫停時計時也會停住,比賽設定會鎖定;想改設定,請按暫停畫面上的**「回主選單」**。
+
 The field lines up in a **proper grid behind the start line** and accelerates across
 it when the lights go out. Rivals appear both on the **minimap** and in the cockpit
 view, and you can **bump and trade paint** — contact shoves cars around and a
@@ -144,9 +148,9 @@ One self-contained **HTML** file, drawn in 3D with **WebGL** through
 > next build overwrites it. Build steps: [`src-3d/README.md`](src-3d/README.md).
 > **請不要直接修改 `index.html`**:它由 [`src-3d/`](src-3d/) 產生,下次產生時會被蓋掉。步驟見 [`src-3d/README.md`](src-3d/README.md)。
 
-**Translations 翻譯** — the game's text is in the `I18N` table of `src-3d/base/index-2d.html`. In `the-science.html` and
+**Translations 翻譯** — the game's text is in the `I18N` table of `src-3d/src/ui/i18n.js`. In `the-science.html` and
 `the-making-of.html`, the Chinese is in the page and the other languages are in the `I18N` table at the end of the file;
-`lang.js` switches them. 遊戲文字在 `src-3d/base/index-2d.html` 的 `I18N` 表;兩個說明頁的中文寫在頁面裡,其他語言在檔案最後的 `I18N` 表,由 `lang.js` 切換。改中文時,記得一起改翻譯。
+`lang.js` switches them. 遊戲文字在 `src-3d/src/ui/i18n.js` 的 `I18N` 表;兩個說明頁的中文寫在頁面裡,其他語言在檔案最後的 `I18N` 表,由 `lang.js` 切換。改中文時,記得一起改翻譯。
 
 See the **[development log](the-making-of.html)** for how it was built, step by step,
 and [`SPEC.md`](SPEC.md) for the original design spec. 逐步開發歷程見

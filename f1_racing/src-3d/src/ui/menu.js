@@ -76,7 +76,8 @@ export function initMenu() {
   on(picks.mode, '.tchip', d => { if (game.setMode(d.m === '1')) preview(game.menuTrack); });
   on(picks.champ, '#champNew', () => { if (game.newSeason()) preview(game.menuTrack); });
   $('#ovBtn').addEventListener('click', () => { if (game.state.paused) game.togglePause(); else startGame(); });
-  $('#bMenu').addEventListener('click', () => game.toMenu());
+  $('#bMenu').addEventListener('click', e => { e.currentTarget.blur(); game.toMenu(); });   // it hides itself: a quick Enter must start the race
+  overlay.addEventListener('click', e => { if (e.detail) e.target.closest('button, summary')?.blur(); });   // after a mouse click or tap, Enter must still start the race
   game.onChange(renderMenu); addEventListener('langchange', renderMenu);
   renderMenu();
 }
