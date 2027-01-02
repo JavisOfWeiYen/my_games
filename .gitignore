@@ -1,3 +1,9 @@
 node_modules/
 package.json
 package-lock.json
+# Apex GP's build needs its own manifest and lock file
+!f1_racing/src-3d/package.json
+!f1_racing/src-3d/package-lock.json
+# Apex GP trial build and browser-test output
+f1_racing/apex3d_proto.html
+f1_racing/src-3d/tests/out/
